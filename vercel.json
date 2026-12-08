@@ -5,11 +5,11 @@
   "framework": "nextjs",
   "regions": ["iad1"],
   "env": {
-    "NEXT_PUBLIC_API_BASE_URL": "https://bashiri.up.railway.app/api"
+    "NEXT_PUBLIC_API_BASE_URL": "https://bashiri-production.up.railway.app/api"
   },
   "build": {
     "env": {
-      "NEXT_PUBLIC_API_BASE_URL": "https://bashiri.up.railway.app/api"
+      "NEXT_PUBLIC_API_BASE_URL": "https://bashiri-production.up.railway.app/api"
     }
   }
 }
