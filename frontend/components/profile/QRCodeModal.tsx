@@ -69,7 +69,7 @@ export function QRCodeModal({ isOpen, onClose, username }: QRCodeModalProps) {
             {/* Copy Link Button */}
             <button
               onClick={handleCopy}
-              className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] text-black hover:opacity-90 transition-all hover:scale-105 shadow-lg"
+              className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-blue-strong)] to-[var(--brand-blue)] text-[var(--brand-on-primary)] hover:opacity-90 transition-all hover:scale-105 shadow-lg"
             >
               {copied ? (
                 <span className="text-sm">Imekopiwa!</span>

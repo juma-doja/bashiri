@@ -113,7 +113,7 @@ export function MicVideoCard({ reaction, onDelete }: MicVideoCardProps) {
           </button>
           <button
             onClick={() => window.open(`/match/${reaction.match}/mic`, '_blank')}
-            className="flex-1 py-3 rounded-xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] text-black hover:opacity-90 transition-opacity"
+            className="flex-1 py-3 rounded-xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-blue-strong)] to-[var(--brand-blue)] text-[var(--brand-on-primary)] hover:opacity-90 transition-opacity"
           >
             <Play size={18} />
             <span>Tazama</span>

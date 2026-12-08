@@ -18,7 +18,11 @@ Tests:
 import pytest
 from types import SimpleNamespace
 from unittest.mock import patch
-from predictions.services import build_match_analysis
+from predictions.services import (
+    build_match_analysis,
+    build_prediction_dashboard,
+    create_bashiri_pick_snapshot,
+)
 from predictions.recommendation_engine import (
     generate_recommendation,
     assess_data_quality,
@@ -514,7 +518,10 @@ def test_build_match_analysis_includes_ai_recommendation_result():
         "double_chance": {"1x": 85.0, "x2": 40.0, "12": 75.0},
         "draw_no_bet": {"home_dnb": 70.0, "away_dnb": 18.0},
         "btts": {"btts_yes": 55.0, "btts_no": 45.0},
-        "over_under": {"over_1_5": 70.0, "under_1_5": 30.0},
+        "over_under": {
+            "over_1_5": 70.0, "under_1_5": 30.0,
+            "over_2_5": 45.0, "under_2_5": 55.0,
+        },
         "home_goals": {
             "home_over_0_5": 95.0, "home_under_0_5": 5.0,
             "home_over_1_5": 70.0, "home_under_1_5": 30.0,
@@ -523,6 +530,16 @@ def test_build_match_analysis_includes_ai_recommendation_result():
             "away_over_0_5": 95.0, "away_under_0_5": 5.0,
             "away_over_1_5": 70.0, "away_under_1_5": 30.0,
         },
+        "correct_score": {
+            "predictions": [{
+                "score": "2-0",
+                "home_goals": 2,
+                "away_goals": 0,
+                "probability": 0.15,
+                "probability_percent": 15.0,
+                "rank": 1,
+            }],
+        },
         "model_version": "4.0.0",
         "expected_goals": {"home_xg": 1.9, "away_xg": 0.8},
     }
@@ -530,6 +547,7 @@ def test_build_match_analysis_includes_ai_recommendation_result():
     match = SimpleNamespace(
         home_score=2,
         away_score=0,
+        neutral_venue=None,
         league=SimpleNamespace(poisson_key="BRA_SERIE_A"),
         home_team=SimpleNamespace(name="São Paulo FC"),
         away_team=SimpleNamespace(name="CA Mineiro"),
@@ -541,11 +559,115 @@ def test_build_match_analysis_includes_ai_recommendation_result():
     assert "ai_recommendation" in analysis
     ai_recommendation = analysis["ai_recommendation"]
     assert ai_recommendation["status"] == "STRONG"
-    assert ai_recommendation["market_key"] == "1X2"
-    assert ai_recommendation["option_key"] == "home_win"
+    assert ai_recommendation["market_key"] == "HOME_GOALS_OVER_0_5"
+    assert ai_recommendation["option_key"] == "home_over_0_5"
     assert ai_recommendation["was_correct"] is True
-    assert ai_recommendation["market_label"] == "Matokeo ya Mechi"
-    assert ai_recommendation["option_label"] == "Ushindi Nyumbani"
+    assert ai_recommendation["market_label"] == "Home Over/Under 0.5"
+    assert ai_recommendation["option_label"] == "Over 0.5"
+
+
+def test_locked_dashboard_pick_does_not_expose_selection():
+    prediction = {
+        "match_result": {"home_win": 50.0, "draw": 25.0, "away_win": 25.0},
+        "double_chance": {"1x": 75.0, "x2": 50.0, "12": 75.0},
+        "draw_no_bet": {"home_dnb": 65.0, "away_dnb": 35.0},
+        "btts": {"btts_yes": 55.0, "btts_no": 45.0},
+        "over_under": {
+            "over_1_5": 70.0, "under_1_5": 30.0,
+            "over_2_5": 50.0, "under_2_5": 50.0,
+        },
+        "home_goals": {
+            "home_over_0_5": 80.0, "home_under_0_5": 20.0,
+            "home_over_1_5": 55.0, "home_under_1_5": 45.0,
+        },
+        "away_goals": {
+            "away_over_0_5": 70.0, "away_under_0_5": 30.0,
+            "away_over_1_5": 40.0, "away_under_1_5": 60.0,
+        },
+        "correct_score": {
+            "predictions": [{
+                "score": "1-0",
+                "home_goals": 1,
+                "away_goals": 0,
+                "probability_percent": 20.0,
+                "rank": 1,
+            }],
+            "top_n": 1,
+        },
+        "expected_goals": {"home_xg": 1.5, "away_xg": 0.8, "total_xg": 2.3},
+    }
+    recommendation = {
+        "market_key": "DOUBLE_CHANCE",
+        "market_label": "Double Chance",
+        "option_key": "1x",
+        "option_label": "1X",
+        "confidence": 80.0,
+        "status": "STRONG",
+        "tier": "STRONG",
+        "data_quality": "HIGH",
+        "model_version": "4.0.0",
+        "reason": "Selected Double Chance - 1X",
+    }
+    match = SimpleNamespace(
+        id=1,
+        status="SCHEDULED",
+        neutral_venue=None,
+        league=SimpleNamespace(poisson_key="EPL"),
+        home_team=SimpleNamespace(name="Home"),
+        away_team=SimpleNamespace(name="Away"),
+    )
+
+    with (
+        patch("predictions.services.predict_fixture", return_value=prediction),
+        patch("predictions.services.compute_global_top_pick", return_value=recommendation),
+        patch("predictions.services.create_bashiri_pick_snapshot") as save_snapshot,
+    ):
+        dashboard = build_prediction_dashboard(match, viewer_is_subscriber=False)
+
+    top_pick = dashboard["top_pick"]
+    assert top_pick["is_locked"] is True
+    assert top_pick["market_key"] is None
+    assert top_pick["option_key"] is None
+    assert "Double Chance" not in top_pick["reason"]
+    save_snapshot.assert_called_once_with(match, recommendation)
+
+
+def test_pick_snapshot_is_created_once_only_for_scheduled_matches():
+    match = SimpleNamespace(status="SCHEDULED")
+    pick = {
+        "market_key": "1X2",
+        "market_label": "Matokeo ya Mechi",
+        "option_key": "home_win",
+        "option_label": "Ushindi Nyumbani",
+        "confidence": 70.0,
+        "status": "STRONG",
+    }
+
+    with patch(
+        "predictions.models.BashiriPickSnapshot.objects.get_or_create",
+        return_value=(object(), False),
+    ) as get_or_create:
+        snapshot = create_bashiri_pick_snapshot(match, pick)
+
+    assert snapshot is not None
+    get_or_create.assert_called_once_with(
+        match=match,
+        defaults={
+            "market_key": "1X2",
+            "market_label": "Matokeo ya Mechi",
+            "option_key": "home_win",
+            "option_label": "Ushindi Nyumbani",
+            "confidence": 70.0,
+            "status": "PENDING",
+        },
+    )
+
+    match.status = "FINISHED"
+    with patch(
+        "predictions.models.BashiriPickSnapshot.objects.get_or_create"
+    ) as get_or_create:
+        assert create_bashiri_pick_snapshot(match, pick) is None
+    get_or_create.assert_not_called()
 
 
 class TestMarketDefinitions:

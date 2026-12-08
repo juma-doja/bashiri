@@ -283,7 +283,7 @@ class CreateTipSerializer(serializers.ModelSerializer):
                 match.home_team.name,
                 match.away_team.name,
                 elo_scaled=None,  # Use production Elo
-                neutral_venue=match.neutral_venue or False
+                neutral_venue=match.neutral_venue,
             )
             
             # Get model version

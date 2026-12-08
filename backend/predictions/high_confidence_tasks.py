@@ -65,7 +65,12 @@ def generate_high_confidence_matches():
         try:
             # Get prediction - use the poisson_key from the league
             poisson_key = match.league.poisson_key
-            prediction = predict_fixture(poisson_key, match.home_team.name, match.away_team.name)
+            prediction = predict_fixture(
+                poisson_key,
+                match.home_team.name,
+                match.away_team.name,
+                neutral_venue=match.neutral_venue,
+            )
             
             # Check home/away win percentages - use match_result for leagues that don't have 1x2
             match_result = prediction.get("match_result", {})

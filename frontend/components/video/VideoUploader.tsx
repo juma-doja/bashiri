@@ -1,233 +1,226 @@
 "use client";
+
 import { useRef, useState } from "react";
-import { Upload, Film, X, Check } from "lucide-react";
+import { Check, Film, Loader2, Upload, X } from "lucide-react";
+import { inspectVideoDuration } from "@/lib/api/mic";
 
 const MAX_DURATION_SECONDS = 60;
 const MIN_DURATION_SECONDS = 1;
-
-// Mobile detection
-const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-const MAX_FILE_SIZE_MB = isMobile ? 20 : 50;
+const MOBILE_MAX_FILE_SIZE_MB = 20;
+const DESKTOP_MAX_FILE_SIZE_MB = 50;
 
 interface VideoUploaderProps {
-  onVideoSelected: (file: File) => void;
+  selectedFile: File | null;
+  duration: number;
+  previewUrl: string | null;
+  onVideoSelected: (file: File, duration: number) => void;
+  onClearSelection: () => void;
   onShowTrimmer?: () => void;
   onPost?: () => void;
 }
 
-export function VideoUploader({ onVideoSelected, onShowTrimmer, onPost }: VideoUploaderProps) {
+function getMaxFileSizeMB() {
+  const isMobile = typeof navigator !== "undefined" && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  return isMobile ? MOBILE_MAX_FILE_SIZE_MB : DESKTOP_MAX_FILE_SIZE_MB;
+}
+
+export function VideoUploader({
+  selectedFile,
+  duration,
+  previewUrl,
+  onVideoSelected,
+  onClearSelection,
+  onShowTrimmer,
+  onPost,
+}: VideoUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [duration, setDuration] = useState(0);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [previewReady, setPreviewReady] = useState(false);
-  const [previewError, setPreviewError] = useState(false);
-  const objectUrlRef = useRef<string | null>(null);
-
-  const validateFile = (file: File): string | null => {
-    const fileSizeMB = file.size / (1024 * 1024);
-    if (fileSizeMB > MAX_FILE_SIZE_MB) {
-      if (isMobile) {
-        return `File ni kubwa sana kwa simu. Maksimum ni ${MAX_FILE_SIZE_MB}MB. Tumia video ndogo zaidi au kompyuta.`;
-      }
-      return `File ni kubwa sana. Maksimum ni ${MAX_FILE_SIZE_MB}MB.`;
-    }
-
-    // Phase 2: Only check if it's a video file, not specific formats
-    if (!file.type.startsWith("video/")) {
-      return "Tafadhali chagua faili la video.";
-    }
-
-    return null;
-  };
+  const [inspecting, setInspecting] = useState(false);
+  const [loadedPreviewUrl, setLoadedPreviewUrl] = useState<string | null>(null);
+  const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
 
   async function handleFileSelect(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
 
     setError("");
-    
-    const validationError = validateFile(file);
-    if (validationError) {
-      setError(validationError);
+    const maxFileSizeMB = getMaxFileSizeMB();
+    if (file.size > maxFileSizeMB * 1024 * 1024) {
+      setError(`Faili ni kubwa sana. Ukubwa wa juu ni ${maxFileSizeMB}MB kwa kifaa hiki.`);
+      input.value = "";
       return;
     }
 
-    // Phase 2: No browser-based duration extraction
-    // Backend will handle duration validation after upload
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
+    if (!file.type.startsWith("video/")) {
+      setError("Tafadhali chagua faili la video.");
+      input.value = "";
+      return;
     }
 
-    setSelectedFile(file);
-    setDuration(0); // Will be set by backend response
-    setPreviewReady(false);
-    setPreviewError(false);
-    const newObjectUrl = URL.createObjectURL(file);
-    objectUrlRef.current = newObjectUrl;
-    setPreviewUrl(newObjectUrl);
-    
-    // Phase 2: Pass file without duration, backend will extract it
-    onVideoSelected(file);
+    setInspecting(true);
+    try {
+      const fileDuration = await inspectVideoDuration(file);
+      if (!Number.isFinite(fileDuration) || fileDuration < MIN_DURATION_SECONDS) {
+        setError(`Video lazima iwe na urefu wa angalau sekunde ${MIN_DURATION_SECONDS}.`);
+        input.value = "";
+        return;
+      }
+      onVideoSelected(file, fileDuration);
+    } catch (loadError) {
+      console.error("Failed to inspect selected Mic video:", loadError);
+      setError(loadError instanceof Error ? loadError.message : "Imeshindwa kusoma video hii.");
+      input.value = "";
+    } finally {
+      setInspecting(false);
+    }
   }
 
   function handleReplaceVideo() {
-    setSelectedFile(null);
-    setDuration(0);
     setError("");
-    setPreviewReady(false);
-    setPreviewError(false);
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-      objectUrlRef.current = null;
-    }
-    setPreviewUrl(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    onClearSelection();
   }
 
-  function handleUseVideo() {
-    if (selectedFile) {
-      onVideoSelected(selectedFile);
-    }
-  }
+  const previewReady = previewUrl !== null && loadedPreviewUrl === previewUrl;
+  const previewFailed = previewUrl !== null && failedPreviewUrl === previewUrl;
 
   return (
-    <div className="flex flex-col bg-black">
-      {/* Header */}
-      <div className="px-4 sm:px-6 pt-safe pt-10 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
-            <Film size={18} className="text-white" />
-          </div>
-          <h1 className="text-xl font-bold text-white">Create Moment</h1>
-        </div>
-      </div>
-
-      {/* Preview Card */}
-      <div className="px-4 sm:px-6 pb-4">
-        <div className="rounded-3xl overflow-hidden bg-black relative max-w-4xl mx-auto" style={{ minHeight: '200px' }}>
+    <section className="mx-auto w-full max-w-4xl px-4 pb-8 sm:px-5">
+      <div className="overflow-hidden rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] shadow-[var(--shadow-surface)]">
+        <div className="relative min-h-56 bg-black">
           {previewUrl ? (
             <>
               <video
+                key={previewUrl}
                 src={previewUrl}
                 muted
                 playsInline
-                preload="auto"
+                preload="metadata"
                 controls
-                className="w-full h-full object-cover"
-                onLoadedData={() => setPreviewReady(true)}
-                onError={() => setPreviewError(true)}
+                aria-label={selectedFile ? `Hakiki video ${selectedFile.name}` : "Hakiki video uliyochagua"}
+                className="aspect-video max-h-[65vh] w-full bg-black object-contain"
+                onLoadedData={() => setLoadedPreviewUrl(previewUrl)}
+                onError={() => setFailedPreviewUrl(previewUrl)}
               />
-              {!previewReady && !previewError && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-8 h-8 border-2 border-white/30 border-t-white/50 rounded-full animate-spin" />
+              {!previewReady && !previewFailed && (
+                <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="h-9 w-9 animate-spin rounded-full border-4 border-white/35 border-t-white" />
                 </div>
               )}
-              <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-sm z-10">
-                <span className="text-xs font-bold text-white">
-                  {duration}s / {MAX_DURATION_SECONDS}s
-                </span>
-              </div>
+              {previewFailed && (
+                <p role="alert" className="absolute inset-x-4 bottom-4 rounded-xl bg-black/75 px-3 py-2 text-center text-xs font-medium text-white">
+                  Video imeshindwa kuonyeshwa hapa. Unaweza kuchagua faili jingine.
+                </p>
+              )}
+              <span className="absolute right-3 top-3 rounded-full bg-black/75 px-3 py-1.5 text-xs font-bold text-white">
+                {duration.toFixed(1)}s / {MAX_DURATION_SECONDS}s
+              </span>
             </>
           ) : (
-            <div
-            onClick={() => fileInputRef.current?.click()}
-            role="button"
-            tabIndex={0}
-            className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-gray-900 to-black p-6 cursor-pointer"
-          >
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/5 flex items-center justify-center mb-4">
-              <Upload size={30} className="text-white/50" />
-            </div>
-            <p className="text-white/70 text-base sm:text-lg font-medium mb-3 text-center">Tap to select video</p>
-            <p className="text-white/40 text-sm sm:text-base mb-8 text-center">Supported video formats</p>
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-sm text-white/30">
-              <span>Max {MAX_FILE_SIZE_MB}MB</span>
-              <span className="hidden sm:inline">•</span>
-              <span>{MIN_DURATION_SECONDS}-{MAX_DURATION_SECONDS}s</span>
-            </div>
-          </div>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={inspecting}
+              className="flex aspect-video w-full flex-col items-center justify-center bg-[var(--surface-1)] px-6 text-center transition-colors hover:bg-[var(--surface-2)]"
+            >
+              <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-blue-soft)] text-[var(--brand-blue)]">
+                <Upload size={28} />
+              </span>
+              <span className="text-base font-bold text-[var(--text-1)] sm:text-lg">Chagua video ya mechi</span>
+              <span className="mt-2 text-sm text-[var(--text-2)]">Video ya sekunde {MIN_DURATION_SECONDS}–{MAX_DURATION_SECONDS} inahitajika</span>
+              <span className="mt-1 text-xs text-[var(--text-3)]">Hadi 20MB kwenye simu au 50MB kwenye kompyuta</span>
+            </button>
           )}
         </div>
-      </div>
 
-      {/* Duration Warning - Outside video preview */}
-      {duration > MAX_DURATION_SECONDS && (
-        <div className="px-4 sm:px-6 pb-2">
-          <div className="rounded-2xl bg-gradient-to-r from-[var(--warning)]/20 to-[var(--danger)]/20 border border-[var(--warning)]/30 px-4 py-3">
-            <p className="text-xs font-bold text-[var(--warning)] text-center">
-              Video yako ni sekunde {duration}. Chagua sehemu ya sekunde {MAX_DURATION_SECONDS} utakayoshare.
-            </p>
-          </div>
-        </div>
-      )}
+        <div className="space-y-4 p-4 sm:p-6">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="video/*"
+            disabled={inspecting}
+            onChange={handleFileSelect}
+            className="hidden"
+          />
 
-      {/* Error Message */}
-      {error && (
-        <div className="px-4 sm:px-6 py-2">
-          <p className="text-xs text-red-400 bg-red-400/10 px-3 py-2 rounded-lg">{error}</p>
-        </div>
-      )}
+          {selectedFile && (
+            <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-blue-soft)] text-[var(--brand-blue)]">
+                <Film size={19} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-[var(--text-1)]">{selectedFile.name}</p>
+                <p className="text-xs text-[var(--text-3)]">
+                  {duration.toFixed(1)} sekunde · {(selectedFile.size / (1024 * 1024)).toFixed(1)}MB
+                </p>
+              </div>
+            </div>
+          )}
 
-      {/* Bottom Actions */}
-      <div className="px-4 sm:px-6 py-8 pb-28 space-y-5 max-w-4xl mx-auto w-full">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="video/*"
-          onChange={handleFileSelect}
-          className="hidden"
-        />
+          {duration > MAX_DURATION_SECONDS && (
+            <div className="rounded-2xl border border-[var(--status-warning-soft)] bg-[var(--status-warning-soft)] px-4 py-3">
+              <p className="text-center text-xs font-bold text-[var(--status-warning)]">
+                Video yako ni sekunde {duration.toFixed(1)}. Chagua sehemu ya sekunde {MAX_DURATION_SECONDS} utakayoshiriki.
+              </p>
+            </div>
+          )}
 
-        {!selectedFile ? (
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] text-black hover:opacity-90 transition-opacity"
-          >
-            <Upload size={18} />
-            <span>+ Chagua Video</span>
-          </button>
-        ) : (
-          <div className="space-y-3">
-            {duration > MAX_DURATION_SECONDS ? (
-              <button
-                onClick={() => onShowTrimmer?.()}
-                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--warning)] to-[var(--danger)] text-white hover:opacity-90 transition-opacity"
-              >
-                <Film size={18} />
-                <span>✂ Trim Video</span>
-              </button>
-            ) : (
-              onPost && (
-                <>
+          {error && <p role="alert" className="rounded-xl bg-[var(--status-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--status-danger)]">{error}</p>}
+          {inspecting && <p role="status" className="flex items-center justify-center gap-2 text-xs font-semibold text-[var(--text-2)]"><Loader2 size={15} className="animate-spin text-[var(--brand-blue)]" /> Inasoma muda wa video...</p>}
+
+          {selectedFile ? (
+            <div className="space-y-3">
+              {duration > MAX_DURATION_SECONDS ? (
+                <button
+                  type="button"
+                  onClick={onShowTrimmer}
+                  disabled={inspecting}
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--status-warning)] px-4 py-3 font-bold text-white transition-opacity hover:opacity-90"
+                >
+                  <Film size={18} />
+                  <span>Kata video hadi sekunde {MAX_DURATION_SECONDS}</span>
+                </button>
+              ) : (
+                onPost && (
                   <button
+                    type="button"
                     onClick={onPost}
-                    className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] text-black hover:opacity-90 transition-opacity"
+                    disabled={inspecting}
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--brand-blue-strong)] px-4 py-3 font-bold text-white transition-colors hover:bg-[var(--brand-blue)]"
                   >
                     <Check size={18} />
-                    <span>Post →</span>
+                    <span>Post video</span>
                   </button>
-                </>
-              )
-            )}
-            
+                )
+              )}
+              <button
+                type="button"
+                onClick={handleReplaceVideo}
+                disabled={inspecting}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-3 font-semibold text-[var(--text-2)] transition-colors hover:bg-[var(--surface-2)]"
+              >
+                <X size={17} />
+                <span>Badilisha video</span>
+              </button>
+            </div>
+          ) : (
             <button
-              onClick={handleReplaceVideo}
-              className="w-full py-3 rounded-2xl flex items-center justify-center gap-2 font-medium bg-white/10 text-white hover:bg-white/20 transition-colors"
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={inspecting}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--brand-blue-strong)] px-4 py-3 font-bold text-white transition-colors hover:bg-[var(--brand-blue)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <X size={18} />
-              <span>Badilisha</span>
+              <Upload size={18} />
+              <span>Chagua video</span>
             </button>
-          </div>
-        )}
+          )}
 
-        <p className="text-sm text-center text-white/30">
-          Max {MAX_FILE_SIZE_MB}MB • {MIN_DURATION_SECONDS}-{MAX_DURATION_SECONDS}s • Supported video formats
-        </p>
+          <p className="text-center text-xs text-[var(--text-3)]">
+            Video za sekunde {MIN_DURATION_SECONDS}–{MAX_DURATION_SECONDS}; faili hadi 20MB kwenye simu au 50MB kwenye kompyuta.
+          </p>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

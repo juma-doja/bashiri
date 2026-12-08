@@ -116,7 +116,7 @@ export function PredictionTutorial({ onClose }: PredictionTutorialProps) {
                 className="rounded-2xl bg-white/5 p-4 sm:p-5"
               >
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-black"><Sparkles size={19} /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"><Sparkles size={19} /></span>
                   <h3 className="font-semibold text-white">1. AI inakadiria nini?</h3>
                 </div>
                 <p className="text-sm leading-relaxed text-white/70">
@@ -142,7 +142,7 @@ export function PredictionTutorial({ onClose }: PredictionTutorialProps) {
                 className="rounded-2xl bg-white/5 p-4 sm:p-5"
               >
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-black"><TrendingUp size={19} /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"><TrendingUp size={19} /></span>
                   <h3 className="font-semibold text-white">2. Markets na selections</h3>
                 </div>
                 <p className="text-sm leading-relaxed text-white/70">
@@ -163,7 +163,7 @@ export function PredictionTutorial({ onClose }: PredictionTutorialProps) {
                 className="rounded-2xl bg-white/5 p-4 sm:p-5"
               >
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-black"><Target size={19} /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"><Target size={19} /></span>
                   <h3 className="font-semibold text-white">3. Hifadhi na fuatilia</h3>
                 </div>
                 <p className="text-sm leading-relaxed text-white/70">
@@ -182,7 +182,7 @@ export function PredictionTutorial({ onClose }: PredictionTutorialProps) {
                 className="rounded-2xl bg-white/5 p-4 sm:p-5"
               >
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-black"><Trophy size={19} /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"><Trophy size={19} /></span>
                   <h3 className="font-semibold text-white">4. Prediction Leagues</h3>
                 </div>
                 <p className="text-sm leading-relaxed text-white/70">
@@ -197,7 +197,7 @@ export function PredictionTutorial({ onClose }: PredictionTutorialProps) {
                 className="rounded-2xl bg-white/5 p-4 sm:p-5"
               >
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-black"><Share2 size={19} /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"><Share2 size={19} /></span>
                   <h3 className="font-semibold text-white">5. Shiriki, jifunze, jadili</h3>
                 </div>
                 <p className="text-sm leading-relaxed text-white/70">
@@ -228,7 +228,7 @@ export function PredictionTutorial({ onClose }: PredictionTutorialProps) {
               <button
                 type="button"
                 onClick={handleClose}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] font-semibold text-black transition hover:brightness-110"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-blue-strong)] to-[var(--brand-blue)] font-semibold text-[var(--brand-on-primary)] transition hover:brightness-110"
               >
                 Nimeelewa, endelea <Activity size={17} />
               </button>

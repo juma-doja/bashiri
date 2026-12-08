@@ -74,7 +74,12 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
     wala chaguo lenyewe.
     """
     try:
-        prediction = predict_fixture(match.league.poisson_key, match.home_team.name, match.away_team.name)
+        prediction = predict_fixture(
+            match.league.poisson_key,
+            match.home_team.name,
+            match.away_team.name,
+            neutral_venue=match.neutral_venue,
+        )
     except ValueError as exc:
         raise UnknownTeamError(str(exc)) from exc
 
@@ -151,6 +156,9 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
 
     # === TOP PICK — Recommendation MOJA kuu kati ya masoko yote ===
     global_best = compute_global_top_pick(prediction)
+
+    if global_best is not None and match.status == "SCHEDULED":
+        create_bashiri_pick_snapshot(match, global_best)
     
     if global_best is None:
         # NO_STRONG_PICK state
@@ -172,15 +180,15 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
             top_pick = {
                 "is_locked": True,
                 "confidence": global_best["confidence"],
-                "market_key": global_best.get("market_key"),
+                "market_key": None,
                 "market_label": None,
-                "option_key": global_best.get("option_key"),
+                "option_key": None,
                 "option_label": None,
                 "status": global_best.get("status", "STRONG"),
                 "tier": global_best.get("tier"),
                 "data_quality": global_best.get("data_quality"),
                 "model_version": global_best.get("model_version"),
-                "reason": global_best.get("reason"),
+                "reason": "Unlock to view Bashiri Pick details.",
             }
         else:
             top_pick = {
@@ -208,11 +216,12 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
 
 def create_bashiri_pick_snapshot(match, top_pick_data):
     """
-    Create or update BashiriPickSnapshot for a match based on TopPickCard data.
-    This captures EXACTLY what was shown in the TopPickCard (Bashiri Pick).
+    Save the first pre-match Bashiri Pick for tracking its eventual result.
     """
     from .models import BashiriPickSnapshot
-    from django.utils import timezone
+
+    if match.status != "SCHEDULED":
+        return None
     
     # Only create snapshot if there's a valid pick (not NO_STRONG_PICK)
     if top_pick_data.get("status") == "NO_STRONG_PICK":
@@ -221,8 +230,7 @@ def create_bashiri_pick_snapshot(match, top_pick_data):
     if not top_pick_data.get("market_label") or not top_pick_data.get("option_label"):
         return None
     
-    # Create or update snapshot with the exact data from TopPickCard
-    snapshot, created = BashiriPickSnapshot.objects.update_or_create(
+    snapshot, _ = BashiriPickSnapshot.objects.get_or_create(
         match=match,
         defaults={
             "market_key": top_pick_data.get("market_key", ""),
@@ -488,12 +496,6 @@ def build_enhanced_prediction_dashboard(match, viewer_is_subscriber: bool):
         "head_to_head": h2h_data,
     }
     
-    # Create BashiriPickSnapshot for tracking accuracy
-    # This captures EXACTLY what was shown in TopPickCard
-    top_pick = dashboard.get("top_pick")
-    if top_pick:
-        create_bashiri_pick_snapshot(match, top_pick)
-    
     return dashboard
 
 
@@ -503,7 +505,12 @@ def get_ai_recommended_option(match, market_key: str):
     kutoka kwa AI model KAMILI (si dashboard ya locked-view).
     """
     try:
-        prediction = predict_fixture(match.league.poisson_key, match.home_team.name, match.away_team.name)
+        prediction = predict_fixture(
+            match.league.poisson_key,
+            match.home_team.name,
+            match.away_team.name,
+            neutral_venue=match.neutral_venue,
+        )
     except ValueError:
         return None
 
@@ -536,7 +543,12 @@ def build_match_analysis(match, viewer_is_subscriber: bool):
     (server-side hiding, sawa na Dashboard ya kabla ya mechi).
     """
     try:
-        prediction = predict_fixture(match.league.poisson_key, match.home_team.name, match.away_team.name)
+        prediction = predict_fixture(
+            match.league.poisson_key,
+            match.home_team.name,
+            match.away_team.name,
+            neutral_venue=match.neutral_venue,
+        )
     except ValueError as exc:
         raise UnknownTeamError(str(exc)) from exc
 

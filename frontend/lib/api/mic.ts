@@ -2,6 +2,8 @@ import { apiClient } from "./client";
 import { Match } from "./predictions";
 import { uploadVideoResilient } from "@/lib/cloudinary-upload";
 
+export type MicTeamSide = "HOME" | "AWAY" | "NEUTRAL";
+
 export interface MicReaction {
   id: number;
   match: number;
@@ -12,7 +14,7 @@ export interface MicReaction {
   thumbnail_url: string;
   duration_seconds: number;
   mood: string;
-  team_side: string;
+  team_side: MicTeamSide;
   is_fan_of_match: boolean;
   vote_count: number;
   user_voted: boolean;
@@ -81,16 +83,16 @@ export type { CloudinaryUploadResult } from "@/lib/cloudinary-upload";
 export function createMicReaction(payload: {
   match: number;
   video_url: string;
-  thumbnail_url: string;
+  thumbnail_url?: string;
   duration_seconds: number;
   mood: string;
-  team_side: string;
+  team_side: MicTeamSide;
   bytes?: number;
 }) {
   return apiClient<MicReaction>("/mic/", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export function getMicReactions(matchId: number, teamSide?: string) {
+export function getMicReactions(matchId: number, teamSide?: MicTeamSide) {
   const q = teamSide ? `?team_side=${teamSide}` : "";
   return apiClient<MicReaction[]>(`/mic/${matchId}/${q}`, { skipAuth: true });
 }
@@ -168,7 +170,7 @@ export function trackReelShare(postId: number, platform: "NATIVE" | "WHATSAPP" |
   });
 }
 
-function inspectVideoDuration(file: File): Promise<number> {
+export function inspectVideoDuration(file: File): Promise<number> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const video = document.createElement("video");

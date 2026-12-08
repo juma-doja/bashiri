@@ -7,8 +7,10 @@ export interface RoomMessage {
   created_at: string;
 }
 
+export type RoomState = "upcoming" | "watch_party" | "live" | "closed";
+
 export interface RoomHistoryResponse {
-  room_state: string;
+  room_state: RoomState;
   messages: RoomMessage[];
   kickoff_at?: string;
 }

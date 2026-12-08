@@ -67,8 +67,8 @@ export default function HistoryPage() {
             <button onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] transition hover:bg-white/[0.06]">
               <ArrowLeft size={20} className="text-white/70" />
             </button>
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)]">
-              <Film size={20} className="text-black" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--brand-blue)]">
+              <Film size={20} className="text-[var(--brand-on-primary)]" />
             </div>
             <h1 className="text-2xl font-black text-white">Video Zangu</h1>
           </div>
@@ -101,7 +101,7 @@ export default function HistoryPage() {
             </p>
             <button
               onClick={() => router.push("/matches")}
-              className="mx-auto flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] px-6 py-3 font-bold text-black transition-opacity hover:opacity-90"
+              className="mx-auto flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-blue-strong)] to-[var(--brand-blue)] px-6 py-3 font-bold text-[var(--brand-on-primary)] transition-opacity hover:opacity-90"
             >
               <Plus size={20} />
               <span>Pata Video Mpya</span>

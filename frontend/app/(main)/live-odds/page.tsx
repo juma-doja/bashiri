@@ -264,7 +264,7 @@ export default function LiveOddsPage() {
               onClick={() => setLanguage("en")}
               className={`flex-1 sm:flex-none sm:w-40 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 language === "en"
-                  ? "bg-[var(--brand-primary)] text-black shadow-lg shadow-[var(--brand-primary)]/20"
+                  ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-lg shadow-[var(--brand-primary)]/20"
                   : "bg-white/5 text-white/70 hover:bg-white/10"
               }`}
             >
@@ -274,7 +274,7 @@ export default function LiveOddsPage() {
               onClick={() => setLanguage("sw")}
               className={`flex-1 sm:flex-none sm:w-40 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 language === "sw"
-                  ? "bg-[var(--brand-primary)] text-black shadow-lg shadow-[var(--brand-primary)]/20"
+                  ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-lg shadow-[var(--brand-primary)]/20"
                   : "bg-white/5 text-white/70 hover:bg-white/10"
               }`}
             >
@@ -341,7 +341,7 @@ export default function LiveOddsPage() {
               onClick={() => setSelectedStatus("upcoming")}
               className={`flex-1 sm:flex-none sm:w-32 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 selectedStatus === "upcoming"
-                  ? "bg-[var(--brand-primary)] text-black shadow-lg shadow-[var(--brand-primary)]/20"
+                  ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-lg shadow-[var(--brand-primary)]/20"
                   : "bg-white/5 text-white/70 hover:bg-white/10"
               }`}
             >

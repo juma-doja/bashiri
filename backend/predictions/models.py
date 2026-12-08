@@ -54,6 +54,7 @@ class Match(models.Model):
     home_team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="home_matches")
     away_team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="away_matches")
     kickoff_at = models.DateTimeField(db_index=True)
+    neutral_venue = models.BooleanField(null=True, blank=True, default=None)
     matchday = models.PositiveSmallIntegerField(null=True, blank=True)
     stage = models.CharField(
         max_length=30, blank=True, default="",

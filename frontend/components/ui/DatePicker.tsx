@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
-import { format, addDays, subDays, startOfWeek, endOfWeek, isSameDay, parseISO } from "date-fns";
+import { format, addDays, subDays, isSameDay } from "date-fns";
 
 interface DatePickerProps {
   selectedDate: Date;
@@ -11,6 +11,31 @@ interface DatePickerProps {
 export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(selectedDate);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen]);
 
   const daysInMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0).getDate();
   const firstDayOfMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1).getDay();
@@ -28,6 +53,7 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
     const newDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
     onDateChange(newDate);
     setIsOpen(false);
+    triggerRef.current?.focus();
   };
 
   const goToToday = () => {
@@ -35,6 +61,7 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
     setCurrentMonth(now);
     onDateChange(now);
     setIsOpen(false);
+    triggerRef.current?.focus();
   };
 
   const goToPreviousDay = () => {
@@ -68,14 +95,13 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
       days.push(
         <button
           key={day}
+          type="button"
           onClick={() => selectDate(day)}
-          className={`p-1 rounded-full text-[11px] font-bold transition-all ${
-            isSelected 
-              ? 'bg-[var(--brand-accent)] text-black' 
-              : isToday
-                ? 'bg-white/10 text-white'
-                : 'text-white/60 hover:bg-white/5'
-          }`}
+          className="matches-date-day rounded-full p-1 text-[11px] font-bold transition-all"
+          data-selected={isSelected}
+          data-today={!isSelected && isToday}
+          aria-label={format(date, "EEEE, MMMM d")}
+          aria-pressed={isSelected}
         >
           {day}
         </button>
@@ -86,31 +112,38 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
   };
 
   return (
-    <div className="relative">
+    <div ref={rootRef} className="matches-date-picker">
       {/* Quick navigation buttons */}
-      <div className="flex items-center gap-2 mb-4">
+      <div className="matches-date-nav">
         <button
+          type="button"
           onClick={goToPreviousDay}
-          className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
-          style={{ color: "rgba(255,255,255,0.6)" }}
+          className="matches-date-step rounded-full transition-colors"
+          aria-label="Siku iliyopita"
         >
           <ChevronLeft size={16} />
         </button>
         
         <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
+          ref={triggerRef}
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          className="matches-date-trigger flex items-center justify-center gap-2 rounded-xl px-4 transition-colors"
+          aria-expanded={isOpen}
+          aria-haspopup="dialog"
+          aria-controls="matches-calendar"
         >
-          <Calendar size={16} style={{ color: "var(--brand-accent)" }} />
-          <span className="text-sm font-bold text-white">
+          <Calendar size={16} className="text-[var(--brand-orange-strong)]" />
+          <span className="text-sm font-bold">
             {format(selectedDate, 'EEE, MMM d, yyyy')}
           </span>
         </button>
         
         <button
+          type="button"
           onClick={goToNextDay}
-          className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
-          style={{ color: "rgba(255,255,255,0.6)" }}
+          className="matches-date-step rounded-full transition-colors"
+          aria-label="Siku inayofuata"
         >
           <ChevronRight size={16} />
         </button>
@@ -118,28 +151,30 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
 
       {/* Calendar dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 p-3 rounded-2xl z-50 backdrop-blur-xl"
-             style={{ 
-               background: "rgba(21, 21, 21, 0.8)", 
-               border: "1px solid rgba(255,255,255,0.1)",
-               boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4)"
-             }}>
+        <div
+          id="matches-calendar"
+          role="dialog"
+          aria-label="Chagua tarehe"
+          className="matches-calendar absolute left-0 right-0 top-full z-50 mt-2 p-3"
+        >
           {/* Month navigation */}
           <div className="flex items-center justify-between mb-3">
             <button
+              type="button"
               onClick={goToPreviousMonth}
-              className="p-1 rounded-full hover:bg-white/5 transition-colors"
-              style={{ color: "rgba(255,255,255,0.6)" }}
+              className="matches-calendar-chevron rounded-full hover:bg-[var(--surface-2)]"
+              aria-label="Mwezi uliopita"
             >
               <ChevronLeft size={14} />
             </button>
-            <span className="text-xs font-bold text-white">
+            <span className="matches-calendar-heading text-xs font-bold">
               {format(currentMonth, 'MMM yyyy')}
             </span>
             <button
+              type="button"
               onClick={goToNextMonth}
-              className="p-1 rounded-full hover:bg-white/5 transition-colors"
-              style={{ color: "rgba(255,255,255,0.6)" }}
+              className="matches-calendar-chevron rounded-full hover:bg-[var(--surface-2)]"
+              aria-label="Mwezi ujao"
             >
               <ChevronRight size={14} />
             </button>
@@ -148,7 +183,7 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
           {/* Week days */}
           <div className="grid grid-cols-7 gap-0.5 mb-1">
             {weekDays.map((day) => (
-              <div key={day} className="text-center text-[10px] font-bold py-1" style={{ color: "#06b6d4" }}>
+              <div key={day} className="matches-calendar-weekday py-1 text-center text-[10px] font-bold">
                 {day}
               </div>
             ))}
@@ -161,9 +196,9 @@ export function DatePicker({ selectedDate, onDateChange }: DatePickerProps) {
 
           {/* Today button */}
           <button
+            type="button"
             onClick={goToToday}
-            className="w-full mt-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors"
-            style={{ background: "rgba(255,255,255,0.05)", color: "var(--brand-accent)" }}
+            className="matches-date-today mt-3 w-full rounded-lg py-1.5 text-[11px] font-bold transition-colors"
           >
             Today
           </button>

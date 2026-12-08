@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getMatchHubBadges, MatchHubBadges } from "@/lib/api/match-hub";
+import { getMatchHubBadges, type MatchHubBadges } from "@/lib/api/match-hub";
 
 type TabKey = "overview" | "predict" | "room" | "mic";
 
@@ -23,7 +23,18 @@ export function MatchHubTabs({ matchId, active, isFinished = false }: Props) {
   const [badges, setBadges] = useState<MatchHubBadges | null>(null);
 
   useEffect(() => {
-    getMatchHubBadges(matchId).then(setBadges).catch(() => {});
+    let cancelled = false;
+    getMatchHubBadges(matchId)
+      .then((response) => {
+        if (!cancelled) setBadges(response);
+      })
+      .catch((error) => {
+        console.error("Failed to load match hub badges:", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [matchId]);
 
   function navigateTo(tab: TabKey) {
@@ -55,10 +66,11 @@ export function MatchHubTabs({ matchId, active, isFinished = false }: Props) {
   }
 
   return (
-    <div className="flex gap-2 px-5 pb-4 overflow-x-auto" role="tablist" aria-label="Sehemu za mechi">
+    <div className="grid grid-cols-2 gap-2 px-4 pb-4 sm:flex sm:overflow-x-auto sm:px-5" role="tablist" aria-label="Sehemu za mechi">
       {BASE_TABS.map((tab) => {
         const isActive = tab.key === active;
         const badge = badgeFor(tab.key);
+        const isLiveBadge = tab.key === "room" && badges?.room_state === "live";
         return (
           <button
             key={tab.key}
@@ -67,17 +79,21 @@ export function MatchHubTabs({ matchId, active, isFinished = false }: Props) {
             role="tab"
             aria-selected={isActive}
             aria-current={isActive ? "page" : undefined}
-            className="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5"
+            className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-bold whitespace-nowrap transition-colors sm:w-auto sm:shrink-0"
             style={{
-              background: isActive ? "var(--success)" : "rgba(255,255,255,0.06)",
-              color: isActive ? "#000" : "rgba(255,255,255,0.5)",
+              background: isActive ? "var(--brand-blue)" : "var(--surface-1)",
+              borderColor: isActive ? "var(--brand-blue)" : "var(--border-2)",
+              color: isActive ? "var(--brand-on-primary)" : "var(--text-2)",
             }}
           >
             {labelFor(tab.key)}
             {badge && (
               <span
                 className="px-1.5 py-0.5 rounded-full text-[9px]"
-                style={{ background: isActive ? "rgba(0,0,0,0.2)" : "rgba(239,68,68,0.15)", color: isActive ? "#000" : "var(--danger)" }}
+                style={{
+                  background: isLiveBadge ? "var(--status-success-soft)" : "var(--brand-blue-soft)",
+                  color: isLiveBadge ? "var(--status-success)" : "var(--brand-blue-strong)",
+                }}
               >
                 {badge}
               </span>

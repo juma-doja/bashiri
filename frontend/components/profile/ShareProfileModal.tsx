@@ -82,8 +82,8 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] flex items-center justify-center">
-                  <Share2 size={18} className="text-black" />
+                <div className="w-10 h-10 rounded-full bg-[var(--brand-blue)] flex items-center justify-center">
+                  <Share2 size={18} className="text-[var(--brand-on-primary)]" />
                 </div>
                 <h2 className="text-xl font-bold text-white">Shiriki Profaili</h2>
               </div>
@@ -98,8 +98,8 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
             {/* Profile Link Preview */}
             <div className="bg-white/5 rounded-2xl p-4 mb-6 border border-white/10">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-accent)] flex items-center justify-center flex-shrink-0">
-                  <span className="text-lg font-bold text-black">@{username?.[0]?.toUpperCase()}</span>
+                <div className="w-12 h-12 rounded-full bg-[var(--brand-blue)] flex items-center justify-center flex-shrink-0">
+                  <span className="text-lg font-bold text-[var(--brand-on-primary)]">@{username?.[0]?.toUpperCase()}</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-base font-bold text-white">@{username}</p>
@@ -140,7 +140,7 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
             {typeof window !== "undefined" && "share" in navigator && (
               <button
                 onClick={handleShare}
-                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] text-black hover:opacity-90 transition-all hover:scale-105 shadow-lg"
+                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-blue-strong)] to-[var(--brand-blue)] text-[var(--brand-on-primary)] hover:opacity-90 transition-all hover:scale-105 shadow-lg"
               >
                 <Share2 size={20} />
                 <span>Shiriki kwa Njia Nyingine</span>

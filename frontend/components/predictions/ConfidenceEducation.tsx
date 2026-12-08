@@ -95,7 +95,7 @@ export function ConfidenceEducation({ onClose }: ConfidenceEducationProps) {
         <div className="sticky bottom-0 bg-[#111111] border-t border-white/10 p-5">
           <button
             onClick={onClose}
-            className="w-full py-4 rounded-xl bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] text-black font-semibold text-base"
+            className="w-full py-4 rounded-xl bg-gradient-to-r from-[var(--brand-blue-strong)] to-[var(--brand-blue)] text-[var(--brand-on-primary)] font-semibold text-base"
           >
             Nimeelewa
           </button>

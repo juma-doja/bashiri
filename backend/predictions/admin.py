@@ -19,9 +19,12 @@ class TeamAdmin(admin.ModelAdmin):
 
 @admin.register(Match)
 class MatchAdmin(admin.ModelAdmin):
-    list_display = ["home_team", "away_team", "league", "kickoff_at", "status", "home_score", "away_score", "is_big_match"]
+    list_display = [
+        "home_team", "away_team", "league", "kickoff_at", "status",
+        "home_score", "away_score", "neutral_venue", "is_big_match",
+    ]
     search_fields = ["home_team__name", "away_team__name"]
-    list_filter = ["status", "league", "is_big_match"]
+    list_filter = ["status", "league", "neutral_venue", "is_big_match"]
     date_hierarchy = "kickoff_at"
 
 

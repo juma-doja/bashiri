@@ -1,8 +1,13 @@
+from unittest.mock import patch
+
+from django.core.cache import cache
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
 from mic.models import ReelPost
+from predictions.models import League, Match, Team
 
 
 @override_settings(CLOUDINARY_STORAGE={"CLOUD_NAME": "test-cloud"})
@@ -100,3 +105,73 @@ class ReelPostApiTests(TestCase):
             format="json",
         )
         self.assertEqual(invalid_media.status_code, 400)
+
+
+class MicReactionApiTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            phone_number="+255700000002",
+            username="mic_creator",
+            password="test-password",
+        )
+        self.league = League.objects.create(code="TST", name="Test League", poisson_key="Test")
+        self.home_team = Team.objects.create(league=self.league, name="Home Test FC")
+        self.away_team = Team.objects.create(league=self.league, name="Away Test FC")
+        self.match = Match.objects.create(
+            external_id=999001,
+            league=self.league,
+            home_team=self.home_team,
+            away_team=self.away_team,
+            kickoff_at=timezone.now(),
+            status="FINISHED",
+        )
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def test_create_requires_an_explicit_team_side(self):
+        response = self.client.post(
+            "/api/mic/",
+            {
+                "match": self.match.id,
+                "video_url": "https://res.cloudinary.com/test-cloud/video/upload/reaction.mp4",
+                "duration_seconds": 5,
+                "mood": "FIRE",
+                "bytes": 1024,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("team_side", response.data)
+
+    def create_reaction(self, team_side):
+        return self.client.post(
+            "/api/mic/",
+            {
+                "match": self.match.id,
+                "video_url": "https://res.cloudinary.com/test-cloud/video/upload/reaction.mp4",
+                "duration_seconds": 5,
+                "mood": "FIRE",
+                "team_side": team_side,
+                "bytes": 1024,
+            },
+            format="json",
+        )
+
+    @patch("mic.views.extract_video_metadata", return_value=None)
+    def test_selected_team_side_is_visible_in_its_filter_after_cached_empty_response(self, _metadata):
+        base_url = f"/api/mic/{self.match.id}/"
+        self.assertEqual(self.client.get(f"{base_url}?team_side=HOME").data, [])
+        self.assertEqual(self.client.get(f"{base_url}?team_side=AWAY").data, [])
+
+        created_home = self.create_reaction("HOME")
+        created_away = self.create_reaction("AWAY")
+        self.assertEqual(created_home.status_code, 201)
+        self.assertEqual(created_away.status_code, 201)
+        self.assertEqual(created_home.data["team_side"], "HOME")
+        self.assertEqual(created_away.data["team_side"], "AWAY")
+        home_reactions = self.client.get(f"{base_url}?team_side=HOME")
+        away_reactions = self.client.get(f"{base_url}?team_side=AWAY")
+        self.assertEqual([reaction["id"] for reaction in home_reactions.data], [created_home.data["id"]])
+        self.assertEqual([reaction["id"] for reaction in away_reactions.data], [created_away.data["id"]])

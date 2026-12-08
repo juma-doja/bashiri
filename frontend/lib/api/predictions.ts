@@ -23,6 +23,7 @@ export interface Match {
   status: "SCHEDULED" | "LIVE" | "FINISHED" | "POSTPONED" | "CANCELLED";
   home_score: number | null;
   away_score: number | null;
+  neutral_venue?: boolean | null;
   is_big_match: boolean;
   stage: string;
   stage_display: string;

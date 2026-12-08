@@ -10,7 +10,8 @@ from django.db.models import Q
 from django.utils import timezone
 import requests
 
-from .ml.poisson_model import predict_fixture
+from .historical_elo import build_pre_match_elo_features
+from .ml.poisson_model import load_models, predict_fixture
 from .models import Match, League, Team, TeamStanding, HeadToHead
 from .sync_service import STATUS_MAP
 
@@ -70,7 +71,10 @@ def generate_daily_picks():
 
         try:
             prediction = predict_fixture(
-                match.league.poisson_key, match.home_team.name, match.away_team.name
+                match.league.poisson_key,
+                match.home_team.name,
+                match.away_team.name,
+                neutral_venue=match.neutral_venue,
             )
         except ValueError as exc:
             logger.warning(f"Skipping AI pick kwa {match}: {exc}")
@@ -290,17 +294,26 @@ def generate_ai_track_record_snapshot():
     """
     Kila siku (04:00), hesabu upya utendaji wa AI kwa mechi ZOTE
     zilizokwisha (per-market accuracy — ligi zote na kila ligi peke
-    yake), weekly trend (kutoka RESULT_RECAP cards), na 'boldest correct
-    calls' (chaguo za ujasiri zilizotokea). Hifadhi kama snapshot MOJA.
+    yake) kwa kutumia Elo ya kabla ya kickoff iliyojengwa kwa mpangilio
+    wa kihistoria, weekly trend (kutoka RESULT_RECAP cards), na
+    'boldest correct calls'. Hifadhi kama snapshot MOJA.
     """
     from feed.models import Card
 
     from .models import AITrackRecordSnapshot
     from .services import MARKET_DEFINITIONS, is_prediction_correct
 
-    finished_matches = Match.objects.filter(
-        status="FINISHED", home_score__isnull=False, away_score__isnull=False
-    ).select_related("league", "home_team", "away_team")
+    finished_matches = list(
+        Match.objects.filter(
+            status="FINISHED", home_score__isnull=False, away_score__isnull=False
+        )
+        .select_related("league", "home_team", "away_team")
+        .order_by("kickoff_at", "pk")
+    )
+    pre_match_elo = build_pre_match_elo_features(
+        finished_matches,
+        load_models()["elo"],
+    )
 
     market_keys = list(MARKET_DEFINITIONS.keys())
 
@@ -313,7 +326,11 @@ def generate_ai_track_record_snapshot():
     for match in finished_matches:
         try:
             prediction = predict_fixture(
-                match.league.poisson_key, match.home_team.name, match.away_team.name
+                match.league.poisson_key,
+                match.home_team.name,
+                match.away_team.name,
+                elo_scaled=pre_match_elo[match.pk],
+                neutral_venue=match.neutral_venue,
             )
         except ValueError:
             continue
@@ -416,65 +433,60 @@ def generate_ai_track_record_snapshot():
     if old_ids:
         AITrackRecordSnapshot.objects.filter(id__in=old_ids).delete()
 
-    return f"AI Track Record snapshot: mechi {finished_matches.count()} zimechambuliwa"
+    return f"AI Track Record snapshot: mechi {len(finished_matches)} zimechambuliwa"
 
 
 @shared_task
 def fetch_live_odds_task():
     """
-    Fetch live odds using mock service for all active leagues.
-    Updates odds in database and cache.
+    Fetch real odds for matches that are currently live.
     Celery Beat: every 5 minutes.
     """
     from django.core.cache import cache
-    from .odds_mock_service import generate_all_mock_odds
+    from .odds_service import update_all_live_odds
     
     try:
-        logger.info("Starting live odds fetch task (mock service)")
-        total_updated = generate_all_mock_odds(is_live=True)
+        logger.info("Starting live odds API update")
+        total_updated = update_all_live_odds()
         
-        # Invalidate odds cache
-        cache.delete("odds_list_*")
+        cache.delete_pattern("odds_list_*")
         
-        logger.info(f"Live odds fetch completed: {total_updated} mock odds entries updated")
+        logger.info("Live odds update completed: %s entries updated", total_updated)
         
-        # Update timestamp in cache
         cache.set("odds_last_updated", timezone.now().isoformat(), timeout=300)
         
-        return f"fetch_live_odds_task: {total_updated} mock odds entries updated"
+        return f"fetch_live_odds_task: {total_updated} entries updated"
         
     except Exception as e:
-        logger.error(f"Error in fetch_live_odds_task: {e}")
-        return f"fetch_live_odds_task: failed - {str(e)}"
+        logger.error("Live odds API update failed: %s", e)
+        raise
 
 
 @shared_task
 def fetch_upcoming_odds_task():
     """
-    Fetch upcoming odds using mock service for all active leagues.
-    Updates odds in database and cache.
+    Fetch real upcoming odds for active leagues.
     Celery Beat: every 15 minutes.
     """
     from django.core.cache import cache
-    from .odds_mock_service import generate_all_mock_odds
+    from .odds_service import update_all_league_odds
     
     try:
-        logger.info("Starting upcoming odds fetch task (mock service)")
-        total_updated = generate_all_mock_odds(is_live=False)
+        logger.info("Starting upcoming odds API update")
+        updates_by_league = update_all_league_odds()
+        total_updated = sum(updates_by_league.values())
         
-        # Invalidate odds cache
-        cache.delete("odds_list_*")
+        cache.delete_pattern("odds_list_*")
         
-        logger.info(f"Upcoming odds fetch completed: {total_updated} mock odds entries updated")
+        logger.info("Upcoming odds update completed: %s entries updated", total_updated)
         
-        # Update timestamp in cache
         cache.set("odds_last_updated", timezone.now().isoformat(), timeout=900)
         
-        return f"fetch_upcoming_odds_task: {total_updated} mock odds entries updated"
+        return f"fetch_upcoming_odds_task: {total_updated} entries updated"
         
     except Exception as e:
-        logger.error(f"Error in fetch_upcoming_odds_task: {e}")
-        return f"fetch_upcoming_odds_task: failed - {str(e)}"
+        logger.error("Upcoming odds API update failed: %s", e)
+        raise
 
 
 @shared_task

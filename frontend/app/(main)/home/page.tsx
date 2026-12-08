@@ -6,7 +6,7 @@ import { FeedContainer } from "@/components/feed/FeedContainer";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { getNotifications } from "@/lib/api/notifications";
-import { getFeed } from "@/lib/api/feed";
+import { getHighConfidenceCards } from "@/lib/api/feed";
 import { useAuthStore } from "@/stores/auth.store";
 import { Bell, Target, Search, X, TrendingUp, Brain, Trophy, ArrowRight, UsersRound } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -129,9 +129,10 @@ export default function HomePage() {
   useEffect(() => {
     const loadHighConfidenceMatches = async () => {
       try {
-        const data = await getFeed(1000, 0);
-        const highConfidence = data.results.filter((card: any) => card.type === 'HIGH_CONFIDENCE');
-        setHighConfidenceMatches(highConfidence);
+        // This section only needs high-confidence cards. Fetching the entire feed
+        // here duplicates FeedContainer's request and needlessly ranks every card.
+        const data = await getHighConfidenceCards(100, 0);
+        setHighConfidenceMatches(data.results);
       } catch (error) {
         console.error('Failed to load high confidence matches:', error);
       }

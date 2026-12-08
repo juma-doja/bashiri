@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/animations.css";
+@import "../styles/bashiri-theme.css";
 
 :root {
   /* ========================================
@@ -7,8 +8,8 @@
      ======================================== */
 
   /* BRAND COLORS - Identity & Premium */
-  --brand-primary: #D4AF37; /* Gold identity - Logo, CTA, VIP */
-  --brand-accent: #CFAF7B; /* AI features - Confidence, Highlights, Active intelligence */
+  --brand-primary: #3043B8;
+  --brand-accent: #FFD400;
 
   /* FOUNDATION COLORS - Backgrounds & Surfaces */
   --background: #0A0A0A; /* Main background - AMOLED Black */
@@ -20,10 +21,10 @@
   --text-secondary: #A1A1AA; /* Secondary text - descriptions, labels */
 
   /* SEMANTIC COLORS - State & Feedback (separate from brand) */
-  --success: #22C55E; /* Success states - completed, verified, positive */
-  --danger: #EF4444; /* Danger states - errors, destructive actions */
-  --warning: #F59E0B; /* Warning states - caution, attention needed */
-  --info: #3B82F6; /* Info states - neutral information */
+  --success: #15803D;
+  --danger: #B42318;
+  --warning: #B45309;
+  --info: #1D5DB5;
 
   /* ========================================
      LEGACY TOKENS - FOR MIGRATION ONLY
@@ -38,17 +39,17 @@
   
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-hover: rgba(255, 255, 255, 0.14);
-  --color-border-active: rgba(245, 166, 35, 0.35);
+  --color-border-active: color-mix(in srgb, var(--brand-primary) 35%, transparent);
   
   --color-text-primary: #F0F0F5;
   --color-text-secondary: #C8C8D8;
   --color-text-tertiary: #8B8BA7;
   --color-text-muted: #4A4A5C;
   
-  --color-gold: #F5A623;
-  --color-gold-light: #FFD54A;
-  --color-gold-dark: #D4891A;
-  --color-gold-glow: rgba(245, 166, 35, 0.25);
+  --color-gold: var(--brand-primary);
+  --color-gold-light: #FFD400;
+  --color-gold-dark: var(--brand-blue-strong);
+  --color-gold-glow: color-mix(in srgb, var(--brand-primary) 20%, transparent);
   
   --color-purple: #8B5CF6;
   --color-purple-light: #A78BFA;
@@ -64,10 +65,10 @@
   --color-red-light: #F87171;
   --color-red-glow: rgba(255, 45, 45, 0.25);
   
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-danger: #FF2D2D;
-  --color-info: #3B82F6;
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-danger: #B42318;
+  --color-info: #1D5DB5;
   
   /* Glassmorphism */
   --glass-bg: rgba(255, 255, 255, 0.03);
@@ -80,8 +81,8 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
   --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.6);
-  --shadow-gold: 0 0 20px rgba(245, 166, 35, 0.35);
-  --shadow-gold-lg: 0 0 40px rgba(245, 166, 35, 0.45);
+  --shadow-gold: 0 0 20px color-mix(in srgb, var(--brand-primary) 25%, transparent);
+  --shadow-gold-lg: 0 0 40px color-mix(in srgb, var(--brand-primary) 32%, transparent);
   --shadow-purple: 0 0 20px rgba(139, 92, 246, 0.3);
   
   /* Gradients */
@@ -126,7 +127,7 @@ html, body {
   color: var(--text-primary);
   overscroll-behavior-y: none;
   color-scheme: dark;
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
 /* Font hierarchy for Bashiri */
@@ -140,7 +141,7 @@ h1, h2, h3, h4, h5, h6,
 .xg-value,
 .rank-number,
 .badge-number {
-  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
 body {

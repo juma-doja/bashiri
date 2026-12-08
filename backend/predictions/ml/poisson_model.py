@@ -359,6 +359,24 @@ def _validate_model_structure(
             f"Expected={EXPECTED_SCHEMA_VERSION}."
         )
 
+    api_contract = artifact["api_contract"]
+    if not isinstance(api_contract, dict):
+        raise ValueError("❌ api_contract must be an object.")
+
+    neutral_policy = (
+        api_contract.get("optional", {})
+        .get("neutral_venue", {})
+        .get("inference_policy")
+    )
+    if neutral_policy not in {"home_advantage", "neutral"}:
+        raise ValueError("❌ Invalid unknown neutral-venue inference policy.")
+
+    unknown_team_policy = api_contract.get("validation", {}).get(
+        "unknown_team_policy"
+    )
+    if unknown_team_policy != "league_average":
+        raise ValueError("❌ Unsupported unknown-team inference policy.")
+
     leagues = artifact["leagues"]
 
     if not isinstance(
@@ -461,6 +479,10 @@ def _validate_model_structure(
         raise ValueError(
             "❌ artifact.elo must be an object."
         )
+
+    initial_rating = _safe_float(elo.get("initial_rating"))
+    if initial_rating is None:
+        raise ValueError("❌ artifact.elo.initial_rating must be finite.")
 
     scale = _safe_float(
         elo.get("scale")
@@ -827,6 +849,8 @@ def get_league_state(
 def resolve_team(
     team_name: str,
     available_teams: List[str],
+    *,
+    allow_cold_start: bool = False,
 ) -> str:
 
     if not team_name:
@@ -879,6 +903,9 @@ def resolve_team(
             return normalized_map[
                 alias_normalized
             ]
+
+    if allow_cold_start:
+        return str(team_name).strip()
 
     # --------------------------------------------------------------
     # IMPORTANT:
@@ -973,16 +1000,6 @@ def _linear_predictor(
         state["teams"]
     )
 
-    if (
-        team not in teams
-        or opponent not in teams
-    ):
-
-        raise KeyError(
-            f"❌ Unknown team: "
-            f"{team} vs {opponent}"
-        )
-
     coefficients = state[
         "coefficients"
     ]
@@ -1002,17 +1019,21 @@ def _linear_predictor(
         "elo_scaled",
     )
 
-    team_beta = _team_coefficient(
-        coefficients,
-        team,
-    )
+    if team in teams:
+        team_beta = _team_coefficient(coefficients, team)
+    else:
+        team_beta = sum(
+            _team_coefficient(coefficients, known_team)
+            for known_team in sorted(teams)
+        ) / len(teams)
 
-    opponent_beta = (
-        _opponent_coefficient(
-            coefficients,
-            opponent,
-        )
-    )
+    if opponent in teams:
+        opponent_beta = _opponent_coefficient(coefficients, opponent)
+    else:
+        opponent_beta = sum(
+            _opponent_coefficient(coefficients, known_team)
+            for known_team in sorted(teams)
+        ) / len(teams)
 
     eta = (
         intercept
@@ -1348,24 +1369,14 @@ def compute_elo_scaled(
 
     ratings = get_elo_ratings()
     scale = get_elo_scale()
-
-    if home_team not in ratings:
-
-        raise KeyError(
-            f"❌ No production Elo rating "
-            f"for home team '{home_team}'."
-        )
-
-    if away_team not in ratings:
-
-        raise KeyError(
-            f"❌ No production Elo rating "
-            f"for away team '{away_team}'."
-        )
+    initial_rating = _require_finite_float(
+        load_models()["elo"].get("initial_rating"),
+        "elo.initial_rating",
+    )
 
     elo_difference = (
-        float(ratings[home_team])
-        - float(ratings[away_team])
+        float(ratings.get(home_team, initial_rating))
+        - float(ratings.get(away_team, initial_rating))
     )
 
     return float(
@@ -1905,7 +1916,7 @@ def predict_fixture(
     away_team: str,
     *,
     elo_scaled: Optional[float] = None,
-    neutral_venue: bool = False,
+    neutral_venue: Optional[bool] = None,
 ) -> Dict[str, Any]:
 
     if not league_code:
@@ -1926,7 +1937,7 @@ def predict_fixture(
             "❌ away_team haijawekwa."
         )
 
-    if home_team == away_team:
+    if _normalize_team_name(home_team) == _normalize_team_name(away_team):
 
         raise ValueError(
             "❌ Home na away team "
@@ -1940,6 +1951,19 @@ def predict_fixture(
     state = get_league_state(
         league_code
     )
+    artifact = load_models()
+    api_contract = artifact["api_contract"]
+    venue_policy = api_contract["optional"]["neutral_venue"][
+        "inference_policy"
+    ]
+    if neutral_venue is not None and not isinstance(neutral_venue, bool):
+        raise ValueError("❌ neutral_venue must be true, false, or null.")
+    neutral_venue_applied = (
+        neutral_venue
+        if neutral_venue is not None
+        else venue_policy == "neutral"
+    )
+    unknown_team_policy = api_contract["validation"]["unknown_team_policy"]
 
     competition = next(
         code
@@ -1955,11 +1979,13 @@ def predict_fixture(
     matched_home = resolve_team(
         home_team,
         available_teams,
+        allow_cold_start=unknown_team_policy == "league_average",
     )
 
     matched_away = resolve_team(
         away_team,
         available_teams,
+        allow_cold_start=unknown_team_policy == "league_average",
     )
 
     if matched_home == matched_away:
@@ -2007,10 +2033,24 @@ def predict_fixture(
         home_team=matched_home,
         away_team=matched_away,
         elo_scaled=elo_value,
-        neutral_venue=bool(
-            neutral_venue
-        ),
+        neutral_venue=neutral_venue_applied,
     )
+
+    result["fixture"]["neutral_venue"] = neutral_venue
+    result["fixture"]["neutral_venue_applied"] = neutral_venue_applied
+    result["fixture"]["neutral_venue_policy"] = (
+        "source" if neutral_venue is not None else venue_policy
+    )
+    cold_start_teams = sorted(
+        team
+        for team in (matched_home, matched_away)
+        if team not in available_teams
+    )
+    result["cold_start"] = {
+        "used": bool(cold_start_teams),
+        "teams": cold_start_teams,
+        "policy": unknown_team_policy,
+    }
 
     result["elo"][
         "source"
@@ -2029,7 +2069,7 @@ def predict_fixture_with_elo(
     away_team: str,
     elo_scaled: float,
     *,
-    neutral_venue: bool = False,
+    neutral_venue: Optional[bool] = None,
 ) -> Dict[str, Any]:
 
     """

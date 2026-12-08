@@ -2,10 +2,12 @@
 import { motion } from "framer-motion";
 import { Lock, Check, Info } from "lucide-react";
 import { PremiumProgressBar } from "./ui/PremiumProgressBar";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ConfidenceBadge, getConfidenceMicrocopy } from "./ui/ConfidenceBadge";
 import { getMarketIcon } from "./ui/MarketIcons";
 import { PremiumCard } from "@/components/ui/GlassCard";
 import { Market } from "@/lib/api/predictions";
+import { getMarketOutcomeColor } from "@/lib/market-outcome-colors";
 
 interface PremiumMarketCardProps {
   market: Market;
@@ -62,9 +64,11 @@ export function PremiumMarketCard({ market, variant = "primary", onLockedClick }
 
         {/* Options */}
         <div className="space-y-2">
-          {market.options.map((opt, idx) => {
+          {market.options.map((opt) => {
             const isAIPick = market.ai_pick === opt.key;
             const optConfidence = (opt.prob || 0) * 100;
+            const outcomeColor = getMarketOutcomeColor(market.key, opt.key, opt.extra) ?? "var(--status-info)";
+            const lockedTrackColor = `color-mix(in srgb, ${outcomeColor} 60%, transparent)`;
             
             return (
               <div key={opt.key} className="space-y-1">
@@ -103,13 +107,11 @@ export function PremiumMarketCard({ market, variant = "primary", onLockedClick }
                     showGlow={isAIPick}
                   />
                 ) : (
-                  <div 
-                    className="w-full rounded-full"
-                    style={{ 
-                      height: barHeight, 
-                      background: "rgba(255,255,255,0.06)",
-                      filter: "blur(2px)"
-                    }}
+                  <ProgressBar
+                    value={0}
+                    color={outcomeColor}
+                    trackColor={lockedTrackColor}
+                    height={barHeight}
                   />
                 )}
               </div>

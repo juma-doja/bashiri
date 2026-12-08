@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ListMusic, Music2, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import { getMyMusicTracks, MusicTrack } from "@/lib/api/music";
 
@@ -16,6 +16,8 @@ export type Track = {
   accent: string;
   ownerTrackId?: number;
 };
+
+const EMPTY_TRACKS: Track[] = [];
 
 export const TRACKS: Track[] = [
   { id: "matchday-energy", title: "Matchday Energy", artist: "Bashiri Sounds", genre: "Matchday", duration: "03:42", src: "/music/matchday-energy.mp3", accent: "#D4AF37" },
@@ -77,45 +79,44 @@ function GlobalMiniPlayer() {
       <button
         onClick={() => setIsVisible(true)}
         aria-label="Onyesha music player"
-        className="fixed bottom-20 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#D4AF37]/60 bg-cover bg-center text-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.3)] backdrop-blur-xl transition hover:scale-110 hover:bg-[#D4AF37] hover:text-black sm:bottom-5 sm:right-5"
-        style={{ backgroundImage: "linear-gradient(rgba(10,12,10,0.45),rgba(10,12,10,0.45)), url('/music/music_backgound.jpg')" }}
+        className="fixed bottom-20 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[var(--brand-highlight)] bg-[var(--brand-orange)] text-[var(--brand-on-primary)] transition hover:scale-110 sm:bottom-5 sm:right-5"
+        style={{ boxShadow: "0 0 20px color-mix(in srgb, var(--brand-blue) 30%, transparent)" }}
       >
-        <Music2 size={14} className={isPlaying ? "animate-pulse" : ""} />
-        {isPlaying && <span className="absolute inset-0 rounded-full border border-[#D4AF37]/60" />}
+        <Music2 size={16} className={isPlaying ? "animate-pulse" : ""} />
+        {isPlaying && <span className="absolute inset-0 rounded-full border border-[var(--brand-orange)]" />}
       </button>
     );
   }
 
   return (
     <div
-      className="fixed bottom-[5.75rem] left-3 right-3 z-40 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-white/10 bg-cover bg-center p-3 shadow-2xl backdrop-blur-xl sm:bottom-5 sm:left-auto sm:right-5 sm:w-[min(27rem,calc(100vw-2rem))] sm:p-4"
-      style={{ backgroundImage: "linear-gradient(rgba(12,15,13,0.9),rgba(12,15,13,0.9)), url('/music/music_backgound.jpg')" }}
+      className="fixed bottom-[5.75rem] left-3 right-3 z-40 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-3 shadow-[var(--shadow-surface)] sm:bottom-5 sm:left-auto sm:right-5 sm:w-[min(27rem,calc(100vw-2rem))] sm:p-4"
     >
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `linear-gradient(135deg, ${currentTrack.accent}, #111)` }}>
-          <Music2 size={18} className="text-black/70" />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-blue)]">
+          <Music2 size={18} className="text-[var(--brand-on-primary)]" />
         </div>
-        <button onClick={() => setExpanded((value) => !value)} className="min-w-0 flex-1 text-left" aria-label="Fungua music controls">
-          <p className="truncate text-xs font-extrabold text-white">{currentTrack.title}</p>
-          <p className="truncate text-[10px] text-white/40">{currentTrack.artist}</p>
+        <button onClick={() => setExpanded((value) => !value)} className="min-h-10 min-w-0 flex-1 text-left" aria-label="Fungua music controls">
+          <p className="truncate text-xs font-extrabold text-[var(--text-1)]">{currentTrack.title}</p>
+          <p className="truncate text-[10px] text-[var(--text-3)]">{currentTrack.artist}</p>
         </button>
-        <button onClick={() => stepTrack(-1)} aria-label="Wimbo uliopita" className="text-white/55 hover:text-white"><SkipBack size={16} fill="currentColor" /></button>
-        <button onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D4AF37] text-black">
+        <button onClick={() => stepTrack(-1)} aria-label="Wimbo uliopita" className="flex min-h-10 min-w-10 items-center justify-center text-[var(--text-2)] hover:text-[var(--brand-orange-strong)]"><SkipBack size={16} fill="currentColor" /></button>
+        <button onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-orange)] text-[var(--brand-on-primary)]">
           {isPlaying ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
         </button>
-        <button onClick={() => stepTrack(1)} aria-label="Wimbo unaofuata" className="text-white/55 hover:text-white"><SkipForward size={16} fill="currentColor" /></button>
-        <button onClick={() => setExpanded((value) => !value)} aria-label="Playlist" className="hidden text-white/45 hover:text-white sm:block"><ListMusic size={16} /></button>
-        <button onClick={() => setIsVisible(false)} aria-label="Ficha music player" className="text-white/45 transition hover:text-white"><ChevronDown size={17} /></button>
+        <button onClick={() => stepTrack(1)} aria-label="Wimbo unaofuata" className="flex min-h-10 min-w-10 items-center justify-center text-[var(--text-2)] hover:text-[var(--brand-orange-strong)]"><SkipForward size={16} fill="currentColor" /></button>
+        <button onClick={() => setExpanded((value) => !value)} aria-label="Playlist" className="hidden min-h-10 min-w-10 items-center justify-center text-[var(--text-2)] hover:text-[var(--brand-orange-strong)] sm:flex"><ListMusic size={16} /></button>
+        <button onClick={() => setIsVisible(false)} aria-label="Ficha music player" className="flex min-h-10 min-w-10 items-center justify-center text-[var(--text-2)] transition hover:text-[var(--brand-orange-strong)]"><ChevronDown size={17} /></button>
       </div>
-      <div className="mt-2 flex items-center gap-2 text-[9px] tabular-nums text-white/35">
+      <div className="mt-2 flex items-center gap-2 text-[9px] tabular-nums text-[var(--text-3)]">
         <span>{formatTime(progress)}</span>
-        <input aria-label="Song progress" type="range" min="0" max={duration || 1} step="0.1" value={progress} onChange={(event) => setProgress(Number(event.target.value))} className="h-1 flex-1 accent-[#D4AF37]" />
+        <input aria-label="Song progress" type="range" min="0" max={duration || 1} step="0.1" value={progress} onChange={(event) => setProgress(Number(event.target.value))} className="h-1 flex-1 accent-[var(--brand-orange)]" />
         <span>{duration ? formatTime(duration) : currentTrack.duration}</span>
       </div>
       {expanded && (
-        <div className="mt-2 flex items-center gap-2 border-t border-white/10 pt-2">
-          <button onClick={() => setVolume(volume ? 0 : 0.8)} aria-label={volume ? "Mute" : "Unmute"} className="text-white/55">{volume ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
-          <input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => setVolume(Number(event.target.value))} className="w-full accent-[#D4AF37]" />
+        <div className="mt-2 flex items-center gap-2 border-t border-[var(--border-1)] pt-2">
+          <button onClick={() => setVolume(volume ? 0 : 0.8)} aria-label={volume ? "Mute" : "Unmute"} className="flex min-h-10 min-w-10 items-center justify-center text-[var(--text-2)]">{volume ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
+          <input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => setVolume(Number(event.target.value))} className="w-full accent-[var(--brand-orange)]" />
         </div>
       )}
     </div>
@@ -124,9 +125,17 @@ function GlobalMiniPlayer() {
 
 export function MusicPlayerProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isMatchRoomPage = /^\/match\/[^/]+\/room$/.test(pathname);
+  const isMicFullView = /^\/match\/[^/]+\/mic$/.test(pathname) && searchParams.get("mode") === "full";
+  const shouldShowMiniPlayer = pathname !== "/ai" && !isMatchRoomPage && !isMicFullView;
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const access = useAuthStore((state) => state.access);
-  const [uploadedTracks, setUploadedTracks] = useState<Track[]>([]);
+  const userId = useAuthStore((state) => state.user?.id ?? null);
+  const [uploadedTracksState, setUploadedTracksState] = useState<{ userId: number; tracks: Track[] } | null>(null);
+  const uploadedTracks = access && uploadedTracksState?.userId === userId
+    ? uploadedTracksState.tracks
+    : EMPTY_TRACKS;
   const [currentId, setCurrentId] = useState(TRACKS[0].id);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgressState] = useState(0);
@@ -136,14 +145,24 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
   const currentTrack = useMemo(() => tracks.find((track) => track.id === currentId) ?? tracks[0], [currentId, tracks]);
 
   useEffect(() => {
-    if (!access) {
-      setUploadedTracks([]);
-      return;
-    }
+    if (!access || userId === null) return;
+
+    let active = true;
     getMyMusicTracks()
-      .then((items) => setUploadedTracks(items.map(toTrack)))
-      .catch(() => setUploadedTracks([]));
-  }, [access]);
+      .then((items) => {
+        if (active) setUploadedTracksState({ userId, tracks: items.map(toTrack) });
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          console.error("Failed to load uploaded music tracks:", error);
+          setUploadedTracksState({ userId, tracks: [] });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [access, userId]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -158,8 +177,18 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
     audio.load();
     setProgressState(0);
     setDuration(0);
-    if (isPlaying) audio.play().catch(() => setIsPlaying(false));
   }, [currentTrack.src]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isPlaying) {
+      audio.play().catch(() => setIsPlaying(false));
+    } else {
+      audio.pause();
+    }
+  }, [currentTrack.src, isPlaying]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
@@ -191,9 +220,23 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
     if (audioRef.current) audioRef.current.currentTime = value;
   };
 
-  const addUploadedTrack = (track: MusicTrack) => setUploadedTracks((items) => [toTrack(track), ...items]);
+  function updateUploadedTracks(update: (tracks: Track[]) => Track[]) {
+    if (!access || userId === null) {
+      console.error("Cannot update uploaded music tracks without an authenticated user.");
+      return;
+    }
+
+    setUploadedTracksState((current) => ({
+      userId,
+      tracks: update(current?.userId === userId ? current.tracks : []),
+    }));
+  }
+
+  const addUploadedTrack = (track: MusicTrack) => {
+    updateUploadedTracks((items) => [toTrack(track), ...items]);
+  };
   const removeUploadedTrack = (trackId: number) => {
-    setUploadedTracks((items) => items.filter((track) => track.ownerTrackId !== trackId));
+    updateUploadedTracks((items) => items.filter((track) => track.ownerTrackId !== trackId));
     if (currentId === `user-${trackId}`) {
       setCurrentId(TRACKS[0].id);
       setIsPlaying(false);
@@ -205,7 +248,7 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
     <MusicPlayerContext.Provider value={contextValue}>
       {children}
       <audio ref={audioRef} onTimeUpdate={(event) => setProgressState(event.currentTarget.currentTime)} onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)} onEnded={() => stepTrack(1)} />
-      {pathname !== "/ai" && <GlobalMiniPlayer />}
+      {shouldShowMiniPlayer && <GlobalMiniPlayer />}
     </MusicPlayerContext.Provider>
   );
 }

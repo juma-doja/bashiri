@@ -27,7 +27,7 @@ class MatchListSerializer(serializers.ModelSerializer):
         model = Match
         fields = [
             "id", "league", "home_team", "away_team", "kickoff_at",
-            "status", "home_score", "away_score", "is_big_match",
+            "status", "home_score", "away_score", "neutral_venue", "is_big_match",
             "stage", "stage_display", "group_name", "matchday",
         ]
 

@@ -215,7 +215,7 @@ export default function PublicProfilePage() {
           </p>
           <button
             onClick={() => router.push("/home")}
-            className="px-6 py-3 rounded-xl font-bold bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] text-black hover:opacity-90 transition-opacity"
+            className="px-6 py-3 rounded-xl font-bold bg-gradient-to-r from-[var(--brand-blue-strong)] to-[var(--brand-blue)] text-[var(--brand-on-primary)] hover:opacity-90 transition-opacity"
           >
             Rudi Nyumbani
           </button>
@@ -275,8 +275,8 @@ export default function PublicProfilePage() {
         <button onClick={() => router.back()} aria-label="Rudi nyuma">
           <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
         </button>
-        <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] flex items-center justify-center">
-          <User size={20} className="text-black" />
+        <div className="w-10 h-10 rounded-full bg-[var(--brand-blue)] flex items-center justify-center">
+          <User size={20} className="text-[var(--brand-on-primary)]" />
         </div>
         <div>
           <h1 className="text-2xl font-black text-white">Profaili</h1>
@@ -309,8 +309,8 @@ export default function PublicProfilePage() {
         {/* Profile Content */}
         <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-accent)] flex items-center justify-center">
-              <User size={20} className="text-black" />
+            <div className="w-12 h-12 rounded-full bg-[var(--brand-blue)] flex items-center justify-center">
+              <User size={20} className="text-[var(--brand-on-primary)]" />
             </div>
             <div>
               <h1 className="text-lg font-black text-white">Profaili</h1>

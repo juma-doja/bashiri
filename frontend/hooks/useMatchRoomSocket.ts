@@ -1,20 +1,14 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useAuthStore } from "@/stores/auth.store";
+import type { RoomMessage } from "@/lib/api/matchroom";
 
 interface WSMessage {
   type: "message" | "presence" | "error";
-  message?: Message;
+  message?: RoomMessage;
   action?: "join" | "leave";
   username?: string;
   detail?: string;
-}
-
-interface Message {
-  id: number;
-  username: string;
-  content: string;
-  created_at: string;
 }
 
 const WS_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api")
@@ -22,19 +16,18 @@ const WS_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8
   .replace("https://", "wss://")
   .replace("/api", "");
 
-export function useMatchRoomSocket(matchId: number, initialMessages: Message[] = []) {
-  const [messages, setMessages] = useState<Message[]>([]);
+export function useMatchRoomSocket(matchId: number, initialMessages: RoomMessage[] = []) {
+  const [messages, setMessages] = useState<RoomMessage[]>(() => initialMessages);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState("");
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttempts = useRef(0);
   const isUnmountingRef = useRef(false);
-  const previousMatchIdRef = useRef(matchId);
   const connectRef = useRef<(() => void) | null>(null);
   const access = useAuthStore((s) => s.access);
 
-  const mergeMessages = useCallback((existing: Message[], incoming: Message[]) => {
-    const byId = new Map<string, Message>();
+  const mergeMessages = useCallback((existing: RoomMessage[], incoming: RoomMessage[]) => {
+    const byId = new Map<string, RoomMessage>();
     for (const message of [...existing, ...incoming]) {
       if (!message?.id) continue;
       byId.set(String(message.id), message);
@@ -70,11 +63,12 @@ export function useMatchRoomSocket(matchId: number, initialMessages: Message[] =
 
     ws.onmessage = (event) => {
       const data: WSMessage = JSON.parse(event.data);
-      if (data.type === "message" && data.message) {
+      const incomingMessage = data.message;
+      if (data.type === "message" && incomingMessage) {
         setMessages((prev) => {
-          const exists = prev.some((message) => String(message?.id) === String(data.message?.id));
+          const exists = prev.some((message) => String(message.id) === String(incomingMessage.id));
           if (exists) return prev;
-          return mergeMessages(prev, [data.message as Message]);
+          return mergeMessages(prev, [incomingMessage]);
         });
       } else if (data.type === "error") {
         setError(data.detail || "Hitilafu imetokea.");
@@ -110,26 +104,6 @@ export function useMatchRoomSocket(matchId: number, initialMessages: Message[] =
     connectRef.current = connect;
   }, [connect]);
 
-  // Handle initial messages
-  useEffect(() => {
-    if (previousMatchIdRef.current !== matchId) {
-      previousMatchIdRef.current = matchId;
-      setMessages([]);
-      return;
-    }
-
-    if (!initialMessages.length) return;
-
-    const incoming = initialMessages.filter(
-      (message) => !messages.some((m) => String(m?.id) === String(message?.id))
-    );
-
-    if (incoming.length > 0) {
-      const merged = mergeMessages(messages, incoming);
-      setMessages(merged);
-    }
-  }, [matchId, initialMessages, messages, mergeMessages]);
-
   useEffect(() => {
     isUnmountingRef.current = false;
     connect();
@@ -140,10 +114,12 @@ export function useMatchRoomSocket(matchId: number, initialMessages: Message[] =
     };
   }, [connect]);
 
-  function sendMessage(content: string) {
+  function sendMessage(content: string): boolean {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ content }));
+      return true;
     }
+    return false;
   }
 
   return { messages, connected, error, sendMessage };

@@ -92,7 +92,8 @@ export function BottomNav() {
       <motion.button
         onClick={() => navigate(item)}
         onTouchStart={vibrate}
-        className="flex-1 flex flex-col items-center justify-center gap-1 transition-all duration-200"
+        className="flex min-h-11 flex-1 flex-col items-center justify-center gap-1 transition-all duration-200"
+        aria-current={isActive ? "page" : undefined}
         style={isActive ? {
           marginTop: "-24px",
         } : {
@@ -104,18 +105,20 @@ export function BottomNav() {
         <div
           className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-200"
           style={isActive ? {
-            background: "linear-gradient(135deg, var(--brand-primary), var(--brand-accent))",
-            boxShadow: "0 8px 24px rgba(212,175,55,0.3), 0 0 0 3px #0B0B0B",
+            background: "var(--brand-highlight)",
+            border: "3px solid var(--brand-charcoal)",
+            boxShadow: "0 4px 12px rgba(32,33,31,0.16)",
           } : {
             background: "transparent",
+            border: "3px solid transparent",
           }}
         >
-          <Icon size={isActive ? 24 : 20} strokeWidth={isActive ? 2.5 : 2} style={{ color: isActive ? "#051006" : "rgba(255,255,255,0.9)" }} />
+          <Icon size={isActive ? 24 : 20} strokeWidth={isActive ? 2.5 : 2} style={{ color: isActive ? "var(--brand-charcoal)" : "var(--text-3)" }} />
         </div>
         <span
-          className="text-[8px] font-medium tracking-wide transition-all duration-200"
+          className="text-[8px] font-medium tracking-wide transition-all duration-200 sm:text-[10px]"
           style={{
-            color: isActive ? "var(--brand-primary)" : "rgba(255,255,255,0.9)",
+            color: isActive ? "var(--brand-blue-strong)" : "var(--text-3)",
           }}
         >
           {item.label}
@@ -126,7 +129,7 @@ export function BottomNav() {
 
   return (
     <motion.nav
-      className="fixed bottom-4 left-0 right-0 z-30 px-2 sm:px-4 pb-safe"
+      className="fixed bottom-4 left-0 right-0 z-30 px-2 pb-safe sm:px-4"
       initial={{ y: 0 }}
       animate={{ y: isVisible ? 0 : 100 }}
       transition={{
@@ -138,14 +141,15 @@ export function BottomNav() {
       }}
     >
       <div
-        className="max-w-lg mx-auto rounded-[32px]"
+        className="mx-auto max-w-lg rounded-[28px]"
         style={{
-          background: "rgba(255,255,255,0.03)",
-          border: "1px solid rgba(255,255,255,0.08)",
-          backdropFilter: "blur(20px)",
+          background: "var(--surface-nav)",
+          border: "1px solid var(--border-1)",
+          boxShadow: "0 10px 32px rgba(32,33,31,0.14)",
+          backdropFilter: "blur(16px)",
         }}
       >
-        <div className="flex items-center gap-0 px-1 sm:px-3 py-2.5">
+        <div className="flex items-center gap-0 px-1 py-2 sm:px-3">
           {NAV_ITEMS.slice(0, 2).map((item) => (
             <NavButton key={item.href} item={item} />
           ))}
@@ -158,31 +162,34 @@ export function BottomNav() {
               router.push("/create");
             }}
             onTouchStart={vibrate}
-            className="flex flex-col items-center justify-center gap-1 mx-1 sm:mx-2 shrink-0 transition-all duration-200"
-            style={pathname === "/create" ? {
+            className="mx-1 flex min-h-11 shrink-0 flex-col items-center justify-center gap-1 transition-all duration-200 sm:mx-2"
+            aria-current={pathname.startsWith("/create") ? "page" : undefined}
+            style={pathname.startsWith("/create") ? {
               marginTop: "-24px",
             } : {
               marginTop: "0",
             }}
             whileTap={{ scale: 0.92 }}
-            whileHover={pathname === "/create" ? { scale: 1.05 } : { scale: 1.05 }}
+            whileHover={{ scale: 1.05 }}
             aria-label="Unda ubashiri mpya"
           >
             <div
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-200"
-              style={pathname === "/create" ? {
-                background: "linear-gradient(135deg, var(--brand-primary), var(--brand-accent))",
-                boxShadow: "0 8px 24px rgba(212,175,55,0.3), 0 0 0 3px #0B0B0B",
+              className="flex h-12 w-12 items-center justify-center rounded-full transition-all duration-200 sm:h-14 sm:w-14"
+              style={pathname.startsWith("/create") ? {
+                background: "var(--brand-highlight)",
+                border: "3px solid var(--brand-charcoal)",
+                boxShadow: "0 4px 12px rgba(32,33,31,0.16)",
               } : {
                 background: "transparent",
+                border: "3px solid transparent",
               }}
             >
-              <Plus size={pathname === "/create" ? 24 : 20} strokeWidth={pathname === "/create" ? 2.5 : 2} style={{ color: pathname === "/create" ? "#051006" : "rgba(255,255,255,0.9)" }} />
+              <Plus size={pathname.startsWith("/create") ? 24 : 20} strokeWidth={pathname.startsWith("/create") ? 2.5 : 2} style={{ color: pathname.startsWith("/create") ? "var(--brand-charcoal)" : "var(--text-3)" }} />
             </div>
             <span
-              className="text-[8px] font-medium tracking-wide transition-all duration-200"
+              className="text-[8px] font-medium tracking-wide transition-all duration-200 sm:text-[10px]"
               style={{
-                color: pathname === "/create" ? "var(--brand-primary)" : "rgba(255,255,255,0.9)",
+                color: pathname.startsWith("/create") ? "var(--brand-blue-strong)" : "var(--text-3)",
               }}
             >
               Create

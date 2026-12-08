@@ -37,22 +37,22 @@ export function FloatingReviewButton({ onClick }: FloatingReviewButtonProps) {
         }}
         className="absolute inset-0 rounded-full"
         style={{
-          background: "radial-gradient(circle, rgba(212, 175, 55, 0.4) 0%, transparent 70%)",
+          background: "radial-gradient(circle, color-mix(in srgb, var(--brand-blue) 28%, transparent) 0%, transparent 70%)",
         }}
       />
 
       {/* Button */}
       <div
-        className="relative w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-sm"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-sm"
         style={{
-          background: "rgba(17, 18, 24, 0.8)",
-          border: "2px solid rgba(212, 175, 55, 0.6)",
+          background: "rgba(251, 247, 235, 0.96)",
+          border: "1px solid color-mix(in srgb, var(--brand-blue) 45%, transparent)",
           boxShadow: isHovered
-            ? "0 0 30px rgba(212, 175, 55, 0.5), 0 0 60px rgba(212, 175, 55, 0.3)"
-            : "0 0 20px rgba(212, 175, 55, 0.3), 0 0 40px rgba(212, 175, 55, 0.2)",
+            ? "0 8px 24px color-mix(in srgb, var(--brand-blue) 24%, transparent)"
+            : "0 4px 14px rgba(32, 33, 31, 0.12)",
         }}
       >
-        <MessageSquare size={14} style={{ color: "#D4AF37" }} />
+        <MessageSquare size={16} style={{ color: "var(--brand-orange-strong)" }} />
       </div>
 
       {/* Tooltip */}
@@ -63,11 +63,11 @@ export function FloatingReviewButton({ onClick }: FloatingReviewButtonProps) {
           exit={{ opacity: 0, x: -10 }}
           className="absolute left-16 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg whitespace-nowrap"
           style={{
-            background: "rgba(17, 18, 24, 0.9)",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
+            background: "var(--surface-1)",
+            border: "1px solid var(--border-2)",
           }}
         >
-          <span className="text-xs font-semibold text-white">Andika Review</span>
+          <span className="text-xs font-semibold text-[var(--text-1)]">Andika Review</span>
         </motion.div>
       )}
     </motion.button>

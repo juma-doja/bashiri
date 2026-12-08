@@ -253,6 +253,16 @@ class MicCanPostView(APIView):
         return Response(data)
 
 
+def invalidate_mic_reaction_caches(match_id, user_id):
+    from django.core.cache import cache
+
+    cache_keys = [f"mic_mood_summary_{match_id}", f"mic_fan_of_match_{match_id}"]
+    for team_side in ("all", "HOME", "AWAY", "NEUTRAL"):
+        for viewer_id in ("anon", user_id):
+            cache_keys.append(f"mic_reactions_{match_id}_{team_side}_{viewer_id}")
+    cache.delete_many(cache_keys)
+
+
 class MicReactionCreateView(APIView):
     """POST /api/mic/ — body: {match, video_url, duration_seconds, mood, team_side}"""
     permission_classes = [IsAuthenticated]
@@ -312,6 +322,7 @@ class MicReactionCreateView(APIView):
 
         # Create MicReaction immediately (non-blocking)
         reaction = serializer.save(user=request.user)
+        invalidate_mic_reaction_caches(reaction.match_id, request.user.id)
         logger.info(f"[VIDEO VALIDATION] MicReaction created successfully: {reaction.id}")
         
         # Fire-and-forget: Extract metadata asynchronously for logging/verification
@@ -423,8 +434,6 @@ class MicReactionVoteView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, reaction_id):
-        from django.core.cache import cache
-        
         reaction = get_object_or_404(MicReaction, pk=reaction_id)
         emoji = request.data.get("emoji")
 
@@ -435,19 +444,7 @@ class MicReactionVoteView(APIView):
             vote.emoji = emoji
             vote.save(update_fields=["emoji"])
 
-        # Invalidate cache for this match's reactions to ensure fresh data
-        match_id = reaction.match_id
-        cache_keys_to_clear = [
-            f"mic_reactions_{match_id}_all_anon",
-            f"mic_reactions_{match_id}_all_{request.user.id}",
-            f"mic_reactions_{match_id}_HOME_anon",
-            f"mic_reactions_{match_id}_HOME_{request.user.id}",
-            f"mic_reactions_{match_id}_AWAY_anon",
-            f"mic_reactions_{match_id}_AWAY_{request.user.id}",
-            f"mic_fan_of_match_{match_id}",  # Also invalidate best video cache
-        ]
-        for cache_key in cache_keys_to_clear:
-            cache.delete(cache_key)
+        invalidate_mic_reaction_caches(reaction.match_id, request.user.id)
 
         return Response(MicReactionVoteSerializer(vote).data, status=status.HTTP_201_CREATED)
 

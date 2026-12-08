@@ -66,6 +66,7 @@ def generate_ai_picks(feed_type="STANDARD"):
                 match.league.poisson_key,
                 match.home_team.name,
                 match.away_team.name,
+                neutral_venue=match.neutral_venue,
             )
 
             # Use the same logic as dashboard for consistency

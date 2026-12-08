@@ -100,8 +100,9 @@ def fetch_live_odds_for_match(match_id: int) -> Optional[Dict]:
         return None
         
     except requests.RequestException as e:
-        logger.error(f"Error fetching odds for match {match_id}: {e}")
-        return None
+        raise OddsAPIError(
+            f"Live odds request failed for match {match_id}: {type(e).__name__}"
+        ) from e
     except Match.DoesNotExist:
         logger.error(f"Match {match_id} does not exist")
         return None
@@ -138,8 +139,9 @@ def fetch_upcoming_odds_for_league(league_code: str, days_ahead: int = 7) -> Lis
         return response.json()
         
     except requests.RequestException as e:
-        logger.error(f"Error fetching upcoming odds for league {league_code}: {e}")
-        return []
+        raise OddsAPIError(
+            f"Upcoming odds request failed for {league_code}: {type(e).__name__}"
+        ) from e
 
 
 def save_odds_to_database(match: Match, odds_data: Dict, is_live: bool = False) -> List[OddsBookmaker]:
@@ -256,10 +258,7 @@ def update_odds_for_match(match_id: int, is_live: bool = False) -> int:
         return len(saved_odds)
         
     except Match.DoesNotExist:
-        logger.error(f"Match {match_id} does not exist")
-        return 0
-    except Exception as e:
-        logger.error(f"Error updating odds for match {match_id}: {e}")
+        logger.error("Match %s does not exist while updating odds.", match_id)
         return 0
 
 
@@ -297,8 +296,9 @@ def update_odds_for_league(league_code: str, is_live: bool = False) -> int:
         return total_updated
         
     except Exception as e:
-        logger.error(f"Error updating odds for league {league_code}: {e}")
-        return 0
+        raise OddsAPIError(
+            f"Failed to update odds for {league_code}: {type(e).__name__}"
+        ) from e
 
 
 def update_all_league_odds(is_live: bool = False) -> Dict[str, int]:
@@ -315,3 +315,18 @@ def update_all_league_odds(is_live: bool = False) -> Dict[str, int]:
         time.sleep(RATE_LIMIT_SLEEP * 2)  # Extra delay between leagues
     
     return results
+
+
+def update_all_live_odds() -> int:
+    """Fetch real-time odds for every currently live match."""
+    match_ids = list(
+        Match.objects.filter(status="LIVE").values_list("id", flat=True)
+    )
+    total_updated = 0
+
+    for index, match_id in enumerate(match_ids):
+        total_updated += update_odds_for_match(match_id, is_live=True)
+        if index < len(match_ids) - 1:
+            time.sleep(RATE_LIMIT_SLEEP)
+
+    return total_updated

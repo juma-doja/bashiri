@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Shield, Sword, TrendingUp } from "lucide-react";
+import { FormResultBadge } from "@/components/predictions/FormSequence";
 
 interface TeamCardProps {
   teamName: string;
@@ -21,28 +22,10 @@ export function TeamCard({
   recentResults 
 }: TeamCardProps) {
   const getStatColor = (value: number) => {
-    if (value >= 80) return "var(--success)";
-    if (value >= 60) return "var(--brand-primary)";
-    if (value >= 40) return "var(--warning)";
-    return "var(--danger)";
-  };
-
-  const getStatBackground = (value: number) => {
-    const color = getStatColor(value);
-    return color.replace(")", ", 0.1)").replace("var(", "rgba(");
-  };
-
-  const getResultColor = (result: string) => {
-    switch (result) {
-      case "W":
-        return "var(--success)";
-      case "D":
-        return "var(--warning)";
-      case "L":
-        return "var(--danger)";
-      default:
-        return "var(--text-secondary)";
-    }
+    if (value >= 80) return "var(--status-success)";
+    if (value >= 60) return "var(--brand-orange-strong)";
+    if (value >= 40) return "var(--status-warning)";
+    return "var(--status-danger)";
   };
 
   return (
@@ -50,34 +33,20 @@ export function TeamCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="rounded-2xl p-4 border w-full overflow-hidden"
-      style={{
-        background: "var(--surface)",
-        borderColor: "var(--border)",
-      }}
+      className="w-full overflow-hidden rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <div 
-            className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: "rgba(212, 175, 55, 0.1)" }}
-          >
-            <Shield size={18} style={{ color: "var(--brand-primary)" }} />
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--brand-orange-soft)]">
+            <Shield size={18} className="text-[var(--brand-orange-strong)]" />
           </div>
           <div className="min-w-0 flex-1">
-            <div 
-              className="text-sm font-bold truncate"
-              style={{ color: "var(--text-primary)" }}
-              title={teamName}
-            >
+            <div className="truncate text-sm font-bold text-[var(--text-1)]" title={teamName}>
               {teamName}
             </div>
             {leaguePosition && (
-              <div 
-                className="text-xs"
-                style={{ color: "var(--text-secondary)" }}
-              >
+              <div className="text-xs text-[var(--text-2)]">
                 Position #{leaguePosition}
               </div>
             )}
@@ -91,11 +60,8 @@ export function TeamCard({
         <div>
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
-              <Sword size={14} style={{ color: "var(--text-secondary)" }} />
-              <span 
-                className="text-xs"
-                style={{ color: "var(--text-secondary)" }}
-              >
+              <Sword size={14} className="text-[var(--text-3)]" />
+              <span className="text-xs text-[var(--text-2)]">
                 Attack
               </span>
             </div>
@@ -108,7 +74,7 @@ export function TeamCard({
           </div>
           <div 
             className="w-full h-2 rounded-full overflow-hidden"
-            style={{ background: "var(--surface-alt)" }}
+            style={{ background: "var(--surface-3)" }}
           >
             <motion.div
               initial={{ width: 0 }}
@@ -124,11 +90,8 @@ export function TeamCard({
         <div>
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
-              <Shield size={14} style={{ color: "var(--text-secondary)" }} />
-              <span 
-                className="text-xs"
-                style={{ color: "var(--text-secondary)" }}
-              >
+              <Shield size={14} className="text-[var(--text-3)]" />
+              <span className="text-xs text-[var(--text-2)]">
                 Defense
               </span>
             </div>
@@ -141,7 +104,7 @@ export function TeamCard({
           </div>
           <div 
             className="w-full h-2 rounded-full overflow-hidden"
-            style={{ background: "var(--surface-alt)" }}
+            style={{ background: "var(--surface-3)" }}
           >
             <motion.div
               initial={{ width: 0 }}
@@ -157,11 +120,8 @@ export function TeamCard({
         <div>
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
-              <TrendingUp size={14} style={{ color: "var(--text-secondary)" }} />
-              <span 
-                className="text-xs"
-                style={{ color: "var(--text-secondary)" }}
-              >
+              <TrendingUp size={14} className="text-[var(--text-3)]" />
+              <span className="text-xs text-[var(--text-2)]">
                 Form
               </span>
             </div>
@@ -174,7 +134,7 @@ export function TeamCard({
           </div>
           <div 
             className="w-full h-2 rounded-full overflow-hidden"
-            style={{ background: "var(--surface-alt)" }}
+            style={{ background: "var(--surface-3)" }}
           >
             <motion.div
               initial={{ width: 0 }}
@@ -190,10 +150,7 @@ export function TeamCard({
       {/* Recent Results */}
       {recentResults && recentResults.length > 0 && (
         <div>
-          <div 
-            className="text-xs mb-2"
-            style={{ color: "var(--text-secondary)" }}
-          >
+          <div className="mb-2 text-xs text-[var(--text-2)]">
             Recent Results
           </div>
           <div className="flex gap-2">
@@ -203,14 +160,9 @@ export function TeamCard({
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.3 + index * 0.1 }}
-                className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm border"
-                style={{
-                  background: "var(--surface-alt)",
-                  borderColor: getResultColor(result),
-                  color: getResultColor(result),
-                }}
+                className="flex items-center justify-center"
               >
-                {result}
+                <FormResultBadge result={result} size="large" />
               </motion.div>
             ))}
           </div>

@@ -95,14 +95,12 @@ export function GoalPostLoader() {
           }}
         />
       </motion.div>
-      <motion.p
-        className="mt-4 text-sm font-medium"
-        style={{ color: "rgba(255,255,255,0.6)" }}
-        animate={{ opacity: [0.5, 1, 0.5] }}
-        transition={{ duration: 1.5, repeat: Infinity }}
+      <p
+        role="status"
+        className="mt-4 rounded-full border border-[var(--border-1)] bg-[var(--surface-cream)] px-3 py-1 text-sm font-semibold text-[var(--text-1)] shadow-sm"
       >
         Inapakia...
-      </motion.p>
+      </p>
     </div>
   );
 }
@@ -171,14 +169,12 @@ export function TrophyLoader() {
           />
         ))}
       </motion.div>
-      <motion.p
-        className="mt-4 text-sm font-medium"
-        style={{ color: "rgba(255,255,255,0.6)" }}
-        animate={{ opacity: [0.5, 1, 0.5] }}
-        transition={{ duration: 1.5, repeat: Infinity }}
+      <p
+        role="status"
+        className="mt-4 rounded-full border border-[var(--border-1)] bg-[var(--surface-cream)] px-3 py-1 text-sm font-semibold text-[var(--text-1)] shadow-sm"
       >
         Inapakia...
-      </motion.p>
+      </p>
     </div>
   );
 }
@@ -255,14 +251,12 @@ export function FootballFieldLoader({ size = 96, showText = true }: { size?: num
         </div>
       </div>
       {showText && (
-        <motion.p
-          className="mt-4 text-sm font-medium"
-          style={{ color: "rgba(255,255,255,0.6)" }}
-          animate={{ opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
+        <p
+          role="status"
+          className="mt-4 rounded-full border border-[var(--border-1)] bg-[var(--surface-cream)] px-3 py-1 text-sm font-semibold text-[var(--text-1)] shadow-sm"
         >
           Inapakia...
-        </motion.p>
+        </p>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import { useRouter, useParams } from "next/navigation";
 import { getTeamDetail, TeamDetail, Match } from "@/lib/api/predictions";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { FormSequence } from "@/components/predictions/FormSequence";
 import { motion } from "framer-motion";
 import { ArrowLeft, TrendingUp, Trophy, Flag, Calendar, Target, Shield, Zap } from "lucide-react";
 import { format } from "date-fns";
@@ -93,17 +94,7 @@ export default function TeamDetailPage() {
                   <div className="mt-4 pt-4 border-t border-white/10">
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-xs font-bold text-white/60">Form</p>
-                      <div className="flex gap-1">
-                        {standings.form.split('').map((result, i) => (
-                          <div key={i} className={`w-6 h-6 rounded flex items-center justify-center text-xs font-bold ${
-                            result === 'W' ? 'bg-green-500/20 text-green-400' :
-                            result === 'D' ? 'bg-yellow-500/20 text-yellow-400' :
-                            'bg-red-500/20 text-red-400'
-                          }`}>
-                            {result}
-                          </div>
-                        ))}
-                      </div>
+                      <FormSequence sequence={standings.form} className="gap-0.5 text-xs font-bold tracking-wider" />
                     </div>
                   </div>
                 )}

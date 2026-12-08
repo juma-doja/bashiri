@@ -26,8 +26,11 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const setUserLoading = useAuthStore((s) => s.setUserLoading);
   const isAIPage = pathname === "/ai";
   const isHighConfidencePage = pathname === "/high-confidence";
+  const isMatchesPage = pathname === "/matches";
+  const isCreateFlow = pathname === "/create" || pathname.startsWith("/create/");
   const isMicFullMode = pathname.includes("/mic") && searchParams.get("mode") === "full";
-  const shouldHideBottomNav = isAIPage || isMicFullMode;
+  const isMatchRoomPage = /^\/match\/[^/]+\/room$/.test(pathname);
+  const shouldHideBottomNav = isAIPage || isMicFullMode || isMatchRoomPage;
   useEffect(() => {
     if (!hasHydrated) return;
     if (!access) {
@@ -40,6 +43,10 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
     getMe()
       .then((freshUser) => {
         if (active && freshUser) setUser(freshUser);
+      })
+      .catch(() => {
+        // Backend haipo / token mbaya — usivunje layout nzima;
+        // BackendStatusOverlay itamshughulikia user.
       })
       .finally(() => {
         if (active) setUserLoading(false);
@@ -67,14 +74,14 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <PWAInstallProvider>
       <MusicPlayerProvider>
-        <div className={`min-h-dvh bg-background ${shouldHideBottomNav ? 'pb-0' : 'pb-24'}`}>
+        <div className={`min-h-dvh bg-background ${shouldHideBottomNav ? 'pb-0' : 'pb-24'} ${isMatchesPage ? "matches-layout" : isCreateFlow ? "create-layout" : ""}`}>
           {children}
           {!shouldHideBottomNav && <BottomNav />}
           <AuthRequiredSheet />
           <InstallPromptSheet />
           <CommandPaletteProvider />
-          {!isAIPage && !isHighConfidencePage && <FloatingReviewButton onClick={() => router.push("/review")} />}
-          {!isAIPage && !isHighConfidencePage && <FloatingWhatsAppButton />}
+          {!isAIPage && !isHighConfidencePage && !isMicFullMode && !isMatchRoomPage && <FloatingReviewButton onClick={() => router.push("/review")} />}
+          {!isAIPage && !isHighConfidencePage && !isMicFullMode && !isMatchRoomPage && <FloatingWhatsAppButton />}
           <ResultRecapProvider />
         </div>
       </MusicPlayerProvider>

@@ -8,6 +8,7 @@ from .models import (
     MicReactionVote,
     ReelPost,
     ReelPostComment,
+    TEAM_SIDE_CHOICES,
 )
 from predictions.models import Match
 
@@ -22,6 +23,7 @@ class MicReactionSerializer(serializers.ModelSerializer):
     
     # Phase 1: Make duration_seconds optional to support future frontend
     duration_seconds = serializers.IntegerField(required=False, allow_null=True)
+    team_side = serializers.ChoiceField(choices=TEAM_SIDE_CHOICES, required=True)
 
     class Meta:
         model = MicReaction

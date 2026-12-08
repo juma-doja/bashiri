@@ -55,8 +55,8 @@ export function BookButton({
         transition={{ duration: 0.4, ease: "easeInOut" }}
         style={{
           transformStyle: "preserve-3d",
-          background: "linear-gradient(135deg, #0D4F3E 0%, #1A7A5C 25%, #2E8B6E 50%, #4CAF50 75%, #66BB6A 100%)",
-          boxShadow: "0 10px 40px rgba(46, 125, 50, 0.4), 0 0 80px rgba(76, 175, 80, 0.2)",
+          background: "linear-gradient(135deg, var(--brand-blue-strong) 0%, var(--brand-blue) 100%)",
+          boxShadow: "0 10px 32px color-mix(in srgb, var(--brand-blue) 22%, transparent), 0 0 48px color-mix(in srgb, var(--brand-highlight) 12%, transparent)",
           opacity: disabled ? 0.5 : 1,
         }}
       >
@@ -76,9 +76,9 @@ export function BookButton({
 
         {/* Book Spine */}
         <div
-          className="absolute left-1/2 top-0 bottom-0 w-2 bg-gradient-to-b from-[#0D4F3E] via-[#2E8B6E] via-[#4CAF50] to-[#0D4F3E] -translate-x-1/2 z-20"
+          className="absolute left-1/2 top-0 bottom-0 w-2 bg-gradient-to-b from-[var(--brand-blue-strong)] via-[var(--brand-blue)] to-[var(--brand-blue-strong)] -translate-x-1/2 z-20"
           style={{
-            boxShadow: "0 0 20px rgba(76, 175, 80, 0.5), 0 0 40px rgba(102, 187, 106, 0.3)",
+            boxShadow: "0 0 18px color-mix(in srgb, var(--brand-blue) 38%, transparent), 0 0 32px color-mix(in srgb, var(--brand-highlight) 18%, transparent)",
           }}
         />
 
@@ -96,7 +96,7 @@ export function BookButton({
             height: "100%",
             borderRadius: "16px 0 0 16px",
             zIndex: 10,
-            background: "linear-gradient(135deg, #0D4F3E 0%, #1A7A5C 30%, #2E8B6E 60%, #4CAF50 100%)",
+            background: "linear-gradient(135deg, var(--brand-blue-strong) 0%, var(--brand-blue) 100%)",
           }}
         >
           {/* Page Lines */}
@@ -135,7 +135,7 @@ export function BookButton({
             height: "100%",
             borderRadius: "0 16px 16px 0",
             zIndex: 5,
-            background: "linear-gradient(135deg, #4CAF50 0%, #2E8B6E 30%, #1A7A5C 60%, #0D4F3E 100%)",
+            background: "linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-blue-strong) 100%)",
           }}
         >
           {/* Page Lines */}
@@ -174,23 +174,16 @@ export function BookButton({
           }}
         >
           {loading ? (
-            <Loader2 size={18} className="text-white animate-spin" style={{
-              filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))",
-            }} />
+            <Loader2 size={18} className="animate-spin text-[var(--brand-on-primary)]" />
           ) : (
             <>
               {Icon && (
                 <Icon
                   size={18}
-                  className="text-white"
-                  style={{
-                    filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.4))",
-                  }}
+                  className="text-[var(--brand-on-primary)]"
                 />
               )}
-              <span className="text-white font-bold text-sm sm:text-base tracking-wide" style={{
-                textShadow: "0 2px 4px rgba(0,0,0,0.4)",
-              }}>
+              <span className="text-[var(--brand-on-primary)] font-bold text-sm sm:text-base tracking-wide">
                 {children}
               </span>
             </>
@@ -214,9 +207,7 @@ export function BookButton({
                 animate={{ rotate: 360 }}
                 transition={{ duration: 0.6, ease: "easeInOut" }}
               >
-                <ChevronRight size={32} className="text-white" style={{
-                  filter: "drop-shadow(0 2px 8px rgba(0,0,0,0.5))",
-                }} />
+                <ChevronRight size={32} className="text-[var(--brand-on-primary)]" />
               </motion.div>
             </motion.div>
           )}
@@ -231,7 +222,7 @@ export function BookButton({
           }}
           transition={{ duration: isOpening ? 0.6 : 0.4 }}
           style={{
-            background: "radial-gradient(circle, rgba(76, 175, 80, 0.7) 0%, rgba(102, 187, 106, 0.4) 30%, transparent 70%)",
+            background: "radial-gradient(circle, color-mix(in srgb, var(--brand-blue) 48%, transparent) 0%, color-mix(in srgb, var(--brand-highlight) 24%, transparent) 30%, transparent 70%)",
             filter: "blur(25px)",
           }}
         />
@@ -250,8 +241,8 @@ export function BookButton({
                   opacity: 1,
                 }}
                 animate={{
-                  x: `${50 + (Math.random() - 0.5) * 140}%`,
-                  y: `${50 + (Math.random() - 0.5) * 140}%`,
+                  x: `${50 + Math.sin((i + 1) * 1.3) * 70}%`,
+                  y: `${50 + Math.cos((i + 1) * 1.7) * 70}%`,
                   scale: [0, 2, 0],
                   opacity: [1, 0.85, 0],
                 }}
@@ -261,10 +252,10 @@ export function BookButton({
                   ease: "easeOut",
                 }}
                 style={{
-                  width: `${3 + Math.random() * 3}px`,
-                  height: `${3 + Math.random() * 3}px`,
-                  background: i % 3 === 0 ? "#FFFFFF" : (i % 3 === 1 ? "#4CAF50" : "#66BB6A"),
-                  boxShadow: `0 0 ${10 + Math.random() * 10}px ${i % 3 === 0 ? "#FFFFFF" : (i % 3 === 1 ? "#4CAF50" : "#66BB6A")}`,
+                  width: `${3 + (i % 3)}px`,
+                  height: `${3 + ((i + 1) % 3)}px`,
+                  background: i % 3 === 0 ? "#FFFFFF" : (i % 3 === 1 ? "var(--brand-orange)" : "var(--brand-highlight)"),
+                  boxShadow: `0 0 ${10 + (i % 5) * 2}px ${i % 3 === 0 ? "#FFFFFF" : (i % 3 === 1 ? "var(--brand-orange)" : "var(--brand-highlight)")}`,
                 }}
               />
             ))}

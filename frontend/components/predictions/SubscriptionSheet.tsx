@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, Zap, X } from "lucide-react";
 import { BashiriButton } from "@/components/ui/Button";
@@ -22,8 +22,53 @@ export function SubscriptionSheet({ isOpen, onClose }: { isOpen: boolean; onClos
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [selected, setSelected] = useState("monthly");
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
   const currentSearch = searchParams.toString();
   const returnTo = `${pathname}${currentSearch ? `?${currentSearch}` : ""}`;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+    };
+  }, [isOpen]);
 
   return (
     <AnimatePresence>
@@ -32,60 +77,70 @@ export function SubscriptionSheet({ isOpen, onClose }: { isOpen: boolean; onClos
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(32,33,31,0.55)] p-4 backdrop-blur-sm sm:p-5"
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
-            className="w-full max-w-md bg-[#111] rounded-3xl p-6 border border-white/10"
+            className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="subscription-sheet-title"
+            tabIndex={-1}
           >
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
-                <Zap size={16} style={{ color: "var(--warning)" }} />
-                <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--warning)" }}>Bashiri PRO</span>
+                <Zap size={16} className="text-[var(--brand-orange-strong)]" />
+                <span className="text-xs font-bold uppercase tracking-widest text-[var(--brand-orange-strong)]">Bashiri PRO</span>
               </div>
               <button
+                ref={closeButtonRef}
+                type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                aria-label="Funga dirisha la usajili"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--text-2)] transition-colors hover:bg-[var(--surface-3)]"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <h2 className="text-2xl font-black text-white mb-5">Fungua Masoko Yote</h2>
+            <h2 id="subscription-sheet-title" className="mb-5 text-2xl font-black text-[var(--text-1)]">Fungua Masoko Yote</h2>
 
             <div className="space-y-2 mb-5">
               {LOCKED_FEATURES.map((f, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{ background: "rgba(212,175,55,0.15)" }}>
-                    <Check size={11} style={{ color: "var(--brand-primary)" }} />
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand-orange-soft)]">
+                    <Check size={12} className="text-[var(--brand-orange-strong)]" />
                   </div>
-                  <span className="text-sm" style={{ color: "rgba(255,255,255,0.7)" }}>{f}</span>
+                  <span className="text-sm text-[var(--text-2)]">{f}</span>
                 </div>
               ))}
             </div>
 
-            <div className="flex gap-3 mb-5">
+            <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {PLANS.map((plan) => (
                 <button
                   key={plan.key}
+                  type="button"
                   onClick={() => setSelected(plan.key)}
-                  className="flex-1 rounded-2xl p-3 text-center relative"
+                  aria-pressed={selected === plan.key}
+                  className="relative min-h-20 rounded-2xl p-3 text-center transition-colors"
                   style={{
-                    background: selected === plan.key ? "rgba(212,175,55,0.1)" : "rgba(255,255,255,0.04)",
-                    border: selected === plan.key ? "2px solid var(--brand-primary)" : "1px solid rgba(255,255,255,0.08)",
+                    background: selected === plan.key ? "var(--brand-orange-soft)" : "var(--surface-2)",
+                    border: selected === plan.key ? "2px solid var(--brand-orange)" : "1px solid var(--border-2)",
                   }}
                 >
                   {plan.popular && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-black px-2 py-0.5 rounded-full" style={{ background: "var(--warning)", color: "#000" }}>
+                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[var(--brand-highlight)] px-2 py-0.5 text-[10px] font-black text-[var(--brand-charcoal)]">
                       MAARUFU
                     </span>
                   )}
-                  <p className="text-sm font-bold text-white">{plan.label}</p>
-                  <p className="text-lg font-black mt-0.5" style={{ color: "var(--brand-primary)" }}>{plan.price}</p>
+                  <p className="text-sm font-bold text-[var(--text-1)]">{plan.label}</p>
+                  <p className="mt-0.5 text-lg font-black text-[var(--brand-orange-strong)]">{plan.price}</p>
                 </button>
               ))}
             </div>

@@ -8,7 +8,7 @@ import { TopPickCard } from "@/components/predictions/TopPickCard";
 import { ConfidenceLegend } from "@/components/predictions/ConfidenceLegend";
 import { SubscriptionSheet } from "@/components/predictions/SubscriptionSheet";
 import { Spinner } from "@/components/ui/Spinner";
-import { CardSkeleton, FootballFieldLoader } from "@/components/ui/Skeleton";
+import { FootballFieldLoader } from "@/components/ui/Skeleton";
 import { Bookmark, ArrowRight, ArrowLeft, Trophy, RefreshCw } from "lucide-react";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { MatchHubTabs } from "@/components/match-hub/MatchHubTabs";
@@ -41,13 +41,19 @@ export default function PredictDashboardPage() {
     try {
       setPredictionError(null);
       const data = await getMatchDashboard(matchId);
+      if (!data || !data.match || !Array.isArray(data.markets) || !data.top_pick) {
+        throw new Error("prediction-dashboard-unavailable");
+      }
       setDashboard(data);
     } catch (error: unknown) {
       console.error("Failed to load dashboard:", error);
-      if (error instanceof Error && error.message.includes("insufficient data")) {
+      const message = error instanceof Error ? error.message : "";
+      if (message.toLowerCase().includes("insufficient data")) {
         setPredictionError("AI Prediction bado haipatikani kwa mechi hii — timu haina data ya kutosha.");
+      } else if (message === "backend-unreachable") {
+        setPredictionError("Huduma ya prediction haipatikani kwa sasa. Hakikisha backend inapatikana, kisha ujaribu tena.");
       } else {
-        setPredictionError("AI Prediction bado haipatikani kwa mechi hii — timu haina data ya kutosha.");
+        setPredictionError("Imeshindwa kupakia prediction kwa sasa. Jaribu tena.");
       }
     }
   }, [matchId]);
@@ -137,37 +143,35 @@ export default function PredictDashboardPage() {
 
   if (predictionError) {
     return (
-      <div className="px-5 pt-safe pt-10 pb-8" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
+      <div className="create-flow-page px-4 pt-safe pb-8 sm:px-5" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+          <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)]">
+            <ArrowLeft size={20} />
           </button>
-          <h1 className="text-xl font-black text-white">Prediction</h1>
+          <h1 className="text-xl font-black text-[var(--text-1)]">Prediction</h1>
         </div>
         
-        <div className="rounded-2xl p-6 text-center" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.08)" }}>
-          <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(212, 175, 55, 0.1)" }}>
-            <Trophy size={32} style={{ color: "#D4AF37" }} />
+        <div className="mx-auto max-w-xl rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-6 text-center shadow-[var(--shadow-surface)]">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-orange-soft)]">
+            <Trophy size={32} className="text-[var(--brand-orange-strong)]" />
           </div>
-          <h2 className="text-lg font-bold text-white mb-3">
+          <h2 className="mb-3 text-lg font-bold text-[var(--text-1)]">
             AI Prediction Haipatikani
           </h2>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+          <p className="mb-6 text-sm text-[var(--text-2)]">
             {predictionError}
           </p>
           <button
             type="button"
             onClick={() => setRetryKey((value) => value + 1)}
-            className="mb-3 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3 font-bold transition-all"
-            style={{ background: "rgba(212, 175, 55, 0.15)", color: "#D4AF37", border: "1px solid rgba(212, 175, 55, 0.35)" }}
+            className="mb-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-gold)] bg-[var(--brand-orange-soft)] py-3 font-bold text-[var(--brand-orange-strong)] transition-all"
           >
             <RefreshCw size={16} /> Jaribu tena
           </button>
           <button
             type="button"
             onClick={() => router.back()}
-            className="w-full py-3 rounded-xl font-bold transition-all"
-            style={{ background: "#D4AF37", color: "#000" }}
+            className="min-h-11 w-full rounded-xl bg-[var(--brand-orange)] py-3 font-bold text-[var(--brand-on-primary)] transition-all"
           >
             Rudi Nyuma
           </button>
@@ -176,7 +180,7 @@ export default function PredictDashboardPage() {
     );
   }
 
-  if (!dashboard) return <div className="px-4 pt-safe pt-6"><FootballFieldLoader /></div>;
+  if (!dashboard) return <div className="create-flow-page px-4 pt-safe pt-6"><FootballFieldLoader /></div>;
   const isFinished = dashboard.match.status === "FINISHED";
 
   // Categorize markets by team/full match
@@ -188,36 +192,35 @@ export default function PredictDashboardPage() {
 
   return (
     <DerbyThemeProvider matchId={matchId}>
-      <div className="px-5 pt-safe pt-10 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
-        <div className="flex items-center justify-between mb-1">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma">
-              <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+      <div className="create-flow-page min-h-dvh">
+        <div className="pb-4 pt-safe" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
+          <div className="flex items-center justify-between mb-1">
+            <div className="flex min-w-0 flex-1 items-center gap-3 px-4 sm:px-5">
+              <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)]">
+                <ArrowLeft size={20} />
+              </button>
+              <h1 className="min-w-0 truncate text-xl font-black text-[var(--text-1)]">
+                {dashboard.match.home_team.name} vs {dashboard.match.away_team.name}
+              </h1>
+            </div>
+            <button type="button" onClick={() => router.push('/saved-markets')}
+              aria-label="Fungua masoko yaliyohifadhiwa"
+              className="mr-4 flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[var(--border-2)] bg-[var(--surface-1)] px-2 transition-all hover:bg-[var(--surface-2)] sm:mr-5 sm:px-3"
+            >
+              <Bookmark size={16} className="text-[var(--brand-orange-strong)]" />
+              <span className="hidden text-xs font-bold text-[var(--brand-orange-strong)] sm:inline">Saved Markets</span>
+              <ArrowRight size={14} className="text-[var(--text-3)]" />
             </button>
-            <h1 className="min-w-0 truncate text-xl font-black text-white">
-              {dashboard.match.home_team.name} vs {dashboard.match.away_team.name}
-            </h1>
           </div>
-          <button 
-            type="button"
-            onClick={() => router.push('/saved-markets')}
-            aria-label="Fungua masoko yaliyohifadhiwa"
-            className="flex items-center gap-2 px-2 sm:px-3 py-1.5 rounded-xl bg-white/5 shrink-0 transition-all hover:bg-white/10"
-          >
-            <Bookmark size={16} style={{ color: "#D4AF37" }} />
-            <span className="hidden sm:inline text-xs font-bold" style={{ color: "#D4AF37" }}>Saved Markets</span>
-            <ArrowRight size={14} style={{ color: "rgba(255,255,255,0.4)" }} />
-          </button>
         </div>
-      </div>
 
       <MatchHubTabs matchId={matchId} active="predict" isFinished={isFinished} />
 
-      <div className="px-5 pb-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-5">
         {actionError && (
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
-            <p className="text-xs text-red-300">{actionError}</p>
-            <button type="button" onClick={() => setActionError(null)} aria-label="Funga ujumbe wa kosa" className="text-white/60">&times;</button>
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-[var(--status-danger)] bg-[var(--status-danger-soft)] px-4 py-3">
+            <p className="text-xs text-[var(--status-danger)]">{actionError}</p>
+            <button type="button" onClick={() => setActionError(null)} aria-label="Funga ujumbe wa kosa" className="flex h-10 w-10 items-center justify-center text-[var(--status-danger)]">&times;</button>
           </div>
         )}
         <TopPickCard topPick={dashboard.top_pick} onLockedClick={() => setShowSub(true)} />
@@ -228,11 +231,11 @@ export default function PredictDashboardPage() {
             type="button"
             onClick={() => setSelectionMode(!selectionMode)}
             aria-pressed={selectionMode}
-            className="text-sm font-bold px-3 py-1.5 rounded-lg transition-all"
+            className="min-h-11 rounded-lg border px-3 py-1.5 text-sm font-bold transition-all"
             style={{ 
-              background: selectionMode ? "rgba(212, 175, 55, 0.2)" : "rgba(255,255,255,0.05)",
-              color: selectionMode ? "#D4AF37" : "rgba(255,255,255,0.6)",
-              border: selectionMode ? "1px solid #D4AF37" : "1px solid rgba(255,255,255,0.1)"
+              background: selectionMode ? "var(--brand-orange-soft)" : "var(--surface-1)",
+              color: selectionMode ? "var(--brand-orange-strong)" : "var(--text-2)",
+              borderColor: selectionMode ? "var(--brand-orange)" : "var(--border-2)"
             }}
           >
             {selectionMode ? "Cancel Selection" : "Select Markets"}
@@ -243,14 +246,14 @@ export default function PredictDashboardPage() {
               type="button"
               onClick={handleBulkSave}
               disabled={bulkSaving}
-              className="text-sm font-bold px-4 py-1.5 rounded-lg transition-all flex items-center gap-2"
+              className="flex min-h-11 items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-bold transition-all"
               style={{ 
-                background: bulkSaving ? "rgba(212, 175, 55, 0.1)" : "#D4AF37",
-                color: bulkSaving ? "rgba(212, 175, 55, 0.5)" : "#000"
+                background: bulkSaving ? "var(--brand-orange-soft)" : "var(--brand-orange)",
+                color: bulkSaving ? "var(--brand-orange-strong)" : "var(--brand-on-primary)"
               }}
             >
               {bulkSaving ? (
-                <Spinner size={12} color="#D4AF37" />
+                <Spinner size={12} color="var(--brand-orange-strong)" />
               ) : (
                 <Bookmark size={14} fill="currentColor" />
               )}
@@ -261,8 +264,8 @@ export default function PredictDashboardPage() {
 
         {/* HOME TEAM SECTION */}
         <div className="mb-8">
-          <div className="flex flex-wrap items-center gap-3 mb-4 pb-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
-            <h2 className="text-xl sm:text-2xl font-black text-white">HOME</h2>
+          <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-[var(--border-2)] pb-3">
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--text-1)]">HOME</h2>
             <Image
               src={dashboard.match.home_team.crest_url} 
               alt={dashboard.match.home_team.name}
@@ -270,11 +273,11 @@ export default function PredictDashboardPage() {
               height={32}
               className="w-8 h-8 object-contain"
             />
-            <span className="min-w-0 truncate text-base sm:text-lg font-bold" style={{ color: "rgba(255,255,255,0.8)" }}>
+            <span className="min-w-0 truncate text-base font-bold text-[var(--text-2)] sm:text-lg">
               {dashboard.match.home_team.name}
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {homeMarkets.map((market) => (
               <MarketRow 
                 key={market.key}
@@ -294,8 +297,8 @@ export default function PredictDashboardPage() {
 
         {/* AWAY TEAM SECTION */}
         <div className="mb-8">
-          <div className="flex flex-wrap items-center gap-3 mb-4 pb-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
-            <h2 className="text-xl sm:text-2xl font-black text-white">AWAY TEAM</h2>
+          <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-[var(--border-2)] pb-3">
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--text-1)]">AWAY TEAM</h2>
             <Image
               src={dashboard.match.away_team.crest_url} 
               alt={dashboard.match.away_team.name}
@@ -303,11 +306,11 @@ export default function PredictDashboardPage() {
               height={32}
               className="w-8 h-8 object-contain"
             />
-            <span className="min-w-0 truncate text-base sm:text-lg font-bold" style={{ color: "rgba(255,255,255,0.8)" }}>
+            <span className="min-w-0 truncate text-base font-bold text-[var(--text-2)] sm:text-lg">
               {dashboard.match.away_team.name}
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {awayMarkets.map((market) => (
               <MarketRow 
                 key={market.key}
@@ -327,13 +330,13 @@ export default function PredictDashboardPage() {
 
         {/* FULL MATCH SECTION */}
         <div className="mb-8">
-          <div className="flex flex-wrap items-center gap-3 mb-4 pb-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
-            <h2 className="text-xl sm:text-2xl font-black text-white">FULL MATCH</h2>
-            <span className="text-sm font-bold" style={{ color: "rgba(255,255,255,0.5)" }}>
+          <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-[var(--border-2)] pb-3">
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--text-1)]">FULL MATCH</h2>
+            <span className="text-sm font-bold text-[var(--text-3)]">
               Overall Markets
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {fullMatchMarkets.map((market) => (
               <MarketRow 
                 key={market.key}
@@ -355,12 +358,13 @@ export default function PredictDashboardPage() {
           <ConfidenceLegend />
         </div>
 
-        <p className="text-center text-xs mt-5" style={{ color: "rgba(255,255,255,0.35)" }}>
+        <p className="mt-5 text-center text-xs text-[var(--text-3)]">
           Makadirio haya yanakusaidia kuelewa mwenendo wa mechi. Tumia taarifa hizi kwa burudani na uamuzi wako binafsi.
         </p>
       </div>
 
       <SubscriptionSheet isOpen={showSub} onClose={() => setShowSub(false)} />
+      </div>
     </DerbyThemeProvider>
   );
 }

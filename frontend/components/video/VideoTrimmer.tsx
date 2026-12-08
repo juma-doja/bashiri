@@ -1,21 +1,50 @@
 "use client";
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
-import { Film, Scissors, Loader2, AlertCircle } from "lucide-react";
+import { AlertCircle, Loader2, Pause, Play, Scissors, X } from "lucide-react";
 
-// Mobile detection
-const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+const MIN_DURATION_SECONDS = 1;
 
 interface VideoTrimmerProps {
   videoFile: File;
   videoUrl: string;
   originalDuration: number;
   maxDuration: number;
-  onTrimComplete: (trimmedFile: File) => void;
+  onTrimComplete: (trimmedFile: File, durationSeconds: number) => void;
   onCancel: () => void;
-  onLoadError?: (message: string) => void;
   onTrimError?: (message: string) => void;
+}
+
+async function loadFFmpegEngine(onProgress: (progress: number) => void): Promise<FFmpeg> {
+  const ffmpeg = new FFmpeg();
+  ffmpeg.on("log", ({ message }) => console.debug("[FFmpeg]", message));
+  ffmpeg.on("progress", ({ progress }) => onProgress(Math.round(progress * 100)));
+
+  const cdnURLs = [
+    "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm",
+    "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm",
+    "https://unpkg.com/@ffmpeg/core@0.11.0/dist/esm",
+    "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/esm",
+  ];
+  let lastError: unknown = null;
+
+  for (const baseURL of cdnURLs) {
+    try {
+      await ffmpeg.load({
+        coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
+        wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+      });
+      return ffmpeg;
+    } catch (error) {
+      console.warn(`Failed to load FFmpeg from ${baseURL}:`, error);
+      lastError = error;
+    }
+  }
+
+  ffmpeg.terminate();
+  const reason = lastError instanceof Error ? lastError.message : "unknown error";
+  throw new Error(`Failed to load FFmpeg from all CDN sources. Last error: ${reason}`);
 }
 
 export function VideoTrimmer({
@@ -25,91 +54,57 @@ export function VideoTrimmer({
   maxDuration,
   onTrimComplete,
   onCancel,
-  onLoadError,
   onTrimError,
 }: VideoTrimmerProps) {
+  const isMobile = typeof navigator !== "undefined" && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   const [startTime, setStartTime] = useState(0);
   const [endTime, setEndTime] = useState(Math.min(maxDuration, originalDuration));
   const [isTrimming, setIsTrimming] = useState(false);
   const [trimProgress, setTrimProgress] = useState(0);
   const [ffmpegLoaded, setFfmpegLoaded] = useState(false);
-  const [loadingFfmpeg, setLoadingFfmpeg] = useState(false);
+  const [loadingFfmpeg, setLoadingFfmpeg] = useState(true);
+  const [ffmpegLoadError, setFfmpegLoadError] = useState<string | null>(null);
+  const [retryToken, setRetryToken] = useState(0);
   const [previewTime, setPreviewTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
   
   const ffmpegRef = useRef<FFmpeg | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const loadFFmpeg = useCallback(async () => {
-    try {
-      setLoadingFfmpeg(true);
-      const ffmpeg = new FFmpeg();
-      
-      ffmpeg.on("log", ({ message }) => {
-        console.log("[FFmpeg]", message);
-      });
-
-      ffmpeg.on("progress", ({ progress }) => {
-        setTrimProgress(Math.round(progress * 100));
-      });
-
-      // Try multiple CDN sources with different versions
-      const cdnURLs = [
-        "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm",
-        "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm",
-        "https://unpkg.com/@ffmpeg/core@0.11.0/dist/esm",
-        "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/esm",
-      ];
-      
-      let loaded = false;
-      let lastError: Error | null = null;
-      
-      for (const baseURL of cdnURLs) {
-        try {
-          console.log(`Attempting to load FFmpeg from: ${baseURL}`);
-          await ffmpeg.load({
-            coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
-            wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
-          });
-          loaded = true;
-          console.log(`Successfully loaded FFmpeg from: ${baseURL}`);
-          break;
-        } catch (e) {
-          console.warn(`Failed to load FFmpeg from ${baseURL}:`, e);
-          lastError = e as Error;
-          continue;
-        }
-      }
-      
-      if (!loaded) {
-        throw new Error(`Failed to load FFmpeg from all CDN sources. Last error: ${lastError?.message}`);
-      }
-
-      ffmpegRef.current = ffmpeg;
-      setFfmpegLoaded(true);
-    } catch (error) {
-      console.error("Failed to load FFmpeg:", error);
-      setFfmpegLoaded(false);
-      onLoadError?.("Imeshindika kupakia video editor. Tafadhali jaribu tena au tumia video fupi zaidi.");
-    } finally {
-      setLoadingFfmpeg(false);
-    }
-  }, [onLoadError]);
-
   useEffect(() => {
-    // Don't load FFmpeg on mobile devices
-    if (!isMobile) {
-      loadFFmpeg();
-    } else {
-      // On mobile, immediately show error
-      onLoadError?.("Video editing haifanyi kazi kwenye simi. Tumia video fupi zaidi (chini ya sekunde 60) au kompyuta.");
-    }
+    if (isMobile) return;
+    let active = true;
+    let loadedEngine: FFmpeg | null = null;
+
+    void loadFFmpegEngine(setTrimProgress)
+      .then((ffmpeg) => {
+        loadedEngine = ffmpeg;
+        if (!active) {
+          ffmpeg.terminate();
+          return;
+        }
+        ffmpegRef.current = ffmpeg;
+        setFfmpegLoaded(true);
+        setFfmpegLoadError(null);
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load FFmpeg:", error);
+        if (active) {
+          setFfmpegLoaded(false);
+          setFfmpegLoadError(error instanceof Error ? error.message : "Imeshindwa kupakia kihariri cha video.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingFfmpeg(false);
+      });
+
     return () => {
-      if (ffmpegRef.current) {
-        ffmpegRef.current.terminate();
-      }
+      active = false;
+      loadedEngine?.terminate();
+      if (ffmpegRef.current === loadedEngine) ffmpegRef.current = null;
     };
-  }, [isMobile, loadFFmpeg, onLoadError]);
+  }, [isMobile, retryToken]);
 
   const handleTrim = async () => {
     if (!ffmpegRef.current || !ffmpegLoaded) {
@@ -142,17 +137,17 @@ export function VideoTrimmer({
 
       // Read output file
       const data = await ffmpeg.readFile("output.mp4");
-
-      // Create blob from data - handle FileData type conversion
-      const uint8Array = new Uint8Array(data as unknown as Uint8Array);
-      const blob = new Blob([uint8Array], { type: "video/mp4" });
+      if (typeof data === "string") throw new Error("Kihariri kilitoa faili lisilosomeka.");
+      const outputBytes = new Uint8Array(data.byteLength);
+      outputBytes.set(data);
+      const blob = new Blob([outputBytes.buffer], { type: "video/mp4" });
       const trimmedFile = new File([blob], videoFile.name, { type: "video/mp4" });
 
       // Clean up
       await ffmpeg.deleteFile("input.mp4");
       await ffmpeg.deleteFile("output.mp4");
 
-      onTrimComplete(trimmedFile);
+      onTrimComplete(trimmedFile, duration);
     } catch (error) {
       console.error("Trim failed:", error);
       onTrimError?.("Imeshindwa kukata video. Tafadhali jaribu tena au tumia video fupi zaidi.");
@@ -168,13 +163,15 @@ export function VideoTrimmer({
   };
 
   const handlePlayPause = () => {
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause();
-      } else {
-        videoRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play().catch((error: unknown) => {
+        console.error("Failed to play video preview:", error);
+        setPlaybackError("Imeshindwa kucheza video hii. Chagua faili jingine au jaribu tena.");
+      });
+    } else {
+      video.pause();
     }
   };
 
@@ -199,171 +196,173 @@ export function VideoTrimmer({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4 sm:p-6">
-      <div className="bg-gray-900 rounded-3xl p-4 sm:p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4 sm:mb-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm sm:p-6">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="video-trimmer-title"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 text-[var(--text-1)] shadow-[var(--shadow-surface)] sm:p-6"
+      >
+        <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/10 flex items-center justify-center">
-              <Scissors size={18} className="text-white" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-blue-soft)] text-[var(--brand-blue)]">
+              <Scissors size={18} />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-white">Trim Video</h3>
-              <p className="text-xs text-white/50">Chagua sehemu ya sekunde {maxDuration}</p>
+              <h2 id="video-trimmer-title" className="text-base font-black text-[var(--text-1)] sm:text-lg">Kata video</h2>
+              <p className="text-xs text-[var(--text-2)]">Chagua sehemu ya sekunde {maxDuration}</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onCancel}
-            className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:bg-white/20 transition-colors"
+            aria-label="Funga video editor"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--text-2)] transition-colors hover:bg-[var(--border-2)]"
           >
-            ✕
+            <X size={18} />
           </button>
         </div>
 
-        {/* Video Preview */}
-        <div className="rounded-2xl overflow-hidden bg-black aspect-video mb-4 relative">
+        <div className="relative mb-4 aspect-video overflow-hidden rounded-2xl border border-[var(--border-2)] bg-black">
           <video
             ref={videoRef}
             src={videoUrl}
-            className="w-full h-full object-cover"
+            aria-label="Hakiki sehemu ya video"
+            className="h-full w-full object-contain"
             onTimeUpdate={handleTimeUpdate}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
           />
           
-          {/* Play/Pause Overlay */}
           <button
+            type="button"
             onClick={handlePlayPause}
-            className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/40 transition-colors"
+            aria-label={isPlaying ? "Sitisha hakiki" : "Cheza hakiki"}
+            className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors hover:bg-black/35"
           >
-            {isPlaying ? (
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                <div className="w-0 h-0 border-t-8 border-b-8 border-l-12 border-transparent border-l-white ml-1" />
-              </div>
-            ) : (
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                <Film size={30} className="text-white" />
-              </div>
-            )}
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm">
+              {isPlaying ? <Pause size={24} /> : <Play size={24} />}
+            </span>
           </button>
 
-          {/* Time Display */}
           <div className="absolute bottom-3 left-3 right-3 flex justify-between">
-            <span className="text-xs font-bold text-white bg-black/50 px-2 py-1 rounded">
+            <span className="rounded bg-black/65 px-2 py-1 text-xs font-bold text-white">
               {formatTime(previewTime)}
             </span>
-            <span className="text-xs font-bold text-white bg-black/50 px-2 py-1 rounded">
+            <span className="rounded bg-black/65 px-2 py-1 text-xs font-bold text-white">
               {formatTime(originalDuration)}
             </span>
           </div>
         </div>
+        {playbackError && <p role="alert" className="mb-4 rounded-xl bg-[var(--status-danger-soft)] px-3 py-2 text-xs font-semibold text-[var(--status-danger)]">{playbackError}</p>}
 
-        {/* Timeline */}
-        <div className="mb-4 sm:mb-6">
-          <div className="flex justify-between text-xs text-white/70 mb-2">
-            <span>Start: {formatTime(startTime)}</span>
-            <span>End: {formatTime(endTime)}</span>
+        <div className="mb-4 space-y-3 sm:mb-6">
+          <div className="flex justify-between text-xs font-semibold text-[var(--text-2)]">
+            <span>Mwanzo: {formatTime(startTime)}</span>
+            <span>Mwisho: {formatTime(endTime)}</span>
           </div>
-          
-          <div className="relative h-2 bg-white/10 rounded-full mb-4">
-            {/* Full timeline */}
-            <div className="absolute inset-0 bg-white/20 rounded-full" />
-            
-            {/* Selected region */}
+
+          <div className="relative h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
             <div
-              className="absolute h-full bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] rounded-full"
+              className="absolute inset-y-0 rounded-full bg-[var(--brand-blue)]"
               style={{
                 left: `${(startTime / originalDuration) * 100}%`,
                 width: `${((endTime - startTime) / originalDuration) * 100}%`,
               }}
             />
-            
-            {/* Start handle */}
-            <div
-              className="absolute w-4 h-4 bg-white rounded-full -top-1 cursor-pointer shadow-lg"
-              style={{ left: `${(startTime / originalDuration) * 100}%` }}
-              draggable
-              onDrag={(e) => {
-                const rect = e.currentTarget.parentElement?.getBoundingClientRect();
-                if (rect) {
-                  const percent = (e.clientX - rect.left) / rect.width;
-                  const newTime = Math.max(0, percent * originalDuration);
-                  setStartTime(Math.min(newTime, endTime - 1));
-                }
-              }}
-            />
-            
-            {/* End handle */}
-            <div
-              className="absolute w-4 h-4 bg-white rounded-full -top-1 cursor-pointer shadow-lg"
-              style={{ left: `${(endTime / originalDuration) * 100}%` }}
-              draggable
-              onDrag={(e) => {
-                const rect = e.currentTarget.parentElement?.getBoundingClientRect();
-                if (rect) {
-                  const percent = (e.clientX - rect.left) / rect.width;
-                  const newTime = Math.min(originalDuration, percent * originalDuration);
-                  setEndTime(Math.max(newTime, startTime + 1));
-                }
-              }}
-            />
           </div>
 
-          {/* Quick seek buttons */}
-          <div className="flex justify-center gap-2">
+          <label className="block text-xs font-semibold text-[var(--text-2)]">
+            Mwanzo wa sehemu
+            <input
+              type="range"
+              min={0}
+              max={Math.max(0, endTime - MIN_DURATION_SECONDS)}
+              step="0.1"
+              value={startTime}
+              onChange={(event) => {
+                const nextStart = Number(event.target.value);
+                setStartTime(nextStart);
+                if (videoRef.current) videoRef.current.currentTime = nextStart;
+              }}
+              className="mt-2 min-h-8 w-full accent-[var(--brand-blue)]"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-[var(--text-2)]">
+            Mwisho wa sehemu
+            <input
+              type="range"
+              min={Math.min(originalDuration, startTime + MIN_DURATION_SECONDS)}
+              max={originalDuration}
+              step="0.1"
+              value={endTime}
+              onChange={(event) => {
+                const nextEnd = Number(event.target.value);
+                setEndTime(nextEnd);
+                if (videoRef.current) videoRef.current.currentTime = nextEnd;
+              }}
+              className="mt-2 min-h-8 w-full accent-[var(--brand-blue)]"
+            />
+          </label>
+
+          <div className="flex flex-wrap justify-center gap-2">
             <button
+              type="button"
               onClick={() => handleSeek(startTime)}
-              className="px-2 sm:px-3 py-1.5 rounded-lg bg-white/10 text-white text-xs hover:bg-white/20 transition-colors"
+              className="min-h-10 rounded-xl border border-[var(--border-2)] bg-[var(--surface-1)] px-3 py-2 text-xs font-semibold text-[var(--text-2)] transition-colors hover:bg-[var(--surface-2)]"
             >
-              Jump to Start
+              Rukia mwanzo
             </button>
             <button
+              type="button"
               onClick={() => handleSeek(endTime)}
-              className="px-2 sm:px-3 py-1.5 rounded-lg bg-white/10 text-white text-xs hover:bg-white/20 transition-colors"
+              className="min-h-10 rounded-xl border border-[var(--border-2)] bg-[var(--surface-1)] px-3 py-2 text-xs font-semibold text-[var(--text-2)] transition-colors hover:bg-[var(--surface-2)]"
             >
-              Jump to End
+              Rukia mwisho
             </button>
           </div>
         </div>
 
-        {/* Duration Warning */}
         {endTime - startTime > maxDuration && (
-          <div className="mb-4 p-3 rounded-xl bg-orange-500/20 border border-orange-500/30">
-            <p className="text-xs text-orange-400 text-center">
-              Selected duration is {Math.round(endTime - startTime)}s. Maximum is {maxDuration}s.
+          <div className="mb-4 rounded-xl border border-[var(--status-warning-soft)] bg-[var(--status-warning-soft)] p-3">
+            <p className="text-center text-xs font-semibold text-[var(--status-warning)]">
+              Sehemu iliyochaguliwa ni sekunde {Math.round(endTime - startTime)}. Kikomo ni sekunde {maxDuration}.
             </p>
           </div>
         )}
 
-        {/* Loading FFmpeg */}
-        {loadingFfmpeg && (
-          <div className="mb-4 p-4 rounded-xl bg-white/5">
-            <div className="flex items-center justify-center gap-3 mb-3">
-              <Loader2 size={20} className="text-white animate-spin" />
-              <span className="text-sm text-white/70">Loading video editor...</span>
+        {loadingFfmpeg && !isMobile && (
+          <div role="status" className="mb-4 rounded-xl border border-[var(--border-2)] bg-[var(--surface-2)] p-4">
+            <div className="mb-3 flex items-center justify-center gap-3">
+              <Loader2 size={20} className="animate-spin text-[var(--brand-blue)]" />
+              <span className="text-sm font-semibold text-[var(--text-1)]">Inafungua kihariri cha video...</span>
             </div>
-            <p className="text-xs text-center text-white/40">
-              Inapakia tools za kuhariri video. Hii inaweza kuchukua sekunde chache...
+            <p className="text-center text-xs text-[var(--text-2)]">
+              Hii inaweza kuchukua sekunde chache.
             </p>
           </div>
         )}
 
-        {/* FFmpeg Load Error */}
-        {!ffmpegLoaded && !loadingFfmpeg && (
-          <div className="mb-4 p-4 rounded-xl bg-[var(--danger)]/20 border border-[var(--danger)]/30">
-            <div className="flex items-center justify-center gap-2 mb-3">
-              <AlertCircle size={16} className="text-[var(--danger)]" />
-              <p className="text-xs text-[var(--danger)] text-center">
-                {isMobile 
-                  ? "Video editing haifanyi kazi kwenye simu. Tumia video fupi zaidi (chini ya sekunde 60) au kompyuta."
-                  : "Imeshindika kupakia video editor. Tumia video fupi zaidi (chini ya sekunde 20)."
-                }
+        {(isMobile || (!ffmpegLoaded && !loadingFfmpeg)) && (
+          <div className="mb-4 rounded-xl border border-[var(--status-danger-soft)] bg-[var(--status-danger-soft)] p-4">
+            <div className="mb-3 flex items-center justify-center gap-2">
+              <AlertCircle size={16} className="shrink-0 text-[var(--status-danger)]" />
+              <p className="text-center text-xs text-[var(--status-danger)]" role="alert">
+                {isMobile
+                  ? "Kukata video ndefu hakupatikani kwenye simu kwa sasa. Chagua video ya sekunde 60 au fupi."
+                  : ffmpegLoadError ?? "Imeshindwa kupakia kihariri cha video. Jaribu tena au chagua video fupi."}
               </p>
             </div>
             {!isMobile && (
               <button
-                onClick={loadFFmpeg}
-                className="w-full py-2 rounded-lg bg-[var(--danger)]/20 text-[var(--danger)] text-xs font-medium hover:bg-[var(--danger)]/30 transition-colors"
+                type="button"
+                onClick={() => {
+                  setLoadingFfmpeg(true);
+                  setFfmpegLoaded(false);
+                  setFfmpegLoadError(null);
+                  setRetryToken((token) => token + 1);
+                }}
+                className="min-h-10 w-full rounded-lg bg-[var(--status-danger)] px-3 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
               >
                 Jaribu Tena
               </button>
@@ -371,48 +370,55 @@ export function VideoTrimmer({
           </div>
         )}
 
-        {/* Trim Progress */}
         {isTrimming && (
-          <div className="mb-4 p-4 rounded-xl bg-white/5">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-white/70">Trimming video...</span>
-              <span className="text-sm font-bold text-white">{trimProgress}%</span>
+          <div className="mb-4 rounded-xl border border-[var(--border-2)] bg-[var(--surface-2)] p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-sm font-semibold text-[var(--text-2)]">Inakata video...</span>
+              <span className="text-sm font-bold text-[var(--text-1)]">{trimProgress}%</span>
             </div>
-            <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+            <div
+              role="progressbar"
+              aria-label="Maendeleo ya kukata video"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={trimProgress}
+              className="h-2 overflow-hidden rounded-full bg-[var(--surface-1)]"
+            >
               <div
-                className="h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-300"
+                className="h-full rounded-full bg-[var(--status-success)] transition-all duration-300"
                 style={{ width: `${trimProgress}%` }}
               />
             </div>
           </div>
         )}
 
-        {/* Action Buttons */}
         <div className="space-y-3">
           <button
+            type="button"
             onClick={handleTrim}
             disabled={!ffmpegLoaded || isTrimming || endTime - startTime > maxDuration}
-            className="w-full py-3 sm:py-4 rounded-2xl flex items-center justify-center gap-2 font-bold bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-accent)] text-black disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity text-sm sm:text-base"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--brand-blue-strong)] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[var(--brand-blue)] disabled:cursor-not-allowed disabled:opacity-50 sm:py-4 sm:text-base"
           >
             {isTrimming ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                <span>Trimming...</span>
+                <span>Inakata...</span>
               </>
             ) : (
               <>
                 <Scissors size={18} />
-                <span>Trim & Continue</span>
+                <span>Kata na endelea</span>
               </>
             )}
           </button>
           
           <button
+            type="button"
             onClick={onCancel}
             disabled={isTrimming}
-            className="w-full py-3 rounded-2xl font-medium bg-white/10 text-white hover:bg-white/20 transition-colors disabled:opacity-50 text-sm sm:text-base"
+            className="min-h-11 w-full rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-3 text-sm font-semibold text-[var(--text-2)] transition-colors hover:bg-[var(--surface-2)] disabled:opacity-50 sm:text-base"
           >
-            Cancel
+            Ghairi
           </button>
         </div>
       </div>

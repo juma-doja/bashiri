@@ -3,6 +3,7 @@
  * Fetch wrapper yenye JWT attach + auto-refresh HALISI kwenye 401.
  */
 import { useAuthStore } from "@/stores/auth.store";
+import { useBackendStore } from "@/stores/backend.store";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
 
@@ -67,10 +68,26 @@ export async function apiClient<T = Record<string, unknown>>(
     finalHeaders["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...rest,
-    headers: finalHeaders,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...rest,
+      headers: finalHeaders,
+    });
+  } catch (error) {
+    // Network failure (backend haipo / hakuna mtandao) — weka flag ili
+    // BackendStatusOverlay iomwonyeshe user badala ya error isiyo na maana.
+    if (error instanceof TypeError) {
+      useBackendStore.getState().setBackendDown(true);
+      throw new Error("backend-unreachable");
+    }
+    throw error;
+  }
+
+  // Ombi lilifika — server inaishi, acha overlay kama ilikuwa imeonyeshwa.
+  if (useBackendStore.getState().isDown) {
+    useBackendStore.getState().setBackendDown(false);
+  }
 
   if (res.status === 401 && !skipAuth && !_isRetry) {
     const newAccess = await refreshAccessToken();

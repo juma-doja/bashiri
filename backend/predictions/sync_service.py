@@ -98,6 +98,12 @@ def get_or_create_team(league: League, team_data: Dict) -> Team:
     return team
 
 
+def _parse_neutral_venue(value: object) -> Optional[bool]:
+    if value is None or isinstance(value, bool):
+        return value
+    raise FootballDataSyncError("neutralVenue must be a boolean or null")
+
+
 def sync_match_from_api(
     league: League,
     match_data: Dict,
@@ -114,22 +120,28 @@ def sync_match_from_api(
     group_name = match_data.get("group") or ""
     is_knockout = stage not in ("", "GROUP_STAGE", "REGULAR_SEASON")
     
+    defaults = {
+        "league": league,
+        "home_team": home_team,
+        "away_team": away_team,
+        "kickoff_at": kickoff_at,
+        "matchday": match_data.get("matchday"),
+        "stage": stage,
+        "group_name": group_name,
+        "status": status,
+        "home_score": match_data["score"]["fullTime"]["home"],
+        "away_score": match_data["score"]["fullTime"]["away"],
+        "last_event": match_data.get("lastEvent", ""),
+        "is_big_match": is_knockout,
+    }
+    if match_data.get("neutralVenue") is not None:
+        defaults["neutral_venue"] = _parse_neutral_venue(
+            match_data["neutralVenue"]
+        )
+
     match, created = Match.objects.update_or_create(
         external_id=match_data["id"],
-        defaults={
-            "league": league,
-            "home_team": home_team,
-            "away_team": away_team,
-            "kickoff_at": kickoff_at,
-            "matchday": match_data.get("matchday"),
-            "stage": stage,
-            "group_name": group_name,
-            "status": status,
-            "home_score": match_data["score"]["fullTime"]["home"],
-            "away_score": match_data["score"]["fullTime"]["away"],
-            "last_event": match_data.get("lastEvent", ""),
-            "is_big_match": is_knockout,
-        },
+        defaults=defaults,
     )
     return match, created
 

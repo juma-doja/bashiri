@@ -2,41 +2,13 @@
 
 import { motion } from "framer-motion";
 import { Calendar } from "lucide-react";
+import { FormResultBadge } from "@/components/predictions/FormSequence";
 
 type MatchResult = "W" | "D" | "L";
 
 interface FormCardProps {
   teamName: string;
   results: MatchResult[];
-}
-
-function ResultBadge({ result }: { result: MatchResult }) {
-  const styles = {
-    W: {
-      background: "rgba(34, 197, 94, 0.2)",
-      color: "var(--success)",
-      borderColor: "rgba(34, 197, 94, 0.3)",
-    },
-    D: {
-      background: "rgba(245, 158, 11, 0.2)",
-      color: "var(--warning)",
-      borderColor: "rgba(245, 158, 11, 0.3)",
-    },
-    L: {
-      background: "rgba(239, 68, 68, 0.2)",
-      color: "var(--danger)",
-      borderColor: "rgba(239, 68, 68, 0.3)",
-    },
-  };
-
-  return (
-    <div
-      className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm border"
-      style={styles[result]}
-    >
-      {result}
-    </div>
-  );
 }
 
 export function FormCard({ teamName, results }: FormCardProps) {
@@ -56,27 +28,24 @@ export function FormCard({ teamName, results }: FormCardProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut", delay: 0.2 }}
-      className="rounded-2xl p-4 border w-full overflow-hidden"
+      className="w-full overflow-hidden rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-4"
       style={{
-        background: "var(--surface)",
-        borderColor: "var(--border)",
+        boxShadow: "var(--shadow-surface)",
       }}
     >
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
-        <Calendar size={18} style={{ color: "var(--brand-primary)" }} />
+        <Calendar size={18} className="text-[var(--brand-orange-strong)]" />
         <h3 
-          className="font-bold text-sm"
-          style={{ color: "var(--text-primary)" }}
+          className="text-sm font-bold text-[var(--text-1)]"
         >
           Recent Form
         </h3>
       </div>
 
       {/* Team Name */}
-      <div 
-        className="font-bold text-sm mb-3 truncate"
-        style={{ color: "var(--text-primary)" }}
+      <div
+        className="mb-3 truncate text-sm font-bold text-[var(--text-1)]"
         title={teamName}
       >
         {teamName}
@@ -91,22 +60,20 @@ export function FormCard({ teamName, results }: FormCardProps) {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.3 + index * 0.1 }}
           >
-            <ResultBadge result={result} />
+            <FormResultBadge result={result} size="large" />
           </motion.div>
         ))}
       </div>
 
       {/* Stats */}
-      <div 
-        className="flex items-center justify-between text-xs"
-        style={{ color: "var(--text-secondary)" }}
+      <div className="flex items-center justify-between text-xs text-[var(--text-2)]"
       >
         <div className="flex gap-4">
           <span>{stats.wins}W</span>
           <span>{stats.draws}D</span>
           <span>{stats.losses}L</span>
         </div>
-        <div className="font-bold" style={{ color: "var(--brand-primary)" }}>
+        <div className="font-bold text-[var(--brand-orange-strong)]">
           {stats.points} pts
         </div>
       </div>

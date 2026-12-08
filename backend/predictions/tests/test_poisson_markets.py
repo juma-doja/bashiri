@@ -425,6 +425,37 @@ class TestPoissonModelLoading:
             assert isinstance(rating, (int, float)), f"Elo rating for {team} is not numeric"
             assert rating > 0, f"Elo rating for {team} is not positive"
 
+    def test_unknown_team_uses_marked_league_average_cold_start(self):
+        prediction = predict_fixture("EPL", "New Club FC", "Arsenal FC")
+
+        assert prediction["cold_start"] == {
+            "used": True,
+            "teams": ["New Club FC"],
+            "policy": "league_average",
+        }
+        assert prediction["fixture"]["neutral_venue"] is None
+        assert prediction["fixture"]["neutral_venue_applied"] is False
+        assert prediction["fixture"]["neutral_venue_policy"] == "home_advantage"
+        assert abs(sum(prediction["match_result"].values()) - 100.0) < 0.1
+
+    def test_neutral_venue_can_be_known_or_explicitly_unknown(self):
+        unknown = predict_fixture("EPL", "Arsenal FC", "Liverpool FC")
+        neutral = predict_fixture(
+            "EPL", "Arsenal FC", "Liverpool FC", neutral_venue=True
+        )
+
+        assert unknown["fixture"]["neutral_venue"] is None
+        assert unknown["fixture"]["neutral_venue_applied"] is False
+        assert neutral["fixture"]["neutral_venue"] is True
+        assert neutral["fixture"]["neutral_venue_applied"] is True
+        assert neutral["expected_goals"]["home_xg"] != unknown["expected_goals"]["home_xg"]
+
+    def test_invalid_neutral_venue_value_is_rejected(self):
+        with pytest.raises(ValueError, match="neutral_venue must be"):
+            predict_fixture(
+                "EPL", "Arsenal FC", "Liverpool FC", neutral_venue="unknown"
+            )
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

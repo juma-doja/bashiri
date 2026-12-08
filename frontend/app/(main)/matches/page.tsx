@@ -3,10 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getFixtures, getLiveMatches, getFinishedMatches, searchMatches, Match, getLeagues, League } from "@/lib/api/predictions";
 import { commandSearch, CommandSearchResults } from "@/lib/api/command-search";
-import { Search, ChevronDown, ArrowLeft, ChevronDown as LoadMoreIcon, X, Target, Calendar, Flame, Plus, RefreshCw, Clock } from "lucide-react";
-import { CardSkeleton, FootballFieldLoader } from "@/components/ui/Skeleton";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { BookButton } from "@/components/ui/BookButton";
+import { Search, ChevronDown, ArrowLeft, X, Target, Calendar, Flame, Plus, RefreshCw, Clock, Loader2 } from "lucide-react";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
@@ -14,6 +11,7 @@ import { MatchOddsCard } from "@/components/predictions/MatchOddsCard";
 import { PullToRefresh } from "@/components/ui/PullToRefresh";
 import { useAuthStore } from "@/stores/auth.store";
 import Image from "next/image";
+import { BrandSelect } from "@/components/ui/BrandSelect";
 
 function formatMatchDate(kickoffAt: string): string {
   const date = new Date(kickoffAt);
@@ -48,10 +46,10 @@ export default function MatchesPage() {
   const [useDateInSearch, setUseDateInSearch] = useState(searchParams.get("useDate") === "true");
   const [selectedLeague, setSelectedLeague] = useState(searchParams.get("league") || "");
   const [leagues, setLeagues] = useState<League[]>([]);
-  const [showLeagueDropdown, setShowLeagueDropdown] = useState(false);
   
   // Intelligent search state
   const [searchResults, setSearchResults] = useState<CommandSearchResults | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -94,18 +92,34 @@ export default function MatchesPage() {
   // Intelligent search handler
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    const clearSearchStateTimeout = window.setTimeout(() => {
+      setSearchResults(null);
+      setSearchError(null);
+      setSearchLoading(false);
+    }, 0);
     if (query.trim().length < 2) {
-      const clearResultsTimeout = window.setTimeout(() => setSearchResults(null), 0);
-      return () => window.clearTimeout(clearResultsTimeout);
+      return () => window.clearTimeout(clearSearchStateTimeout);
     }
+
+    let active = true;
     debounceRef.current = setTimeout(() => {
       setSearchLoading(true);
-      commandSearch(query).then((data) => {
-        setSearchResults(data);
-        setSearchLoading(false);
-      });
+      commandSearch(query.trim())
+        .then((data) => {
+          if (active) setSearchResults(data);
+        })
+        .catch((searchError) => {
+          if (!active) return;
+          console.error("Failed to search matches:", searchError);
+          setSearchError(searchError instanceof Error ? searchError.message : "Imeshindikana kutafuta mechi.");
+        })
+        .finally(() => {
+          if (active) setSearchLoading(false);
+        });
     }, 300);
     return () => {
+      active = false;
+      window.clearTimeout(clearSearchStateTimeout);
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [query]);
@@ -161,15 +175,15 @@ export default function MatchesPage() {
     }
   };
 
-  const updateUseDateInSearch = (newValue: boolean) => {
-    setUseDateInSearch(newValue);
-    updateURLParams({ useDate: newValue ? "true" : null });
-  };
-
   const updateSelectedLeague = (newLeague: string) => {
     setSelectedLeague(newLeague);
     updateURLParams({ league: newLeague || null });
   };
+
+  const leagueOptions = [
+    { value: "", label: "All Leagues" },
+    ...leagues.map((league) => ({ value: league.code, label: league.name })),
+  ];
 
   const handleRefresh = async () => {
     if (refreshInFlightRef.current) return;
@@ -355,478 +369,411 @@ export default function MatchesPage() {
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
-      <div>
-        <div className="px-5 pt-safe pt-10 pb-3 max-w-7xl mx-auto" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
-        <div className="flex items-center gap-3 mb-4">
-          <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
-          </button>
-          <h1 className="text-2xl font-black text-white">Matches</h1>
-        </div>
-        <div className="flex items-center gap-2 rounded-2xl px-4 py-4 mb-4 max-w-2xl mx-auto sm:mx-0 relative" style={{ background: "#151515" }}>
-          <Search size={16} style={{ color: "rgba(255,255,255,0.4)" }} />
-          <input
-            ref={searchInputRef}
-            className="bg-transparent outline-none text-sm text-white flex-1 min-w-0"
-            aria-label="Tafuta timu, ligi, au mechi"
-            placeholder="Tafuta timu, ligi, au mechi..."
-            value={query}
-            onChange={(e) => handleSearch(e.target.value)}
-            onFocus={() => setIsSearchFocused(true)}
-            onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
-          />
-          {query && (
-            <button type="button" onClick={() => { updateQuery(''); setSearchResults(null); }} aria-label="Futa utafutaji">
-              <X size={16} style={{ color: "rgba(255,255,255,0.4)" }} />
+      <div className="matches-page">
+        <header className="matches-header">
+          <div className="matches-title-row">
+            <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="matches-back-button">
+              <ArrowLeft size={20} />
             </button>
-          )}
-
-
-          {/* Intelligent Search Results Dropdown */}
-          <AnimatePresence>
-            {isSearchFocused && (
-              <motion.div
-                className="absolute top-full left-0 right-0 mt-2 rounded-2xl z-50 max-h-80 overflow-y-auto"
-                style={{ background: "#111111", border: "2px solid rgba(212,175,55,0.3)" }}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-              >
-                {/* Recent Searches */}
-                {query.length < 2 && recentSearches.length > 0 && (
-                  <div className="px-2 py-2">
-                    <div className="flex items-center justify-between px-2 mb-2">
-                      <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.35)" }}>
-                        Recent Searches
-                      </p>
-                      <button
-                        onClick={() => {
-                          setRecentSearches([]);
-                          localStorage.removeItem('matches_recent_searches');
-                        }}
-                        className="text-[10px] font-semibold text-[#D4AF37] hover:text-[#CFAF7B]"
-                      >
-                        Clear
-                      </button>
-                    </div>
-                    {recentSearches.map((search) => (
-                      <button
-                        key={search}
-                        onClick={() => {
-                          updateQuery(search);
-                          setIsSearchFocused(false);
-                        }}
-                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-all hover:scale-[1.02] text-left"
-                        style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
-                      >
-                        <Clock size={14} style={{ color: "rgba(255,255,255,0.4)" }} />
-                        <span className="text-sm" style={{ color: "var(--text-primary)" }}>{search}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Search Results */}
-                {query.length >= 2 && (
-                  <>
-                    {searchLoading && (
-                      <p className="text-xs text-center py-4" style={{ color: "rgba(255,255,255,0.4)" }}>Inatafuta...</p>
-                    )}
-
-                    {!searchLoading && searchResults && (
-                      <>
-                        {searchResults.teams.length > 0 && (
-                          <div className="px-2 py-2">
-                            <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "rgba(255,255,255,0.35)" }}>Timu</p>
-                            {searchResults.teams.map((t) => (
-                              <button
-                                key={t.id}
-                                onClick={() => handleSearchResultClick('team', t.id)}
-                                className="w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all hover:scale-[1.02] text-left"
-                                style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
-                              >
-                                <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "rgba(212,175,55,0.15)" }}>
-                                  {t.crest_url ? (
-                                    <Image
-                                      src={t.crest_url} 
-                                      alt={t.name}
-                                      width={40}
-                                      height={40}
-                                      className="w-full h-full object-contain p-1"
-                                      onError={(e) => {
-                                        e.currentTarget.style.display = 'none';
-                                        e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                      }}
-                                    />
-                                  ) : null}
-                                  <Target size={16} style={{ color: "#D4AF37" }} className={t.crest_url ? 'hidden' : ''} />
-                                </div>
-                                <div>
-                                  <div className="font-medium text-sm" style={{ color: "var(--text-primary)" }}>{t.name}</div>
-                                  <div className="text-xs" style={{ color: "var(--text-secondary)" }}>{t.league?.name || ''}</div>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {searchResults.leagues.length > 0 && (
-                          <div className="px-2 py-2 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-                            <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "rgba(255,255,255,0.35)" }}>Ligi</p>
-                            {searchResults.leagues.map((l) => (
-                              <button
-                                key={l.id}
-                                onClick={() => handleSearchResultClick('league', l.id, l.code)}
-                                className="w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all hover:scale-[1.02] text-left"
-                                style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
-                              >
-                                <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "rgba(212,175,55,0.15)" }}>
-                                  {l.logo_url ? (
-                                    <Image
-                                      src={l.logo_url} 
-                                      alt={l.name}
-                                      width={40}
-                                      height={40}
-                                      className="w-full h-full object-contain p-1"
-                                      onError={(e) => {
-                                        e.currentTarget.style.display = 'none';
-                                        e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                      }}
-                                    />
-                                  ) : null}
-                                  <Target size={16} style={{ color: "#D4AF37" }} className={l.logo_url ? 'hidden' : ''} />
-                                </div>
-                                <div>
-                                  <div className="font-medium text-sm" style={{ color: "var(--text-primary)" }}>{l.name}</div>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {searchResults.matches.length > 0 && (
-                          <div className="px-2 py-2 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-                            <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "rgba(255,255,255,0.35)" }}>Mechi</p>
-                            {searchResults.matches.map((m) => (
-                              <button
-                                key={m.id}
-                                onClick={() => handleSearchResultClick('match', m.id)}
-                                className="w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all hover:scale-[1.02] text-left"
-                                style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
-                              >
-                                <div className="flex items-center gap-2">
-                                  <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "rgba(212,175,55,0.15)" }}>
-                                    {m.home_team.crest_url ? (
-                                      <Image
-                                        src={m.home_team.crest_url} 
-                                        alt={m.home_team.name}
-                                        width={32}
-                                        height={32}
-                                        className="w-full h-full object-contain p-1"
-                                        onError={(e) => {
-                                          e.currentTarget.style.display = 'none';
-                                          e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                        }}
-                                      />
-                                    ) : null}
-                                    <Target size={12} style={{ color: "#D4AF37" }} className={m.home_team.crest_url ? 'hidden' : ''} />
-                                  </div>
-                                  <span className="text-xs" style={{ color: "var(--text-secondary)" }}>vs</span>
-                                  <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "rgba(212,175,55,0.15)" }}>
-                                    {m.away_team.crest_url ? (
-                                      <Image
-                                        src={m.away_team.crest_url} 
-                                        alt={m.away_team.name}
-                                        width={32}
-                                        height={32}
-                                        className="w-full h-full object-contain p-1"
-                                        onError={(e) => {
-                                          e.currentTarget.style.display = 'none';
-                                          e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                        }}
-                                      />
-                                    ) : null}
-                                    <Target size={12} style={{ color: "#D4AF37" }} className={m.away_team.crest_url ? 'hidden' : ''} />
-                                  </div>
-                                </div>
-                                <div className="flex-1">
-                                  <div className="font-medium text-sm" style={{ color: "var(--text-primary)" }}>{m.home_team.name} vs {m.away_team.name}</div>
-                                  <div className="text-xs" style={{ color: "var(--text-secondary)" }}>{m.league.name}</div>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {!searchLoading && searchResults.matches.length === 0 && searchResults.teams.length === 0 && searchResults.leagues.length === 0 && (
-                          <p className="text-xs text-center py-4" style={{ color: "rgba(255,255,255,0.4)" }}>Hakuna matokeo.</p>
-                        )}
-                      </>
-                    )}
-                  </>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        
-        {/* Date picker for fixtures and finished tabs */}
-        {(tab === "fixtures" || tab === "finished") && (
-          <div className="mb-4 max-w-xs mx-auto sm:mx-0">
-            <DatePicker selectedDate={selectedDate} onDateChange={updateSelectedDate} />
-          </div>
-        )}
-
-        {/* League filter dropdown */}
-        <div className="mb-4 relative max-w-md mx-auto sm:mx-0">
-            <button
-              type="button"
-              onClick={() => setShowLeagueDropdown(!showLeagueDropdown)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") setShowLeagueDropdown(false);
-              }}
-              aria-expanded={showLeagueDropdown}
-              aria-haspopup="listbox"
-              aria-controls="league-options"
-              className="w-full flex items-center justify-between px-4 py-4 rounded-2xl"
-              style={{ background: "#151515" }}
-            >
-              <span className="text-sm font-bold text-white">
-                {selectedLeague ? leagues.find(l => l.code === selectedLeague)?.name : "All Leagues"}
-              </span>
-              <ChevronDown size={16} style={{ color: "rgba(255,255,255,0.4)" }} />
-            </button>
-            
-            {showLeagueDropdown && (
-              <div className="absolute top-full left-0 right-0 mt-2 p-2 rounded-2xl z-50 max-h-60 overflow-y-auto"
-                   id="league-options"
-                   role="listbox"
-                   style={{ background: "#151515", border: "1px solid rgba(255,255,255,0.1)" }}>
-                <button
-                  type="button"
-                  onClick={() => { updateSelectedLeague(""); setShowLeagueDropdown(false); }}
-                  role="option"
-                  aria-selected={!selectedLeague}
-                  className="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-white hover:bg-white/5 transition-colors"
-                >
-                  All Leagues
-                </button>
-                {leagues.map((league) => (
-                  <button
-                    key={league.code}
-                    type="button"
-                    onClick={() => { updateSelectedLeague(league.code); setShowLeagueDropdown(false); }}
-                    role="option"
-                    aria-selected={selectedLeague === league.code}
-                    className="w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition-colors"
-                    style={{ 
-                      color: selectedLeague === league.code ? "var(--brand-accent)" : "rgba(255,255,255,0.6)",
-                      background: selectedLeague === league.code ? "rgba(207,175,123,0.1)" : "transparent"
-                    }}
-                  >
-                    {league.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        
-        <div className="flex gap-2 flex-wrap max-w-lg mx-auto sm:max-w-none justify-center sm:justify-start" role="tablist" aria-label="Aina ya mechi">
-          {(["fixtures", "live", "finished"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => updateTab(t)}
-              role="tab"
-              aria-selected={tab === t}
-              className="px-4 py-3 rounded-full text-sm font-bold sm:flex-none sm:w-28"
-              style={{
-                background: tab === t ? "#38BDF8" : "rgba(255,255,255,0.06)",
-                color: tab === t ? "#06131a" : "rgba(255,255,255,0.5)",
-              }}
-            >
-              {t === "fixtures" ? "Fixtures" : t === "live" ? "Live" : "Finished"}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="px-4 sm:px-5 pb-6 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {loading ? (
-            <div className="col-span-full flex flex-col items-center justify-center py-16">
-              <FootballFieldLoader />
+            <div>
+              <p className="matches-kicker text-[11px] font-bold uppercase tracking-[0.18em]">Bashiri · Football</p>
+              <h1 className="matches-page-title">Matches</h1>
             </div>
-          ) : error ? (
-            <div className="col-span-full flex flex-col items-center gap-3 py-12 text-center">
-              <p className="text-sm font-semibold text-red-300">{error}</p>
+          </div>
+
+          <div className="matches-search">
+            <Search size={17} className="matches-search-icon" />
+            <input
+              ref={searchInputRef}
+              className="bg-transparent outline-none text-sm"
+              aria-label="Tafuta timu, ligi, au mechi"
+              placeholder="Tafuta timu, ligi, au mechi..."
+              value={query}
+              onChange={(event) => handleSearch(event.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
+            />
+            {query && (
               <button
                 type="button"
-                onClick={handleRefresh}
-                className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-black"
-                style={{ background: "#38BDF8" }}
+                className="matches-search-clear"
+                  onClick={() => { updateQuery(""); setSearchResults(null); setSearchError(null); }}
+                aria-label="Futa utafutaji"
               >
-                <RefreshCw size={16} /> Jaribu tena
+                <X size={16} />
               </button>
-            </div>
-          ) : matches.length === 0 ? (
-            <div className="col-span-full py-12 text-center">
-              <p className="text-sm font-semibold text-white/70">
-                {query.trim().length >= 2
-                  ? "Hakuna mechi zinazolingana na utafutaji wako."
-                  : tab === "live"
-                    ? "Hakuna mechi zinazoendelea sasa."
-                    : tab === "finished"
-                      ? "Hakuna mechi zilizomalizika kwa tarehe hii."
-                      : "Hakuna mechi zilizopangwa kwa tarehe hii."}
-              </p>
-              <p className="mt-1 text-xs text-white/40">Badilisha tarehe, ligi, au utafute timu nyingine.</p>
-            </div>
-          ) : (
-            matches.map((m, index) => (
-              <motion.div
-                key={m.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <GlassCard hover texture className="p-4 relative">
-                  <div
-                    onClick={() => router.push(`/create/${m.id}/overview`)}
-                    className="w-full text-left cursor-pointer"
-                  >
-                    {/* Match Header */}
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <Flame size={12} className="text-[#D4AF37]" />
-                        <span className="text-[11px] uppercase tracking-[0.22em]" style={{ color: "rgba(255,255,255,0.45)" }}>
-                          {m.league.name}
-                        </span>
+            )}
+
+            <AnimatePresence>
+              {isSearchFocused && (
+                <motion.div
+                  className="matches-search-dropdown absolute left-0 right-0 top-full z-50 mt-2"
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                >
+                  {query.length < 2 && recentSearches.length > 0 && (
+                    <div className="matches-search-section px-2 py-2">
+                      <div className="mb-2 flex items-center justify-between px-2">
+                        <p className="matches-search-label text-[10px] font-bold uppercase tracking-widest">Recent Searches</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRecentSearches([]);
+                            localStorage.removeItem("matches_recent_searches");
+                          }}
+                          className="min-h-10 rounded-full px-3 text-[10px] font-semibold text-[var(--brand-orange-strong)] hover:bg-[var(--surface-2)]"
+                        >
+                          Clear
+                        </button>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Calendar size={12} className="text-[#D4AF37]" />
-                        <span className="text-xs font-semibold" style={{ color: "rgba(255,255,255,0.6)" }}>
-                          {formatMatchDate(m.kickoff_at)}
-                        </span>
-                      </div>
+                      {recentSearches.map((search) => (
+                        <button
+                          key={search}
+                          type="button"
+                          onClick={() => {
+                            updateQuery(search);
+                            setIsSearchFocused(false);
+                          }}
+                          className="matches-search-result flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors"
+                        >
+                          <Clock size={14} className="matches-muted-icon" />
+                          <span className="text-sm">{search}</span>
+                        </button>
+                      ))}
                     </div>
+                  )}
 
-                    {/* Teams with Logos */}
-                    <div className="flex items-center justify-between mb-3 gap-2">
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        {/* Home Team */}
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden bg-white/5 flex-shrink-0">
-                            {m.home_team.crest_url ? (
-                              <Image
-                                src={m.home_team.crest_url} 
-                                alt={m.home_team.name}
-                                width={40}
-                                height={40}
-                                className="w-full h-full object-contain p-1"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = 'none';
-                                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                }}
-                              />
-                            ) : null}
-                            <Target size={16} className="text-[#D4AF37] hidden" />
-                          </div>
-                          <span className="text-sm font-bold text-white truncate">{m.home_team.name}</span>
-                        </div>
-
-                        {/* Score/VS */}
-                        <div className="px-2 py-1 rounded-lg bg-white/5 flex-shrink-0">
-                          {m.status === "LIVE" ? (
-                            <span className="text-sm font-black" style={{ color: "var(--success)" }}>{m.home_score}-{m.away_score}</span>
-                          ) : m.status === "FINISHED" ? (
-                            <span className="text-sm font-black text-white">{m.home_score}-{m.away_score}</span>
-                          ) : (
-                            <span className="text-xs font-bold text-white/40">VS</span>
-                          )}
-                        </div>
-
-                        {/* Away Team */}
-                        <div className="flex items-center gap-2 flex-1 min-w-0 justify-end">
-                          <span className="text-sm font-bold text-white truncate text-right">{m.away_team.name}</span>
-                          <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden bg-white/5 flex-shrink-0">
-                            {m.away_team.crest_url ? (
-                              <Image
-                                src={m.away_team.crest_url} 
-                                alt={m.away_team.name}
-                                width={40}
-                                height={40}
-                                className="w-full h-full object-contain p-1"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = 'none';
-                                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                }}
-                              />
-                            ) : null}
-                            <Target size={16} className="text-[#D4AF37] hidden" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Match Info */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs mb-3" style={{ color: "rgba(255,255,255,0.5)" }}>
-                      {m.matchday && <span className="bg-white/5 rounded-full px-2 py-1">Matchday {m.matchday}</span>}
-                      {m.status === "LIVE" && (
-                        <span className="bg-[#38BDF8]/20 text-[#38BDF8] rounded-full px-2 py-1 font-bold">LIVE</span>
+                  {query.length >= 2 && (
+                    <>
+                      {searchLoading && <p className="py-4 text-center text-xs text-[var(--text-3)]">Inatafuta...</p>}
+                      {!searchLoading && searchError && (
+                        <p role="alert" className="py-4 text-center text-xs text-[var(--status-danger)]">
+                          Imeshindikana kutafuta mechi: {searchError}
+                        </p>
                       )}
+                      {!searchLoading && !searchError && searchResults && (
+                        <>
+                          {searchResults.teams.length > 0 && (
+                            <div className="matches-search-section px-2 py-2">
+                              <p className="matches-search-label mb-1 px-2 text-[10px] font-bold uppercase tracking-widest">Timu</p>
+                              {searchResults.teams.map((team) => (
+                                <button
+                                  key={team.id}
+                                  type="button"
+                                  onClick={() => handleSearchResultClick("team", team.id)}
+                                  className="matches-search-result flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors"
+                                >
+                                  <div className="matches-logo-fallback flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                                    {team.crest_url ? (
+                                      <Image
+                                        src={team.crest_url}
+                                        alt={team.name}
+                                        width={40}
+                                        height={40}
+                                        className="h-full w-full object-contain p-1"
+                                        onError={(event) => {
+                                          event.currentTarget.style.display = "none";
+                                          event.currentTarget.nextElementSibling?.classList.remove("hidden");
+                                        }}
+                                      />
+                                    ) : null}
+                                    <Target size={16} className={team.crest_url ? "hidden" : ""} />
+                                  </div>
+                                  <span className="min-w-0">
+                                    <span className="block truncate text-sm font-medium text-[var(--text-1)]">{team.name}</span>
+                                    <span className="block truncate text-xs text-[var(--text-3)]">{team.league?.name || ""}</span>
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {searchResults.leagues.length > 0 && (
+                            <div className="matches-search-section px-2 py-2">
+                              <p className="matches-search-label mb-1 px-2 text-[10px] font-bold uppercase tracking-widest">Ligi</p>
+                              {searchResults.leagues.map((league) => (
+                                <button
+                                  key={league.id}
+                                  type="button"
+                                  onClick={() => handleSearchResultClick("league", league.id, league.code)}
+                                  className="matches-search-result flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors"
+                                >
+                                  <div className="matches-logo-fallback flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                                    {league.logo_url ? (
+                                      <Image
+                                        src={league.logo_url}
+                                        alt={league.name}
+                                        width={40}
+                                        height={40}
+                                        className="h-full w-full object-contain p-1"
+                                        onError={(event) => {
+                                          event.currentTarget.style.display = "none";
+                                          event.currentTarget.nextElementSibling?.classList.remove("hidden");
+                                        }}
+                                      />
+                                    ) : null}
+                                    <Target size={16} className={league.logo_url ? "hidden" : ""} />
+                                  </div>
+                                  <span className="truncate text-sm font-medium text-[var(--text-1)]">{league.name}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {searchResults.matches.length > 0 && (
+                            <div className="matches-search-section px-2 py-2">
+                              <p className="matches-search-label mb-1 px-2 text-[10px] font-bold uppercase tracking-widest">Mechi</p>
+                              {searchResults.matches.map((match) => (
+                                <button
+                                  key={match.id}
+                                  type="button"
+                                  onClick={() => handleSearchResultClick("match", match.id)}
+                                  className="matches-search-result flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors"
+                                >
+                                  <div className="flex shrink-0 items-center gap-2">
+                                    <div className="matches-logo-fallback flex h-8 w-8 items-center justify-center overflow-hidden rounded-full">
+                                      {match.home_team.crest_url ? (
+                                        <Image
+                                          src={match.home_team.crest_url}
+                                          alt={match.home_team.name}
+                                          width={32}
+                                          height={32}
+                                          className="h-full w-full object-contain p-1"
+                                          onError={(event) => {
+                                            event.currentTarget.style.display = "none";
+                                            event.currentTarget.nextElementSibling?.classList.remove("hidden");
+                                          }}
+                                        />
+                                      ) : null}
+                                      <Target size={12} className={match.home_team.crest_url ? "hidden" : ""} />
+                                    </div>
+                                    <span className="text-xs text-[var(--text-3)]">vs</span>
+                                    <div className="matches-logo-fallback flex h-8 w-8 items-center justify-center overflow-hidden rounded-full">
+                                      {match.away_team.crest_url ? (
+                                        <Image
+                                          src={match.away_team.crest_url}
+                                          alt={match.away_team.name}
+                                          width={32}
+                                          height={32}
+                                          className="h-full w-full object-contain p-1"
+                                          onError={(event) => {
+                                            event.currentTarget.style.display = "none";
+                                            event.currentTarget.nextElementSibling?.classList.remove("hidden");
+                                          }}
+                                        />
+                                      ) : null}
+                                      <Target size={12} className={match.away_team.crest_url ? "hidden" : ""} />
+                                    </div>
+                                  </div>
+                                  <span className="min-w-0">
+                                    <span className="block truncate text-sm font-medium text-[var(--text-1)]">
+                                      {match.home_team.name} vs {match.away_team.name}
+                                    </span>
+                                    <span className="block truncate text-xs text-[var(--text-3)]">{match.league.name}</span>
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
+                          {searchResults.matches.length === 0 && searchResults.teams.length === 0 && searchResults.leagues.length === 0 && (
+                            <p className="py-4 text-center text-xs text-[var(--text-3)]">Hakuna matokeo.</p>
+                          )}
+                        </>
+                      )}
+                    </>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <div className="matches-filters">
+            {(tab === "fixtures" || tab === "finished") && (
+              <div className="matches-date-filter">
+                <DatePicker selectedDate={selectedDate} onDateChange={updateSelectedDate} />
+              </div>
+            )}
+
+            <div className="matches-league-filter">
+              <BrandSelect
+                label="Chagua ligi"
+                value={selectedLeague}
+                options={leagueOptions}
+                onChange={updateSelectedLeague}
+              />
+            </div>
+          </div>
+
+          <div className="matches-tabs" role="tablist" aria-label="Aina ya mechi">
+            {(["fixtures", "live", "finished"] as const).map((currentTab) => (
+              <button
+                key={currentTab}
+                type="button"
+                onClick={() => updateTab(currentTab)}
+                role="tab"
+                aria-selected={tab === currentTab}
+                className="matches-tab px-4 text-sm"
+              >
+                {currentTab === "fixtures" ? "Fixtures" : currentTab === "live" ? "Live" : "Finished"}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        <main className="matches-content">
+          <div className="matches-grid">
+            {loading ? (
+              <div className="matches-loading-state">
+                <Loader2 size={30} className="animate-spin" aria-hidden="true" />
+                <p className="text-sm font-semibold">Inapakia mechi...</p>
+              </div>
+            ) : error ? (
+              <div className="matches-error-state">
+                <p className="text-sm font-semibold">{error}</p>
+                <button type="button" onClick={handleRefresh} className="flex items-center gap-2">
+                  <RefreshCw size={16} /> Jaribu tena
+                </button>
+              </div>
+            ) : matches.length === 0 ? (
+              <div className="matches-empty-state">
+                <Calendar size={24} className="mx-auto text-[var(--brand-orange-strong)]" aria-hidden="true" />
+                <strong className="mt-3 text-sm">
+                  {query.trim().length >= 2
+                    ? "Hakuna mechi zinazolingana na utafutaji wako."
+                    : tab === "live"
+                      ? "Hakuna mechi zinazoendelea sasa."
+                      : tab === "finished"
+                        ? "Hakuna mechi zilizomalizika kwa tarehe hii."
+                        : "Hakuna mechi zilizopangwa kwa tarehe hii."}
+                </strong>
+                <p className="text-xs">Badilisha tarehe, ligi, au utafute timu nyingine.</p>
+              </div>
+            ) : (
+              matches.map((match, index) => (
+                <motion.article
+                  key={match.id}
+                  className="matches-card"
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index * 0.04, 0.24) }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/create/${match.id}/overview`)}
+                    className="matches-card-main"
+                    aria-label={`Fungua mechi ya ${match.home_team.name} dhidi ya ${match.away_team.name}`}
+                  >
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Flame size={14} className="shrink-0 text-[var(--brand-orange-strong)]" />
+                        <span className="matches-card-meta truncate text-[11px] font-bold uppercase tracking-[0.14em]">
+                          {match.league.name}
+                        </span>
+                      </div>
+                      <div className="matches-card-meta flex items-center gap-1.5 text-xs font-semibold">
+                        <Calendar size={13} className="shrink-0" />
+                        <span>{formatMatchDate(match.kickoff_at)}</span>
+                      </div>
                     </div>
 
-                    {/* Stage/Group Info */}
-                    {(m.stage_display || m.group_name) && (
-                      <div className="flex flex-wrap gap-2 text-xs mb-3">
-                        {m.stage_display && (
-                          <span className="px-2 py-1 rounded-full" style={{ background: "rgba(245,158,11,0.1)", color: "var(--warning)" }}>
-                            {m.stage_display}
-                          </span>
-                        )}
-                        {m.group_name && (
-                          <span className="px-2 py-1 rounded-full" style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.65)" }}>
-                            {m.group_name}
-                          </span>
+                    <div className="mb-3 flex items-center gap-2">
+                      <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <div className="matches-team-crest flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full sm:h-10 sm:w-10">
+                          {match.home_team.crest_url ? (
+                            <Image
+                              src={match.home_team.crest_url}
+                              alt={match.home_team.name}
+                              width={40}
+                              height={40}
+                              className="h-full w-full object-contain p-1"
+                              onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                                event.currentTarget.nextElementSibling?.classList.remove("hidden");
+                              }}
+                            />
+                          ) : null}
+                          <Target size={16} className={`text-[var(--brand-orange-strong)] ${match.home_team.crest_url ? "hidden" : ""}`} />
+                        </div>
+                        <span className="matches-card-team min-w-0 truncate text-sm font-bold">{match.home_team.name}</span>
+                      </div>
+
+                      <div className="matches-score-box shrink-0 rounded-xl px-2.5 py-1.5 text-center">
+                        {match.status === "LIVE" ? (
+                          <span className="text-sm font-black text-[var(--status-success)]">{match.home_score}-{match.away_score}</span>
+                        ) : match.status === "FINISHED" ? (
+                          <span className="text-sm font-black">{match.home_score}-{match.away_score}</span>
+                        ) : (
+                          <span className="text-[11px] font-bold tracking-wider">VS</span>
                         )}
                       </div>
-                    )}
-                    
-                    {/* Integrated Odds Card */}
-                    <MatchOddsCard
-                      matchId={m.id}
-                      homeTeam={m.home_team.name}
-                      awayTeam={m.away_team.name}
-                      compact={true}
-                    />
 
-                    {/* Create Tip Button */}
-                    {user && m.status === "SCHEDULED" && (
+                      <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                        <span className="matches-card-team min-w-0 truncate text-right text-sm font-bold">{match.away_team.name}</span>
+                        <div className="matches-team-crest flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full sm:h-10 sm:w-10">
+                          {match.away_team.crest_url ? (
+                            <Image
+                              src={match.away_team.crest_url}
+                              alt={match.away_team.name}
+                              width={40}
+                              height={40}
+                              className="h-full w-full object-contain p-1"
+                              onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                                event.currentTarget.nextElementSibling?.classList.remove("hidden");
+                              }}
+                            />
+                          ) : null}
+                          <Target size={16} className={`text-[var(--brand-orange-strong)] ${match.away_team.crest_url ? "hidden" : ""}`} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="matches-card-detail mb-3 flex flex-wrap items-center gap-2 text-xs">
+                      {match.matchday && <span className="matches-card-tag rounded-full px-2.5 py-1">Matchday {match.matchday}</span>}
+                      {match.status === "LIVE" && <span className="matches-live-tag rounded-full px-2.5 py-1 font-bold">LIVE</span>}
+                      {match.stage_display && <span className="matches-stage-tag rounded-full px-2.5 py-1">{match.stage_display}</span>}
+                      {match.group_name && <span className="matches-card-tag rounded-full px-2.5 py-1">{match.group_name}</span>}
+                    </div>
+                  </button>
+
+                  <div className="matches-card-actions">
+                    <MatchOddsCard
+                      matchId={match.id}
+                      homeTeam={match.home_team.name}
+                      awayTeam={match.away_team.name}
+                      compact
+                    />
+                    {user && match.status === "SCHEDULED" && (
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          router.push(`/tips/create/${m.id}`);
-                        }}
-                        className="w-full mt-3 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold transition text-sm"
+                        type="button"
+                        onClick={() => router.push(`/tips/create/${match.id}`)}
+                        className="matches-tip-button"
                       >
                         <Plus size={16} />
                         Create Tip
                       </button>
                     )}
                   </div>
-                </GlassCard>
-              </motion.div>
-            ))
+                </motion.article>
+              ))
+            )}
+          </div>
+
+          {tab === "finished" && hasMore && !loading && (
+            <button
+              type="button"
+              onClick={loadMoreFinished}
+              disabled={loadingMore}
+              className="matches-load-more"
+            >
+              {loadingMore ? <Loader2 size={17} className="animate-spin" /> : <ChevronDown size={17} />}
+              Pakia Zaidi
+            </button>
           )}
-        </div>
-        {tab === "finished" && hasMore && !loading && (
-          <BookButton onClick={loadMoreFinished} icon={LoadMoreIcon} loading={loadingMore}>
-            Pakia Zaidi
-          </BookButton>
-        )}
+        </main>
       </div>
-    </div>
     </PullToRefresh>
   );
 }

@@ -419,7 +419,12 @@ class SavedMarketsListView(APIView):
                 if ai_option:
                     # Get the prediction to get confidence
                     from .ml.poisson_model import predict_fixture
-                    prediction = predict_fixture(match.league.poisson_key, match.home_team.name, match.away_team.name)
+                    prediction = predict_fixture(
+                        match.league.poisson_key,
+                        match.home_team.name,
+                        match.away_team.name,
+                        neutral_venue=match.neutral_venue,
+                    )
                     
                     # Get market definition
                     from .services import MARKET_DEFINITIONS
@@ -492,7 +497,12 @@ class GenerateSavedMarketsPDFView(APIView):
                 ai_option = get_ai_recommended_option(match, item['market_key'])
                 if ai_option:
                     from .ml.poisson_model import predict_fixture
-                    prediction = predict_fixture(match.league.poisson_key, match.home_team.name, match.away_team.name)
+                    prediction = predict_fixture(
+                        match.league.poisson_key,
+                        match.home_team.name,
+                        match.away_team.name,
+                        neutral_venue=match.neutral_venue,
+                    )
 
                     from .services import MARKET_DEFINITIONS
                     market_def = MARKET_DEFINITIONS.get(item['market_key'], {})
@@ -610,7 +620,12 @@ class PublicSavedMarketsListView(APIView):
                 if ai_option:
                     # Get the prediction to get confidence
                     from .ml.poisson_model import predict_fixture
-                    prediction = predict_fixture(match.league.poisson_key, match.home_team.name, match.away_team.name)
+                    prediction = predict_fixture(
+                        match.league.poisson_key,
+                        match.home_team.name,
+                        match.away_team.name,
+                        neutral_venue=match.neutral_venue,
+                    )
                     
                     # Get market definition
                     from .services import MARKET_DEFINITIONS
@@ -687,7 +702,12 @@ class ToggleSavedMarketPublicView(APIView):
                 ai_option = get_ai_recommended_option(match, item['market_key'])
                 if ai_option:
                     from .ml.poisson_model import predict_fixture
-                    prediction = predict_fixture(match.league.poisson_key, match.home_team.name, match.away_team.name)
+                    prediction = predict_fixture(
+                        match.league.poisson_key,
+                        match.home_team.name,
+                        match.away_team.name,
+                        neutral_venue=match.neutral_venue,
+                    )
                     
                     from .services import MARKET_DEFINITIONS
                     market_def = MARKET_DEFINITIONS.get(item['market_key'], {})
