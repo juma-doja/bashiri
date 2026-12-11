@@ -297,7 +297,7 @@ export default function HighConfidencePage() {
 
       {showPDFPreview && pdfUrl && (
         <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6" onClick={closePDFPreview}>
-          <section role="dialog" aria-modal="true" aria-labelledby="high-confidence-pdf-title" className="w-full max-w-5xl overflow-hidden rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 sm:p-6" onClick={(event) => event.stopPropagation()}>
+          <section role="dialog" aria-modal="true" aria-labelledby="high-confidence-pdf-title" className="w-full max-w-5xl overflow-hidden rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 sm:p-6 shadow-[var(--card-shadow)]" onClick={(event) => event.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between"><h2 id="high-confidence-pdf-title" className="text-lg font-bold">PDF preview</h2><button type="button" onClick={closePDFPreview} aria-label="Close PDF preview" className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface-1)] text-[var(--text-2)] hover:text-[var(--text-1)]"><X size={17} /></button></div>
             <iframe title="High-confidence picks PDF preview" src={pdfUrl} className="mb-4 h-[58vh] w-full rounded-xl border border-[var(--border-1)] bg-white" />
             <div className="flex flex-col-reverse justify-end gap-2 sm:flex-row">

@@ -45,7 +45,7 @@ export default function MicHubPage() {
               key={item.match.id}
               onClick={() => router.push(`/match/${item.match.id}/mic`)}
               type="button"
-              className="flex w-full items-center justify-between rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 text-left shadow-[var(--shadow-surface)] transition-colors hover:bg-[var(--surface-2)]"
+              className="flex w-full items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-left transition-colors hover:bg-[var(--surface-2)] shadow-[var(--card-shadow)]"
             >
               <p className="text-sm font-bold text-[var(--text-1)]">{item.match.home_team.name} vs {item.match.away_team.name}</p>
               <span className="text-xs font-bold text-[var(--text-2)]">{item.reaction_count} video</span>

@@ -38,7 +38,7 @@ export default function TipDetailPage() {
     return (
       <div className="min-h-dvh flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-[var(--brand-blue-strong)] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-[var(--text-3)]">Loading tip details...</p>
         </div>
       </div>
@@ -53,7 +53,7 @@ export default function TipDetailPage() {
             <Target size={40} className="text-[var(--text-3)]" />
           </div>
           <p className="text-[var(--text-3)] mb-4">{error || 'Tip not found'}</p>
-          <Link href="/tips" className="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold transition">
+          <Link href="/tips" className="inline-block px-4 py-2 bg-[var(--brand-blue-strong)] hover:bg-[var(--brand-blue-strong)] text-white rounded-lg font-bold transition">
             Back to tips
           </Link>
         </div>
@@ -113,7 +113,7 @@ export default function TipDetailPage() {
             className="flex items-center gap-4 hover:opacity-80 transition group"
           >
             <div className="relative">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center ring-4 ring-white/10 group-hover:ring-blue-500/50 transition shadow-xl">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] flex items-center justify-center ring-4 ring-white/10 group-hover:ring-[var(--brand-blue-strong)] transition shadow-xl">
                 {selectedTip.user.avatar_url ? (
                   <img
                     src={selectedTip.user.avatar_url}
@@ -128,7 +128,7 @@ export default function TipDetailPage() {
               </div>
               {/* Verified badge */}
               {selectedTip.user.verified_tipster && (
-                <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1.5 shadow-lg">
+                <div className="absolute -bottom-1 -right-1 bg-[var(--brand-blue-strong)] rounded-full p-1.5 shadow-lg">
                   <Shield size={14} className="text-[var(--text-1)]" />
                 </div>
               )}
@@ -226,7 +226,7 @@ export default function TipDetailPage() {
 
         {/* Prediction Section */}
         <div className="space-y-6 mb-6">
-          <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl p-6 border border-[var(--brand-blue)]">
+          <div className="bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] rounded-xl p-6 border border-[var(--brand-blue)]">
             <div className="flex items-center gap-2 mb-4">
               <Target size={18} className="text-[var(--brand-blue-strong)]" />
               <p className="text-xs text-[var(--text-3)] uppercase tracking-wider font-bold">Your Prediction</p>
@@ -256,7 +256,7 @@ export default function TipDetailPage() {
               <div
                 className={`h-full transition-all duration-1000 ease-out ${
                   selectedTip.confidence >= 80 ? 'bg-gradient-to-r from-green-500 to-emerald-500' :
-                  selectedTip.confidence >= 60 ? 'bg-gradient-to-r from-blue-500 to-purple-500' :
+                  selectedTip.confidence >= 60 ? 'bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B]' :
                   selectedTip.confidence >= 40 ? 'bg-gradient-to-r from-yellow-500 to-orange-500' :
                   'bg-gradient-to-r from-red-500 to-rose-500'
                 }`}
@@ -272,7 +272,7 @@ export default function TipDetailPage() {
 
           {/* AI Snapshot */}
           {selectedTip.ai_snapshot && (
-            <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl p-6 border border-purple-500/30">
+            <div className="bg-gradient-to-r from-[var(--brand-blue-strong)] to-pink-500/10 rounded-xl p-6 border border-[var(--brand-blue-strong)]">
               <div className="flex items-center gap-2 mb-5">
                 <Brain className="text-[#6D28D9]" size={22} />
                 <p className="text-sm font-bold text-[var(--text-1)]">Bashiri AI Analysis</p>

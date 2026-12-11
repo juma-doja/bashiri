@@ -62,7 +62,7 @@ export default function FavoriteLeaguesPage() {
           </div>
         </div>
 
-        <div className="rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)] sm:p-5">
+        <div className="rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 sm:p-5 shadow-[var(--card-shadow)]">
           <div className="mb-4 flex items-center justify-between gap-3">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[var(--text-2)]">Available Leagues</p>
             <span className="rounded-full border border-[var(--border-1)] bg-[var(--surface-1)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-3)]">

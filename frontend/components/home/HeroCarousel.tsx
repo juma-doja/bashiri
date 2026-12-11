@@ -21,7 +21,7 @@ function readableTextOn(bg: string | null | undefined): string {
 
 /** Subtitle sits on a dark photo: keep light accents, swap dark ones for brand yellow. */
 function subtitleColorOn(accent: string | null | undefined): string {
-  return readableTextOn(accent) === "#151713" ? (accent as string) : "#FFD400";
+  return readableTextOn(accent) === "#151713" ? (accent as string) : "#F2A52F";
 }
 
 export function HeroCarousel() {

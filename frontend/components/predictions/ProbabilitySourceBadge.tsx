@@ -47,12 +47,12 @@ export function ProbabilitySourceBadge({ source }: { source?: ProbabilitySource 
       </span>
       <div className="min-w-0 text-xs leading-relaxed" style={{ color: "var(--text-2)" }}>
         <p className="font-bold" style={{ color: "var(--text-1)" }}>
-          {isMarket ? "Asilimia kutoka odds halisi za soko" : "Asilimia kutoka model ya Bashiri"}
+          {isMarket ? "Asilimia hizi zimethibitishwa na soko" : "Asilimia hizi ni uchambuzi wa Bashiri"}
         </p>
         <p>
           {isMarket
-            ? `Wastani wa bookmakers wengi, bila margin yao${updated ? ` · zimesasishwa ${updated}` : ""}.`
-            : "Odds za soko bado hazijatoka kwa mechi hii; zikitoka, asilimia zitasasishwa kiotomatiki."}
+            ? `Bashiri imelinganisha uchambuzi wake na bei za kampuni nyingi za ubashiri, ili kukupa nafasi ya kweli ya kila matokeo${updated ? ` · imesasishwa ${updated}` : ""}.`
+            : "Zimetokana na takwimu za timu na mechi zilizopita. Bei za kampuni za ubashiri zikitoka, Bashiri itazilinganisha na kusasisha asilimia zenyewe."}
         </p>
       </div>
     </div>

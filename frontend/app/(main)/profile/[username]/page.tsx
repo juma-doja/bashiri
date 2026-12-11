@@ -324,10 +324,10 @@ export default function PublicProfilePage() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative mb-6 overflow-hidden rounded-[30px] border border-[var(--border-1)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
+        className="relative mb-6 overflow-hidden rounded-[30px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 sm:p-6 shadow-[var(--card-shadow)]"
       >
         {/* Top accent line */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-purple-600" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B]" />
 
         <div className="mb-6 flex items-center gap-4">
           <div className="relative">
@@ -335,10 +335,10 @@ export default function PublicProfilePage() {
               <img
                 src={user.avatar_url}
                 alt={user.username}
-                className="w-24 h-24 rounded-full object-cover border-4 border-[var(--border-1)] ring-2 ring-blue-500/30"
+                className="w-24 h-24 rounded-full object-cover border-4 border-[var(--border-1)] ring-2 ring-[var(--brand-blue-strong)]"
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center border-4 border-[var(--border-1)] ring-2 ring-blue-500/30">
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[var(--brand-blue-strong)] to-[#2B221B] flex items-center justify-center border-4 border-[var(--border-1)] ring-2 ring-[var(--brand-blue-strong)]">
                 <span className="text-3xl font-bold text-[var(--text-1)]">
                   {user.username?.[0]?.toUpperCase()}
                 </span>
@@ -346,7 +346,7 @@ export default function PublicProfilePage() {
             )}
             {/* Verified badge */}
             {tipPerformance && tipPerformance.total_tips >= 10 && (
-              <div className="absolute -bottom-2 -right-2 bg-blue-500 rounded-full p-2">
+              <div className="absolute -bottom-2 -right-2 bg-[var(--brand-blue-strong)] rounded-full p-2">
                 <Shield size={16} className="text-[var(--text-1)]" />
               </div>
             )}
@@ -384,8 +384,8 @@ export default function PublicProfilePage() {
                 disabled={followLoading}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all ${
                   isFollowing
-                    ? 'bg-white/10 text-white/70 hover:bg-white/20'
-                    : 'bg-gradient-to-r from-blue-500 to-purple-600 text-white hover:from-blue-600 hover:to-purple-700'
+                    ? 'bg-[var(--surface-2)] text-[var(--text-2)] hover:bg-[var(--surface-3)]'
+                    : 'bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] text-white hover:opacity-90'
                 } ${followLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {followLoading ? (
@@ -409,7 +409,7 @@ export default function PublicProfilePage() {
         {/* Enhanced Stats */}
         {tipPerformance ? (
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
+            <div className="bg-gradient-to-br from-[var(--brand-blue-strong)] to-[#2B221B] rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
               <p className="text-2xl font-black text-[var(--text-1)] mb-1">{tipPerformance.total_tips}</p>
               <p className="text-xs text-[var(--text-3)]">Verified Tips</p>
             </div>
@@ -419,7 +419,7 @@ export default function PublicProfilePage() {
             </div>
             <div className="bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-2xl p-4 text-center border border-[var(--status-warning)]">
               <div className="flex items-center justify-center gap-1 mb-1">
-                <Flame size={16} className={tipPerformance.current_streak >= 3 ? 'text-[var(--status-warning)]' : 'text-white/50'} />
+                <Flame size={16} className={tipPerformance.current_streak >= 3 ? 'text-[var(--status-warning)]' : 'text-[var(--text-2)]'} />
                 <p className="text-2xl font-black text-[var(--text-1)]">{tipPerformance.current_streak}</p>
               </div>
               <p className="text-xs text-[var(--text-3)]">Current Streak</p>
@@ -431,7 +431,7 @@ export default function PublicProfilePage() {
           </div>
         ) : (
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
+            <div className="bg-gradient-to-br from-[var(--brand-blue-strong)] to-[#2B221B] rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
               <p className="text-2xl font-black text-[var(--text-1)] mb-1">-</p>
               <p className="text-xs text-[var(--text-3)]">Verified Tips</p>
             </div>
@@ -456,14 +456,14 @@ export default function PublicProfilePage() {
         {/* Gamification Stats */}
         {userProgress && (
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-2xl p-4 text-center border border-purple-500/30">
+            <div className="bg-gradient-to-br from-[var(--brand-blue-strong)] to-pink-500/10 rounded-2xl p-4 text-center border border-[var(--brand-blue-strong)]">
               <div className="flex items-center justify-center gap-1 mb-1">
                 <Zap size={16} className="text-[#6D28D9]" />
                 <p className="text-2xl font-black text-[var(--text-1)]">{userProgress.progress.level}</p>
               </div>
               <p className="text-xs text-[var(--text-3)]">Level</p>
             </div>
-            <div className="bg-gradient-to-br from-indigo-500/10 to-blue-500/10 rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
+            <div className="bg-gradient-to-br from-[var(--brand-blue-strong)] to-[#2B221B] rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
               <p className="text-2xl font-black text-[var(--text-1)] mb-1">{userProgress.progress.experience_points}</p>
               <p className="text-xs text-[var(--text-3)]">XP</p>
             </div>
@@ -478,15 +478,15 @@ export default function PublicProfilePage() {
         )}
 
         <div className="grid grid-cols-3 gap-3 mb-6">
-          <div className="bg-[var(--surface-1)] rounded-2xl p-4 text-center border border-[var(--border-1)]">
+          <div className="bg-[var(--surface-1)] rounded-2xl p-4 text-center border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]">
             <p className="text-2xl font-black text-[var(--text-1)] mb-1">{userTips.length}</p>
             <p className="text-xs text-[var(--text-3)]">Predictions</p>
           </div>
-          <div className="bg-[var(--surface-1)] rounded-2xl p-4 text-center border border-[var(--border-1)]">
+          <div className="bg-[var(--surface-1)] rounded-2xl p-4 text-center border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]">
             <p className="text-2xl font-black text-[var(--text-1)] mb-1">{calculateUserAccuracy(userTips)}%</p>
             <p className="text-xs text-[var(--text-3)]">Accuracy</p>
           </div>
-          <div className="bg-[var(--surface-1)] rounded-2xl p-4 text-center border border-[var(--border-1)]">
+          <div className="bg-[var(--surface-1)] rounded-2xl p-4 text-center border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]">
             <p className="text-2xl font-black text-[var(--text-1)] mb-1">{calculateUserStreak(userTips)}</p>
             <p className="text-xs text-[var(--text-3)]">Best Streak</p>
           </div>
@@ -494,7 +494,7 @@ export default function PublicProfilePage() {
 
         {/* Recent Form */}
         {tipPerformance && tipPerformance.recent_form_tips > 0 && (
-          <div className="bg-[var(--surface-1)] rounded-2xl p-4 border border-[var(--border-1)]">
+          <div className="bg-[var(--surface-1)] rounded-2xl p-4 border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <TrendingUp size={16} className="text-[var(--text-3)]" />
@@ -551,13 +551,13 @@ export default function PublicProfilePage() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-6 rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
+              className="mb-6 rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 sm:p-6 shadow-[var(--card-shadow)]"
             >
               <div className="flex items-center gap-2 mb-4">
                 <Medal size={20} className="text-[var(--brand-gold-text)]" />
                 <h3 className="text-lg font-bold text-[var(--brand-blue-strong)]">Market Specialist</h3>
               </div>
-              <div className="bg-[var(--surface-1)] rounded-2xl p-4 border border-[var(--border-1)]">
+              <div className="bg-[var(--surface-1)] rounded-2xl p-4 border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-bold text-[var(--text-1)]">{tipPerformance.market_specialization.market}</span>
                   <div className="flex items-center gap-2">
@@ -579,13 +579,13 @@ export default function PublicProfilePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="mb-6 rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
+              className="mb-6 rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 sm:p-6 shadow-[var(--card-shadow)]"
             >
               <div className="flex items-center gap-2 mb-4">
                 <Crown size={20} className="text-[var(--brand-gold-text)]" />
                 <h3 className="text-lg font-bold text-[var(--brand-blue-strong)]">League Specialist</h3>
               </div>
-              <div className="bg-[var(--surface-1)] rounded-2xl p-4 border border-[var(--border-1)]">
+              <div className="bg-[var(--surface-1)] rounded-2xl p-4 border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-bold text-[var(--text-1)]">{tipPerformance.league_specialization.league}</span>
                   <div className="flex items-center gap-2">
@@ -607,7 +607,7 @@ export default function PublicProfilePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
-              className="mb-6 rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
+              className="mb-6 rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 sm:p-6 shadow-[var(--card-shadow)]"
             >
               <div className="flex items-center gap-2 mb-4">
                 <Award size={20} className="text-[var(--brand-gold-text)]" />
@@ -622,7 +622,7 @@ export default function PublicProfilePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="mb-6 rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
+            className="mb-6 rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 sm:p-6 shadow-[var(--card-shadow)]"
           >
             <div className="flex items-center gap-2 mb-5">
               <Award size={20} className="text-[var(--brand-gold-text)]" />
@@ -682,7 +682,7 @@ export default function PublicProfilePage() {
           </div>
 
           {userTipsList.length === 0 ? (
-            <div className="rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-8 text-center shadow-[var(--shadow-surface)]">
+            <div className="rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-8 text-center shadow-[var(--card-shadow)]">
               <div className="w-20 h-20 rounded-full bg-[var(--surface-1)] flex items-center justify-center mx-auto mb-4">
                 <Target size={40} className="text-[var(--text-3)]" />
               </div>
@@ -714,7 +714,7 @@ export default function PublicProfilePage() {
           </div>
 
           {micReactions.length === 0 ? (
-            <div className="rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-8 text-center shadow-[var(--shadow-surface)]">
+            <div className="rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-8 text-center shadow-[var(--card-shadow)]">
               <div className="w-20 h-20 rounded-full bg-[var(--surface-1)] flex items-center justify-center mx-auto mb-4">
                 <Film size={40} className="text-[var(--text-3)]" />
               </div>

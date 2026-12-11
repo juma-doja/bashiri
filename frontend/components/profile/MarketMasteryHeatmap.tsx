@@ -19,9 +19,9 @@ interface MarketMasteryHeatmapProps {
 
 export const MarketMasteryHeatmap: React.FC<MarketMasteryHeatmapProps> = ({ data }) => {
   const getHeatColor = (accuracy: number) => {
-    if (accuracy >= 80) return 'from-[#FFD400] to-[#F2C200]'; // Elite: Bashiri yellow + charcoal text
+    if (accuracy >= 80) return 'from-[#F2A52F] to-[#E38E2C]'; // Elite: amber + charcoal text
     if (accuracy >= 70) return 'from-[#15803D] to-[#166534]'; // Great: solid green, white text
-    if (accuracy >= 60) return 'from-[#1D4ED8] to-[#24358F]'; // Good: solid blue, white text
+    if (accuracy >= 60) return 'from-[#1D4ED8] to-[#1C1712]'; // Good: solid blue, white text
     if (accuracy >= 50) return 'from-[#C2410C] to-[#9A3412]'; // Medium: solid orange, white text
     return 'from-[#B91C1C] to-[#991B1B]'; // Low: solid red, white text
   };
@@ -85,7 +85,7 @@ export const MarketMasteryHeatmap: React.FC<MarketMasteryHeatmapProps> = ({ data
           <span className="text-[10px] text-[var(--text-3)]">Medium</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#24358F]" />
+          <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#1C1712]" />
           <span className="text-[10px] text-[var(--text-3)]">Good</span>
         </div>
         <div className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export const MarketMasteryHeatmap: React.FC<MarketMasteryHeatmapProps> = ({ data
           <span className="text-[10px] text-[var(--text-3)]">Great</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#FFD400] to-[#F2C200]" />
+          <div className="w-3 h-3 rounded-full bg-gradient-to-r from-[#F2A52F] to-[#E38E2C]" />
           <span className="text-[10px] text-[var(--text-3)]">Elite</span>
         </div>
       </div>

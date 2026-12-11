@@ -73,7 +73,7 @@ function ReportModal({ contentType, objectId, isOpen, onClose }: ReportModalProp
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="w-full max-w-md bg-[var(--surface-1)] rounded-3xl p-6 border border-[var(--border-1)]"
+          className="w-full max-w-md bg-[var(--surface-1)] rounded-3xl p-6 border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between mb-6">

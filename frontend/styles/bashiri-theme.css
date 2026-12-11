@@ -1,41 +1,53 @@
 :root {
-  --brand-blue: #3043B8;
-  --brand-blue-strong: #24358F;
-  --brand-blue-soft: #C9D2FF;
+  /*
+   * Palette inspired by the materu warm-editorial look:
+   * warm cream pages, espresso ink for text/buttons/nav, amber-orange accent.
+   * Token names are kept (brand-blue*, brand-highlight…) so every component
+   * picks the new palette up without code changes.
+   */
+  --brand-blue: #2B221B;         /* espresso ink — primary actions, nav */
+  --brand-blue-strong: #1C1712;  /* deepest ink — headings, active states */
+  --brand-blue-soft: #F6E2C2;    /* warm amber wash — soft chips/selection */
+  /* Legacy aliases of the primary colour (components put light text on them). */
   --brand-orange: var(--brand-blue);
   --brand-orange-strong: var(--brand-blue-strong);
   --brand-orange-soft: var(--brand-blue-soft);
-  --brand-charcoal: #20211F;
-  --brand-on-primary: #FFFFFF;
-  --brand-highlight: #FFD400;
-  /* Gold that stays readable on cream/sand (AA on --surface-1) */
-  --brand-gold-text: #6B4E0A;
+  --brand-accent-amber: #E38E2C; /* materu amber — use with dark text */
+  --brand-charcoal: #1C1712;
+  --brand-on-primary: #FFF8EC;
+  --brand-highlight: #F2A52F;    /* amber — badges, highlights (dark text on it) */
+  /* Amber that stays readable as text on cream (AA on --surface-1) */
+  --brand-gold-text: #8A4B0B;
 
-  --surface-0: #E9EDFA; /* page: our brand blue (#3043B8), very faint */
-  --surface-1: #F3E9D2;
-  --surface-cream: #F0E1BF;
-  --surface-nav: rgba(251, 247, 235, 0.96);
-  --surface-2: #ECE1CA;
-  --surface-3: #E1D4B8;
+  --surface-0: #F2ECDF; /* page: warm cream */
+  --surface-1: #FFFAF1; /* cards */
+  --surface-cream: #F6EEDC;
+  --surface-nav: rgba(255, 250, 241, 0.92);
+  --surface-2: #F7F0E2;
+  --surface-3: #E8DFCF;
 
-  --text-1: #151713;
-  --text-2: #454A41;
-  --text-3: #5A5D55; /* AA (>=4.5) on surface-0/1/2 */
+  --text-1: #241D18;
+  --text-2: #4A3D33;
+  --text-3: #5F5246; /* AA (>=4.5) on surface-0/1/2/3 */
 
-  --border-1: #D9CBAE;
-  --border-2: #CCBEA3;
-  --border-gold: #D9B85F;
+  --border-1: #E6DCCA;
+  --border-2: #D7C9B1;
+  --border-gold: #E0B573;
 
-  --status-success: #166534; /* AA on cream/sand */
+  --status-success: #166534; /* AA on cream */
   --status-success-soft: #BBF7D0;
-  --status-warning: #92400E; /* AA on cream/sand */
-  --status-warning-soft: #FDE68A; /* visible amber chip on cream */
+  --status-warning: #92400E; /* AA on cream */
+  --status-warning-soft: #FDE68A;
   --status-danger: #B42318;
   --status-danger-soft: #FECACA;
   --status-info: #1D5DB5;
   --status-info-soft: #BFDBFE;
 
-  --shadow-surface: 0 12px 32px rgba(32, 33, 31, 0.08);
+  --shadow-surface: 0 12px 32px rgba(36, 29, 24, 0.08);
+  /* Ticket look: ink edge + hard offset shadow, used by every card */
+  --card-edge: var(--brand-blue-strong);
+  --card-shadow: 0 6px 0 0 #1C1712;
+  --card-shadow-hover: 0 9px 0 0 #1C1712;
 }
 
 /*
@@ -56,7 +68,7 @@
   --field-valid: var(--status-success);
   --field-invalid: var(--status-danger);
   --field-glow: none;
-  --field-focus: rgba(36, 53, 143, 0.28);
+  --field-focus: rgba(227, 142, 44, 0.30);
   --field-popup-bg: #FFFDF6;
   --field-popup-head: var(--surface-1);
   --field-popup-text: var(--text-1);
@@ -133,9 +145,15 @@ body:has(.bashiri-light-page) {
   pointer-events: none;
 }
 
+.create-match-card {
+  border: 2px solid var(--card-edge) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+
 .create-match-card:hover {
-  border-color: #BD8B27 !important;
-  box-shadow: 0 16px 38px rgba(32, 33, 31, 0.12) !important;
+  border-color: var(--card-edge) !important;
+  box-shadow: var(--card-shadow-hover) !important;
+  transform: translateY(-2px);
 }
 
 .create-match-card-edge {
@@ -435,10 +453,10 @@ body:has(.matches-page) {
   min-width: 0;
   height: 100%;
   overflow: hidden;
-  border: 1px solid var(--border-gold);
+  border: 2px solid var(--card-edge);
   border-radius: 1.5rem;
   background: var(--surface-1);
-  box-shadow: var(--shadow-surface);
+  box-shadow: var(--card-shadow);
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
@@ -453,8 +471,8 @@ body:has(.matches-page) {
 }
 
 .matches-card:hover {
-  border-color: #BD8B27;
-  box-shadow: 0 16px 38px rgba(32, 33, 31, 0.12);
+  border-color: var(--card-edge);
+  box-shadow: var(--card-shadow-hover);
   transform: translateY(-2px);
 }
 
@@ -680,7 +698,7 @@ select:not(.bg-transparent):not(.border-0):not([multiple]) {
   border: 1.5px solid var(--border-2);
   border-radius: 14px;
   background-color: #FFFFFF;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2324358F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231C1712' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 16px;
@@ -715,7 +733,7 @@ select.border-0 {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 22px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2324358F' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231C1712' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 2px center;
   background-size: 14px;

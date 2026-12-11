@@ -53,7 +53,7 @@ export function TipComments({ tip }: TipCommentsProps) {
       {/* Comment Form */}
       {user ? (
         <div className="flex gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] flex items-center justify-center flex-shrink-0">
             <span className="text-xs font-bold text-[var(--text-1)]">{user.username?.[0]?.toUpperCase() || 'U'}</span>
           </div>
           <div className="flex-1">
@@ -61,7 +61,7 @@ export function TipComments({ tip }: TipCommentsProps) {
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="Add a comment..."
-              className="w-full bg-[var(--surface-1)] border border-[var(--border-1)] rounded-lg p-3 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] focus:border-blue-500 focus:outline-none resize-none"
+              className="w-full bg-[var(--surface-1)] border border-[var(--border-1)] rounded-lg p-3 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] focus:border-[var(--brand-blue-strong)] focus:outline-none resize-none"
               rows={2}
             />
             <div className="flex justify-end mt-2">
@@ -81,7 +81,7 @@ export function TipComments({ tip }: TipCommentsProps) {
           <p className="text-sm text-[var(--text-3)] mb-3">Tafadhali Jiunge Ndogo kuweka comment</p>
           <a
             href="/auth/login"
-            className="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition text-sm"
+            className="inline-block px-4 py-2 bg-[var(--brand-blue-strong)] hover:bg-[var(--brand-blue-strong)] text-white font-bold rounded-lg transition text-sm"
           >
             Ingia / Jisajili
           </a>
@@ -92,7 +92,7 @@ export function TipComments({ tip }: TipCommentsProps) {
       <div className="space-y-4">
         {comments.map((comment) => (
           <div key={comment.id} className="flex gap-3 p-3 bg-[var(--surface-1)] rounded-lg">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] flex items-center justify-center flex-shrink-0">
               {comment.user.avatar_url ? (
                 <img
                   src={comment.user.avatar_url}

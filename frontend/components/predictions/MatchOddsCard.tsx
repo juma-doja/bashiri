@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { TrendingUp, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
+import { TrendingUp, ChevronDown, RefreshCw, Info } from "lucide-react";
 import { getMatchOdds, type OddsBookmaker } from "@/lib/api/predictions";
 import { shouldReduceMotion } from "@/utils/animation";
 
@@ -12,14 +12,74 @@ interface MatchOddsCardProps {
   compact?: boolean;
 }
 
-export function MatchOddsCard({
-  matchId,
-  homeTeam,
-  awayTeam,
-  compact = false,
-}: MatchOddsCardProps) {
+type Selection = { key: string; tag: string; label: string; odds: number };
+
+function toNumber(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) && n > 1 ? n : null;
+}
+
+/** Bookmaker margin removed: fair probability of each outcome. */
+function fairProbabilities(selections: Selection[]) {
+  const inverse = selections.map((s) => 1 / s.odds);
+  const book = inverse.reduce((a, b) => a + b, 0);
+  return { probs: inverse.map((v) => v / book), margin: book - 1 };
+}
+
+/** Newest row per market (rows arrive newest first). */
+function latestByMarket(rows: OddsBookmaker[]) {
+  const out: Record<string, OddsBookmaker> = {};
+  for (const row of rows) if (!out[row.market_type]) out[row.market_type] = row;
+  return out;
+}
+
+function shortName(name: string) {
+  return name.replace(/\s+(FC|AFC|CF|SC)$/i, "").trim();
+}
+
+function formatUpdated(iso?: string) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("sw-TZ", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function MarketBlock({ title, selections }: { title: string; selections: Selection[] }) {
+  if (selections.length < 2) return null;
+  const { probs, margin } = fairProbabilities(selections);
+  const favourite = selections.reduce((best, s, i) => (s.odds < selections[best].odds ? i : best), 0);
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--brand-blue-strong)]">{title}</p>
+        <p className="text-[10px] font-semibold text-[var(--text-2)]" title="Faida ya kampuni za ubashiri iliyomo kwenye bei">faida ya bookie {(margin * 100).toFixed(1)}%</p>
+      </div>
+      <div className={`grid gap-2 ${selections.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+        {selections.map((s, i) => {
+          const fav = i === favourite;
+          return (
+            <div
+              key={s.key}
+              className={`min-w-0 rounded-xl border px-2 py-2 text-center ${fav ? "border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-white" : "border-[var(--border-2)] bg-white text-[var(--text-1)]"}`}
+            >
+              <p className={`text-[10px] font-black ${fav ? "text-[var(--brand-highlight)]" : "text-[var(--brand-blue-strong)]"}`}>{s.tag}</p>
+              <p className={`truncate text-[11px] font-semibold ${fav ? "text-white/90" : "text-[var(--text-2)]"}`} title={s.label}>{s.label}</p>
+              <p className="mt-0.5 text-lg font-black tabular-nums leading-tight">{s.odds.toFixed(2)}</p>
+              <p className={`text-[10px] font-bold tabular-nums ${fav ? "text-white/85" : "text-[#15803D]"}`}>{Math.round(probs[i] * 100)}%</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function MatchOddsCard({ matchId, homeTeam, awayTeam, compact = false }: MatchOddsCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [odds, setOdds] = useState<OddsBookmaker[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,228 +89,141 @@ export function MatchOddsCard({
       setExpanded(false);
       return;
     }
-
-    if (loading) return;
     setExpanded(true);
+    if (loading || (loaded && !error)) return;
     setLoading(true);
     setError(null);
     try {
       const data = await getMatchOdds(matchId);
       setOdds(data.odds || []);
-    } catch (error) {
-      console.error("Failed to fetch odds:", error);
-      setError(error instanceof Error ? error.message : "Imeshindikana kupakia odds.");
+      setLoaded(true);
+    } catch (err) {
+      console.error("Failed to fetch odds:", err);
+      setError(err instanceof Error ? err.message : "Imeshindikana kupakia odds.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Group odds by market type
-  const oddsByMarket = odds.reduce((acc, odd) => {
-    if (!acc[odd.market_type]) {
-      acc[odd.market_type] = [];
-    }
-    acc[odd.market_type].push(odd);
-    return acc;
-  }, {} as Record<string, OddsBookmaker[]>);
+  const markets = latestByMarket(odds);
+  const home = shortName(homeTeam);
+  const away = shortName(awayTeam);
 
-  const animationDuration = shouldReduceMotion() ? 0 : 0.3;
-  const colors = {
-    surface: "var(--surface-2)",
-    raised: "var(--surface-1)",
-    border: "var(--border-1)",
-    primary: "var(--text-1)",
-    secondary: "var(--text-2)",
-    muted: "var(--text-3)",
-    accent: "var(--brand-orange-strong)",
-    value: "var(--text-1)",
-    danger: "var(--status-danger)",
-  };
+  const blocks: { title: string; selections: Selection[] }[] = [];
+  const m1x2 = markets["1X2"];
+  if (m1x2) {
+    const sel = [
+      { key: "1", tag: "1 · Nyumbani", label: home, odds: toNumber(m1x2.home_win_odds) },
+      { key: "X", tag: "X · Sare", label: "Draw", odds: toNumber(m1x2.draw_odds) },
+      { key: "2", tag: "2 · Ugenini", label: away, odds: toNumber(m1x2.away_win_odds) },
+    ].filter((s): s is Selection => s.odds !== null);
+    if (sel.length === 3) blocks.push({ title: "Matokeo (1X2)", selections: sel });
+  }
+  const ou = markets["OVER_UNDER_2_5"];
+  if (ou) {
+    const sel = [
+      { key: "O", tag: "Over 2.5", label: "Magoli 3+", odds: toNumber(ou.over_odds) },
+      { key: "U", tag: "Under 2.5", label: "Magoli 0–2", odds: toNumber(ou.under_odds) },
+    ].filter((s): s is Selection => s.odds !== null);
+    if (sel.length === 2) blocks.push({ title: "Magoli Over/Under 2.5", selections: sel });
+  }
+  const btts = markets["BTTS"];
+  if (btts) {
+    const sel = [
+      { key: "Y", tag: "BTTS Ndiyo", label: "Zote zifunge", odds: toNumber(btts.btts_yes_odds) },
+      { key: "N", tag: "BTTS Hapana", label: "Moja isifunge", odds: toNumber(btts.btts_no_odds) },
+    ].filter((s): s is Selection => s.odds !== null);
+    if (sel.length === 2) blocks.push({ title: "Timu zote kufunga", selections: sel });
+  }
+
+  const newest = odds.reduce<string | undefined>((acc, o) => (!acc || o.last_updated > acc ? o.last_updated : acc), undefined);
+  const isLive = odds.some((o) => o.is_live);
+  const animationDuration = shouldReduceMotion() ? 0 : 0.25;
 
   return (
-    <motion.div
+    <div
       role="region"
       aria-label={`${homeTeam} dhidi ya ${awayTeam} odds`}
       data-compact={compact}
-      className={`matches-odds-card overflow-hidden rounded-2xl ${compact ? "matches-odds-card--compact" : ""}`}
-      style={{ background: colors.surface, border: `1px solid ${colors.border}` }}
+      className={`matches-odds-card overflow-hidden rounded-2xl border border-[var(--border-2)] bg-[var(--surface-2)] ${compact ? "matches-odds-card--compact" : ""}`}
     >
       <button
         type="button"
-        onClick={(e) => toggleExpand(e)}
+        onClick={(e) => void toggleExpand(e)}
         aria-expanded={expanded}
         aria-controls={`odds-${matchId}`}
-        className="w-full flex items-center justify-between px-4 py-3 transition-colors hover:bg-[var(--surface-3)]"
+        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-[var(--surface-3)]"
       >
-        <div className="flex items-center gap-2">
-        <TrendingUp size={16} style={{ color: colors.accent }} />
-        <span className="text-sm font-bold" style={{ color: colors.primary }}>Live Odds</span>
-          {!expanded && odds.length > 0 && (
-          <span className="text-xs" style={{ color: colors.muted }}>
-              {Object.keys(oddsByMarket).length} markets
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-blue-strong)] text-white">
+            <TrendingUp size={15} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-extrabold text-[var(--brand-blue-strong)]">Odds za Soko</span>
+            <span className="block truncate text-[11px] font-semibold text-[var(--text-2)]">
+              {isLive ? "Live" : "Kabla ya mechi"}
+              {loaded && !expanded && blocks.length > 0 ? ` · masoko ${blocks.length}` : ""}
             </span>
-          )}
-        </div>
-        <motion.div
-          animate={{ rotate: expanded ? 180 : 0 }}
-          transition={{ duration: animationDuration }}
-        >
-          {expanded ? (
-            <ChevronUp size={16} style={{ color: colors.muted }} />
-          ) : (
-            <ChevronDown size={16} style={{ color: colors.muted }} />
-          )}
-        </motion.div>
+          </span>
+        </span>
+        <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: animationDuration }} className="shrink-0">
+          <ChevronDown size={18} className="text-[var(--brand-blue-strong)]" />
+        </motion.span>
       </button>
 
-      {/* Content with smooth animation */}
       <AnimatePresence initial={false}>
         {expanded && (
           <motion.div
             id={`odds-${matchId}`}
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
+            animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: animationDuration }}
-            className="px-4 pb-4"
+            className="px-3 pb-4 sm:px-4"
           >
             {loading ? (
-              <div className="text-center py-4 text-xs" style={{ color: colors.muted }}>
-                Loading odds...
-              </div>
+              <p className="py-4 text-center text-xs font-semibold text-[var(--text-2)]">Inapakia odds…</p>
             ) : error ? (
               <div className="flex flex-col items-center gap-2 py-4 text-center">
-                <p className="text-xs" style={{ color: colors.danger }}>{error}</p>
+                <p className="text-xs font-semibold text-[var(--status-danger)]">{error}</p>
                 <button
                   type="button"
-                  onClick={(event) => toggleExpand(event)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-on-primary)]"
-                  style={{ background: "var(--brand-orange)" }}
+                  onClick={(event) => {
+                    setLoaded(false);
+                    void toggleExpand(event);
+                  }}
+                  className="flex items-center gap-2 rounded-lg bg-[var(--brand-blue-strong)] px-3 py-2 text-xs font-bold text-white"
                 >
                   <RefreshCw size={14} /> Jaribu tena
                 </button>
               </div>
-            ) : odds.length === 0 ? (
-              <div className="text-center py-4 text-xs" style={{ color: colors.muted }}>
-                No odds available
+            ) : blocks.length === 0 ? (
+              <div className="flex items-start gap-2 rounded-xl bg-white px-3 py-3 text-xs text-[var(--text-2)]">
+                <Info size={14} className="mt-0.5 shrink-0 text-[var(--brand-blue-strong)]" />
+                <span>
+                  Bei za mechi hii bado hazijatolewa na kampuni za ubashiri. Zikitoka, zitaonekana hapa zenyewe.
+                  Kwa sasa, fungua prediction ya mechi kuona asilimia za Bashiri.
+                </span>
               </div>
             ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.1 }}
-                className="space-y-3"
-              >
-                {/* 1X2 Market */}
-                {oddsByMarket["1X2"] && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="space-y-2"
-                  >
-                    <div className="text-xs font-bold" style={{ color: colors.secondary }}>
-                      1X2 (Home/Draw/Away)
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      {oddsByMarket["1X2"].slice(0, 3).map((odd, idx) => (
-                        <motion.div
-                          key={odd.id}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.15 + idx * 0.05 }}
-                          className="text-center p-2 rounded-lg"
-                          style={{ background: colors.raised }}
-                        >
-                          <div className="text-[10px] mb-1" style={{ color: colors.muted }}>{odd.bookmaker_name}</div>
-                          <div className="text-sm font-bold" style={{ color: colors.value }}>
-                            {odd.home_win_odds || odd.draw_odds || odd.away_win_odds || "N/A"}
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Over/Under 2.5 Market */}
-                {oddsByMarket["OVER_UNDER_2_5"] && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="space-y-2"
-                  >
-                    <div className="text-xs font-bold" style={{ color: colors.secondary }}>
-                      Over/Under 2.5 Goals
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {oddsByMarket["OVER_UNDER_2_5"].slice(0, 2).map((odd, idx) => (
-                        <motion.div
-                          key={odd.id}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.25 + idx * 0.05 }}
-                          className="text-center p-2 rounded-lg"
-                          style={{ background: colors.raised }}
-                        >
-                          <div className="text-[10px] mb-1" style={{ color: colors.muted }}>{odd.bookmaker_name}</div>
-                          <div className="text-sm font-bold" style={{ color: colors.value }}>
-                            {odd.over_odds || odd.under_odds || "N/A"}
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* BTTS Market */}
-                {oddsByMarket["BTTS"] && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="space-y-2"
-                  >
-                    <div className="text-xs font-bold" style={{ color: colors.secondary }}>
-                      Both Teams to Score
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {oddsByMarket["BTTS"].slice(0, 2).map((odd, idx) => (
-                        <motion.div
-                          key={odd.id}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.35 + idx * 0.05 }}
-                          className="text-center p-2 rounded-lg"
-                          style={{ background: colors.raised }}
-                        >
-                          <div className="text-[10px] mb-1" style={{ color: colors.muted }}>{odd.bookmaker_name}</div>
-                          <div className="text-sm font-bold" style={{ color: colors.value }}>
-                            {odd.btts_yes_odds || odd.btts_no_odds || "N/A"}
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Bookmakers */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                  className="pt-2 border-t"
-                  style={{ borderColor: colors.border }}
-                >
-                  <div className="text-[10px]" style={{ color: colors.muted }}>
-                    Available from: {Array.from(new Set(odds.map(o => o.bookmaker_name))).join(", ")}
-                  </div>
-                </motion.div>
-              </motion.div>
+              <div className="space-y-4">
+                {blocks.map((block) => (
+                  <MarketBlock key={block.title} title={block.title} selections={block.selections} />
+                ))}
+                <div className="border-t border-[var(--border-2)] pt-2 text-[10px] leading-4 text-[var(--text-2)]">
+                  <p>
+                    Asilimia = nafasi ya kweli ya kila matokeo, kwa mujibu wa bei za kampuni nyingi za ubashiri.
+                  </p>
+                  <p className="mt-0.5 font-semibold">
+                    Bei kutoka: wastani wa kampuni nyingi za ubashiri
+                    {newest ? ` · imesasishwa ${formatUpdated(newest)}` : ""}
+                  </p>
+                </div>
+              </div>
             )}
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }

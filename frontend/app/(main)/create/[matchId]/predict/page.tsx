@@ -1,17 +1,16 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { getMatchDashboard, saveMarket, unsaveMarket, getSavedMarkets, Dashboard } from "@/lib/api/predictions";
+import { getMatchDashboard, Dashboard, type Market } from "@/lib/api/predictions";
+import { useTicketStore } from "@/stores/ticket.store";
 import { useAuthStore } from "@/stores/auth.store";
 import { MarketRow } from "@/components/predictions/MarketRow";
 import { TopPickCard } from "@/components/predictions/TopPickCard";
 import { ConfidenceLegend } from "@/components/predictions/ConfidenceLegend";
 import { ProbabilitySourceBadge } from "@/components/predictions/ProbabilitySourceBadge";
 import { SubscriptionSheet } from "@/components/predictions/SubscriptionSheet";
-import { Spinner } from "@/components/ui/Spinner";
 import { FootballFieldLoader } from "@/components/ui/Skeleton";
-import { Bookmark, ArrowRight, ArrowLeft, Trophy, RefreshCw } from "lucide-react";
-import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { Ticket, ArrowRight, ArrowLeft, Trophy, RefreshCw } from "lucide-react";
 import { MatchHubTabs } from "@/components/match-hub/MatchHubTabs";
 import { DerbyThemeProvider } from "@/components/match-hub/DerbyThemeProvider";
 import Image from "next/image";
@@ -20,13 +19,8 @@ export default function PredictDashboardPage() {
   const params = useParams();
   const router = useRouter();
   const matchId = Number(params.matchId);
-  const { requireAuth } = useRequireAuth();
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [showSub, setShowSub] = useState(false);
-  const [savedMarkets, setSavedMarkets] = useState<Set<string>>(new Set());
-  const [selectionMode, setSelectionMode] = useState(false);
-  const [selectedMarkets, setSelectedMarkets] = useState<Set<string>>(new Set());
-  const [bulkSaving, setBulkSaving] = useState(false);
   const [predictionError, setPredictionError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
@@ -59,23 +53,18 @@ export default function PredictDashboardPage() {
     }
   }, [matchId]);
 
-  const loadSavedMarkets = useCallback(async () => {
-    try {
-      const markets = await getSavedMarkets(matchId);
-      if (markets) setSavedMarkets(new Set(markets.map((market) => market.market_key)));
-    } catch {
-      // User might not be logged in
-    }
-  }, [matchId]);
+  const ticketPicks = useTicketStore((state) => state.picks);
+  const addToTicket = useTicketStore((state) => state.add);
+  const removeFromTicket = useTicketStore((state) => state.remove);
+  const ticketCount = ticketPicks.length;
 
   useEffect(() => {
     const loadTimeout = window.setTimeout(() => {
       void loadDashboard();
-      void loadSavedMarkets();
     }, 0);
 
     return () => window.clearTimeout(loadTimeout);
-  }, [matchId, loadDashboard, loadSavedMarkets, retryKey]);
+  }, [matchId, loadDashboard, retryKey]);
 
   useEffect(() => {
     if (isSubscriptionActive && !prevSubscriptionActive.current) {
@@ -84,62 +73,34 @@ export default function PredictDashboardPage() {
     prevSubscriptionActive.current = isSubscriptionActive;
   }, [isSubscriptionActive, loadDashboard]);
 
-  async function handleSaveMarket(marketKey: string) {
-    if (!requireAuth("Ingia ili kuhifadhi soko hili.")) return;
+  /** Add a market to the Bashiri ticket using Bashiri's pick (or its strongest option). */
+  function handleSaveMarket(marketKey: string) {
     setActionError(null);
-    try {
-      await saveMarket(matchId, marketKey);
-      setSavedMarkets(prev => new Set([...prev, marketKey]));
-    } catch (error) {
-      console.error("Failed to save market:", error);
-      setActionError(error instanceof Error ? error.message : "Imeshindikana kuhifadhi soko.");
+    const market = dashboard?.markets.find((m: Market) => m.key === marketKey);
+    if (!market || !dashboard) return;
+    const priced = market.options.filter((o) => typeof o.prob === "number");
+    const option = priced.find((o) => o.key === market.ai_pick) ?? [...priced].sort((a, b) => (b.prob ?? 0) - (a.prob ?? 0))[0];
+    if (!option || option.prob === null) {
+      setActionError("Soko hili halina asilimia bado — fungua PRO au chagua soko lingine.");
+      return;
     }
+    addToTicket(
+      {
+        matchId,
+        matchLabel: `${dashboard.match.home_team.name} vs ${dashboard.match.away_team.name}`,
+        marketLabel: market.label,
+        pickLabel: option.label,
+        prob: option.prob,
+        odds: null,
+        source: "bashiri",
+        kickoff: dashboard.match.kickoff_at ?? null,
+      },
+      market.key,
+    );
   }
 
-  async function handleUnsaveMarket(marketKey: string) {
-    setActionError(null);
-    try {
-      await unsaveMarket(matchId, marketKey);
-      setSavedMarkets(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(marketKey);
-        return newSet;
-      });
-    } catch (error) {
-      console.error("Failed to unsave market:", error);
-      setActionError(error instanceof Error ? error.message : "Imeshindikana kuondoa soko.");
-    }
-  }
-
-  function toggleMarketSelection(marketKey: string) {
-    setSelectedMarkets(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(marketKey)) {
-        newSet.delete(marketKey);
-      } else {
-        newSet.add(marketKey);
-      }
-      return newSet;
-    });
-  }
-
-  async function handleBulkSave() {
-    if (!requireAuth("Ingia ili kuhifadhi masoko yaliyochaguliwa.")) return;
-    setActionError(null);
-    setBulkSaving(true);
-    try {
-      for (const marketKey of selectedMarkets) {
-        await saveMarket(matchId, marketKey);
-      }
-      setSavedMarkets(prev => new Set([...prev, ...selectedMarkets]));
-      setSelectedMarkets(new Set());
-      setSelectionMode(false);
-    } catch (error) {
-      console.error("Failed to bulk save markets:", error);
-      setActionError(error instanceof Error ? error.message : "Imeshindikana kuhifadhi masoko.");
-    } finally {
-      setBulkSaving(false);
-    }
+  function handleUnsaveMarket(marketKey: string) {
+    removeFromTicket(`${matchId}:${marketKey}`);
   }
 
   if (predictionError) {
@@ -205,11 +166,11 @@ export default function PredictDashboardPage() {
               </h1>
             </div>
             <button type="button" onClick={() => router.push('/saved-markets')}
-              aria-label="Fungua masoko yaliyohifadhiwa"
+              aria-label="Fungua tiketi yako"
               className="mr-4 flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[var(--border-2)] bg-[var(--surface-1)] px-2 transition-all hover:bg-[var(--surface-2)] sm:mr-5 sm:px-3"
             >
-              <Bookmark size={16} className="text-[var(--brand-orange-strong)]" />
-              <span className="hidden text-xs font-bold text-[var(--brand-orange-strong)] sm:inline">Saved Markets</span>
+              <Ticket size={16} className="text-[var(--brand-orange-strong)]" />
+              <span className="text-xs font-bold text-[var(--brand-orange-strong)]">Tiketi{ticketCount ? ` · ${ticketCount}` : ""}</span>
               <ArrowRight size={14} className="text-[var(--text-3)]" />
             </button>
           </div>
@@ -227,42 +188,6 @@ export default function PredictDashboardPage() {
         <TopPickCard topPick={dashboard.top_pick} onLockedClick={() => setShowSub(true)} />
         <ProbabilitySourceBadge source={dashboard.probability_source} />
 
-        {/* Multi-selection controls */}
-        <div className="flex items-center justify-between mb-4">
-          <button
-            type="button"
-            onClick={() => setSelectionMode(!selectionMode)}
-            aria-pressed={selectionMode}
-            className="min-h-11 rounded-lg border px-3 py-1.5 text-sm font-bold transition-all"
-            style={{ 
-              background: selectionMode ? "var(--brand-orange-soft)" : "var(--surface-1)",
-              color: selectionMode ? "var(--brand-orange-strong)" : "var(--text-2)",
-              borderColor: selectionMode ? "var(--brand-orange)" : "var(--border-2)"
-            }}
-          >
-            {selectionMode ? "Cancel Selection" : "Select Markets"}
-          </button>
-          
-          {selectionMode && selectedMarkets.size > 0 && (
-            <button
-              type="button"
-              onClick={handleBulkSave}
-              disabled={bulkSaving}
-              className="flex min-h-11 items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-bold transition-all"
-              style={{ 
-                background: bulkSaving ? "var(--brand-orange-soft)" : "var(--brand-orange)",
-                color: bulkSaving ? "var(--brand-orange-strong)" : "var(--brand-on-primary)"
-              }}
-            >
-              {bulkSaving ? (
-                <Spinner size={12} color="var(--brand-orange-strong)" />
-              ) : (
-                <Bookmark size={14} fill="currentColor" />
-              )}
-              Save {selectedMarkets.size} Market{selectedMarkets.size !== 1 ? 's' : ''}
-            </button>
-          )}
-        </div>
 
         {/* HOME TEAM SECTION */}
         <div className="mb-8">
@@ -286,12 +211,9 @@ export default function PredictDashboardPage() {
                 market={market} 
                 onLockedClick={() => setShowSub(true)}
                 matchId={matchId}
-                isSaved={savedMarkets.has(market.key)}
+                isSaved={ticketPicks.some((p) => p.id === `${matchId}:${market.key}`)}
                 onSave={handleSaveMarket}
                 onUnsave={handleUnsaveMarket}
-                selectionMode={selectionMode}
-                isSelected={selectedMarkets.has(market.key)}
-                onToggleSelection={toggleMarketSelection}
               />
             ))}
           </div>
@@ -319,12 +241,9 @@ export default function PredictDashboardPage() {
                 market={market} 
                 onLockedClick={() => setShowSub(true)}
                 matchId={matchId}
-                isSaved={savedMarkets.has(market.key)}
+                isSaved={ticketPicks.some((p) => p.id === `${matchId}:${market.key}`)}
                 onSave={handleSaveMarket}
                 onUnsave={handleUnsaveMarket}
-                selectionMode={selectionMode}
-                isSelected={selectedMarkets.has(market.key)}
-                onToggleSelection={toggleMarketSelection}
               />
             ))}
           </div>
@@ -345,12 +264,9 @@ export default function PredictDashboardPage() {
                 market={market} 
                 onLockedClick={() => setShowSub(true)}
                 matchId={matchId}
-                isSaved={savedMarkets.has(market.key)}
+                isSaved={ticketPicks.some((p) => p.id === `${matchId}:${market.key}`)}
                 onSave={handleSaveMarket}
                 onUnsave={handleUnsaveMarket}
-                selectionMode={selectionMode}
-                isSelected={selectedMarkets.has(market.key)}
-                onToggleSelection={toggleMarketSelection}
               />
             ))}
           </div>

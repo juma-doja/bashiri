@@ -57,7 +57,7 @@ export async function GET() {
  * ============================================================
  */
 
-const CACHE_VERSION = "bashiri-v7";
+const CACHE_VERSION = "bashiri-v8";
 const STATIC_CACHE = \`\${CACHE_VERSION}-static\`;
 const OFFLINE_URL = "/offline.html";
 

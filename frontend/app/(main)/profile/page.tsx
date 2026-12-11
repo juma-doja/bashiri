@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { Crown, Target, TrendingUp, Zap, Settings, LogOut, Award, Calendar, Camera, Loader2, Edit2, Share2, MapPin, ChevronLeft, X, Flame, Sparkles, Power, Eye, Trash2, Trophy, Music2, Gamepad2, ImagePlus } from "lucide-react";
+import { Crown, Target, TrendingUp, Zap, Settings, LogOut, Award, Calendar, Camera, Loader2, Edit2, Share2, MapPin, ChevronLeft, ChevronRight, X, Flame, Sparkles, Power, Eye, Trash2, Trophy, Music2, Gamepad2, ImagePlus, Ticket } from "lucide-react";
 import { useAuthStore } from "@/stores/auth.store";
 import { PremiumButton } from "@/components/ui/Button";
 import { PremiumCard, GlassCard } from "@/components/ui/GlassCard";
@@ -13,17 +13,6 @@ import type { UserTipList } from "@/lib/types/tips";
 import { ShareProfileModal } from "@/components/profile/ShareProfileModal";
 import { QRCodeModal } from "@/components/profile/QRCodeModal";
 import { AlertModal } from "@/components/ui/AlertModal";
-
-const PROFILE_PARTICLES = [
-  { startX: 8, startY: 18, endX: 74, endY: 64, duration: 12, delay: 0.4, size: 5, alpha: 0.55 },
-  { startX: 22, startY: 76, endX: 86, endY: 28, duration: 16, delay: 1.2, size: 7, alpha: 0.65 },
-  { startX: 38, startY: 12, endX: 12, endY: 82, duration: 14, delay: 2.1, size: 4, alpha: 0.5 },
-  { startX: 54, startY: 88, endX: 92, endY: 44, duration: 17, delay: 0.8, size: 6, alpha: 0.6 },
-  { startX: 67, startY: 24, endX: 32, endY: 72, duration: 13, delay: 2.6, size: 5, alpha: 0.45 },
-  { startX: 79, startY: 68, endX: 48, endY: 10, duration: 15, delay: 1.7, size: 7, alpha: 0.6 },
-  { startX: 91, startY: 36, endX: 18, endY: 54, duration: 18, delay: 0.1, size: 4, alpha: 0.5 },
-  { startX: 46, startY: 52, endX: 70, endY: 92, duration: 11, delay: 2.9, size: 6, alpha: 0.65 },
-];
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -51,7 +40,6 @@ export default function ProfilePage() {
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
   // Check for reduced motion preference
-  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
     if (user?.username) {
@@ -92,7 +80,23 @@ export default function ProfilePage() {
   };
   const currentStreak = calculateStreak();
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center px-4 pb-32">
+        <div className="w-full max-w-sm rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-6 text-center shadow-[var(--card-shadow)]">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--brand-highlight)] text-[#1C1712]"><Crown size={28} /></div>
+          <h1 className="text-xl font-black text-[var(--brand-blue-strong)]">Ingia kuona profaili yako</h1>
+          <p className="mt-2 text-sm leading-6 text-[var(--text-2)]">Profaili, tiketi zako, video na rekodi zako zinapatikana ukiwa umeingia.</p>
+          <button type="button" onClick={() => router.push("/login")} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--brand-blue-strong)] font-black text-[#FFF8EC] shadow-[0_4px_0_0_rgba(0,0,0,0.35)]">
+            Ingia
+          </button>
+          <button type="button" onClick={() => router.push("/login?tab=register")} className="mt-2 flex min-h-11 w-full items-center justify-center rounded-2xl text-sm font-bold text-[var(--text-1)] underline-offset-4 hover:underline">
+            Huna akaunti? Jisajili bure
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Initialize edit values when user is available
   async function handleAvatarUpload(event: React.ChangeEvent<HTMLInputElement>) {
@@ -253,386 +257,194 @@ export default function ProfilePage() {
     }
   }
 
+  const quickActions = [
+    { label: "Tiketi yangu", hint: "Tiketi na machaguo yako", href: "/saved-markets", icon: Ticket, tone: "#F2A52F", ink: "#1C1712" },
+    { label: "Analytics", hint: "Rekodi ya Bashiri Pick", href: "/bashiri-pick-analytics", icon: Sparkles, tone: "#1C1712", ink: "#F2A52F" },
+    { label: "Video Zangu", hint: "Mic na reels zako", href: "/history", icon: Calendar, tone: "#C2410C", ink: "#FFFFFF" },
+    { label: "Malipo", hint: "Historia ya PRO", href: "/profile/payment-history", icon: Crown, tone: "#B86A12", ink: "#FFFFFF" },
+    { label: "Music", hint: "Nyimbo za siku ya mechi", href: "/music", icon: Music2, tone: "#15803D", ink: "#FFFFFF" },
+    { label: "Mada", hint: "Changamoto na zawadi", href: "/gamification", icon: Gamepad2, tone: "#6D28D9", ink: "#FFFFFF" },
+    { label: "Settings", hint: "Timu, ligi, arifa", href: "/settings", icon: Settings, tone: "#4A3D33", ink: "#FFFFFF" },
+  ];
+
   return (
-    <div className="min-h-dvh bg-[var(--surface-0)] overflow-y-auto no-scrollbar">
-      {/* Cover */}
-      <div className="relative h-48 overflow-hidden">
-        {/* User Background Image or Default Animation */}
-        <div className="absolute inset-0">
-          {user.background_image_url ? (
-            <img
-              src={user.background_image_url}
-              alt="Profile Background"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-br from-[#050508] via-[#050508] to-[#050508]" />
+    <div className="min-h-dvh bg-[var(--surface-0)] pb-32">
+      <div className="mx-auto w-full max-w-5xl px-3 pt-3 sm:px-6 sm:pt-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)" }}>
+        {/* Cover */}
+        <div className="relative h-44 overflow-hidden rounded-[28px] border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)] sm:h-64">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={user.background_image_url || "/landing/hero-fans.webp"}
+            alt="Picha ya juu ya profaili"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_25%]"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(28,23,18,0.15)_0%,rgba(28,23,18,0.25)_45%,rgba(28,23,18,0.85)_100%)]" />
 
-              {!reduceMotion && (
-                <>
-                  {/* Optimized single gradient layer */}
-                  <motion.div
-                    className="absolute inset-0 opacity-35"
-                    animate={{
-                      backgroundPosition: ["0% 0%", "200% 200%", "0% 0%"],
-                      scale: [1, 1.1, 1],
-                    }}
-                    transition={{
-                      duration: 15,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                    style={{
-                      background: "radial-gradient(ellipse at 30% 40%, rgba(212, 175, 55, 0.2) 0%, transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(207, 175, 123, 0.15) 0%, transparent 50%)",
-                      backgroundSize: "300% 300%",
-                      willChange: "transform",
-                    }}
-                  />
-
-                  {/* Optimized floating particles - reduced from 24 to 8 */}
-                  <div className="absolute inset-0">
-                    {PROFILE_PARTICLES.map((particle, i) => {
-
-                      // Cycle through three colors: gold, green, sea blue/silver
-                      const colorIndex = i % 3;
-                      const colors = [
-                        { r: 212, g: 175, b: 55 },   // Gold
-                        { r: 76, g: 175, b: 80 },    // Green
-                        { r: 135, g: 206, b: 250 }  // Sea blue
-                      ];
-                      const color = colors[colorIndex];
-
-                      return (
-                        <motion.div
-                          key={i}
-                          className="absolute rounded-full"
-                          animate={{
-                            x: [`${particle.startX}%`, `${particle.endX}%`, `${particle.startX}%`],
-                            y: [`${particle.startY}%`, `${particle.endY}%`, `${particle.startY}%`],
-                            opacity: [0, 0.7, 0.3, 0.7, 0],
-                            scale: [0, 1.2, 0.8, 1, 0],
-                          }}
-                          transition={{
-                            duration: particle.duration,
-                            repeat: Infinity,
-                            delay: particle.delay,
-                            ease: "easeInOut",
-                          }}
-                          style={{
-                            width: `${particle.size}px`,
-                            height: `${particle.size}px`,
-                            background: `rgba(${color.r}, ${color.g}, ${color.b}, ${particle.alpha})`,
-                            filter: "blur(2px)",
-                            willChange: "transform",
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Gradient overlay for smooth transition */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#050508]" />
-
-        {/* Background Upload Button */}
-        <motion.button
-          onClick={handleBackgroundClick}
-          disabled={uploadingBackground}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="absolute bottom-4 left-4 z-20 w-10 h-10 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/80 transition-all disabled:opacity-50 disabled:hover:scale-100"
-          title="Badilisha background ya profaili"
-        >
-          {uploadingBackground ? (
-            <Loader2 size={18} className="animate-spin" />
-          ) : (
-            <ImagePlus size={18} />
-          )}
-        </motion.button>
-        <input
-          ref={backgroundInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/jpg,image/webp"
-          onChange={handleBackgroundUpload}
-          className="hidden"
-        />
-        
-        <div className="absolute top-0 right-0 flex gap-2 p-4 z-10" style={{ paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))' }}>
           <motion.button
-            onClick={handleEditProfileClick}
-            whileTap={{ scale: 0.9 }}
-            className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/60 transition-colors"
+            onClick={handleBackgroundClick}
+            disabled={uploadingBackground}
+            whileTap={{ scale: 0.95 }}
+            className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5 rounded-full border border-white/30 bg-black/45 px-3 py-2 text-xs font-bold text-white backdrop-blur transition hover:bg-black/60 disabled:opacity-50"
+            title="Badilisha picha ya juu"
           >
-            <Edit2 size={18} />
+            {uploadingBackground ? <Loader2 size={15} className="animate-spin" /> : <ImagePlus size={15} />}
+            <span className="hidden sm:inline">Badilisha cover</span>
           </motion.button>
-          <motion.button
-            onClick={() => setShareModalOpen(true)}
-            whileTap={{ scale: 0.9 }}
-            className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/60 transition-colors"
-          >
-            <Share2 size={18} />
-          </motion.button>
-          <motion.button
-            onClick={() => router.push("/settings")}
-            whileTap={{ scale: 0.9 }}
-            className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/60 transition-colors"
-          >
-            <Settings size={18} />
-          </motion.button>
-          <motion.button
-            onClick={() => { logout(); router.push("/login"); }}
-            whileTap={{ scale: 0.9 }}
-            className="w-10 h-10 rounded-xl bg-[#DC2626] backdrop-blur-sm flex items-center justify-center text-white hover:bg-red-500/30 transition-colors"
-            title="Toka"
-          >
-            <Power size={18} />
-          </motion.button>
-          <motion.button
-            onClick={() => setDeleteConfirmModal(true)}
-            whileTap={{ scale: 0.9 }}
-            className="w-10 h-10 rounded-xl bg-[#DC2626] backdrop-blur-sm flex items-center justify-center text-white hover:bg-red-500/30 transition-colors"
-            title="Futa Akaunti"
-          >
-            <Trash2 size={18} />
-          </motion.button>
-        </div>
-      </div>
+          <input ref={backgroundInputRef} type="file" accept="image/jpeg,image/png,image/jpg,image/webp" onChange={handleBackgroundUpload} className="hidden" />
 
-      {/* Avatar + Info */}
-      <div className="px-5 -mt-16 relative z-10 pb-4">
-        <div className="flex items-end justify-between mb-4">
-          <div className="relative">
-            <motion.div 
-              className="relative"
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.2 }}
-            >
-              {/* Profile Image Container */}
-              <div 
-                className="w-24 h-24 rounded-full bg-gradient-to-br from-[var(--brand-accent)]/30 to-[var(--brand-accent)]/20 flex items-center justify-center text-3xl font-black text-white border-4 border-[#050508] shadow-lg shadow-[var(--brand-accent)]/20 overflow-hidden cursor-pointer relative"
-                onClick={() => user.avatar_url && handleAvatarView(user.avatar_url)}
-              >
-                {user.avatar_url ? (
-                  <img
-                    src={user.avatar_url}
-                    alt="Profile"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                ) : (
-                  user.username?.[0]?.toUpperCase() || "?"
-                )}
-                
-                {/* Overlay on hover to indicate clickable */}
-                {user.avatar_url && (
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                    <Eye size={24} className="text-[var(--text-1)]" />
-                  </div>
-                )}
-              </div>
-              
-              {/* Online Status Indicator */}
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-gradient-to-br from-[#38BDF8] to-[#67ceff] flex items-center justify-center shadow-lg shadow-[#38BDF8]/30 border-2 border-[#050508]">
-                <div className="w-3 h-3 rounded-full bg-white animate-pulse" />
-              </div>
-              
-              {/* Camera Upload Button */}
-              <motion.button
-                onClick={handleCameraClick}
-                disabled={uploading}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                className="absolute -bottom-2 -right-2 w-12 h-12 rounded-full bg-gradient-to-br from-[#38BDF8] to-[#67ceff] flex items-center justify-center shadow-xl shadow-[#38BDF8]/40 hover:shadow-[#38BDF8]/60 transition-all disabled:opacity-50 disabled:hover:scale-100 z-20 border-2 border-[#050508]"
-                title="Badilisha picha ya profaili"
-              >
-                {uploading ? (
-                  <Loader2 size={20} className="text-black animate-spin" />
-                ) : (
-                  <Camera size={20} className="text-black" />
-                )}
-              </motion.button>
-            </motion.div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/jpg,image/webp"
-              onChange={handleAvatarUpload}
-              className="hidden"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            {user.is_subscription_active && (
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[var(--brand-primary)]/20 to-[var(--brand-accent)]/10 border border-[var(--brand-primary)]/30 flex items-center justify-center">
-                <Crown size={24} className="text-[var(--brand-primary)]" />
-              </div>
-            )}
+          <div className="absolute right-3 top-3 z-10 flex gap-2">
+            <motion.button onClick={() => setShareModalOpen(true)} whileTap={{ scale: 0.9 }} aria-label="Shiriki profaili"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white backdrop-blur transition hover:bg-black/60">
+              <Share2 size={17} />
+            </motion.button>
+            <motion.button onClick={() => router.push("/settings")} whileTap={{ scale: 0.9 }} aria-label="Settings"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white backdrop-blur transition hover:bg-black/60">
+              <Settings size={17} />
+            </motion.button>
           </div>
         </div>
 
-        {/* Name + badges */}
-        <h1 className="text-2xl font-black text-[var(--brand-blue-strong)] mb-1">
-          @{user.username}
-        </h1>
-        <div className="flex flex-wrap gap-2 mb-3">
-          {user.is_subscription_active && (
-            <PremiumBadge variant="gold">PRO</PremiumBadge>
-          )}
-          <PremiumBadge variant="sand">Member</PremiumBadge>
-        </div>
-
-        {/* Phone */}
-        <p className="text-[var(--text-2)] text-sm leading-relaxed mb-3">
-          {user.phone_number}
-        </p>
-
-        {/* Location + joined */}
-        <div className="flex flex-wrap gap-4 text-xs text-[var(--text-3)]">
-          <div className="flex items-center gap-1.5">
-            <MapPin size={12} className="text-[var(--brand-primary)]" />
-            <span className="text-[var(--text-2)]">Tanzania</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Calendar size={12} className="text-[var(--brand-primary)]" />
-            <span className="text-[var(--text-2)]">Member</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="px-5 pb-8">
-        <div className="grid grid-cols-2 gap-3">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <button 
-              onClick={() => router.push("/history")}
-              className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "var(--surface-1)" }}
-            >
-              <Calendar size={20} style={{ color: "var(--brand-gold-text)" }} />
-              <span className="text-xs font-bold text-[var(--text-1)]">Video Zangu</span>
-            </button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.32 }}
-          >
-            <button
-              onClick={() => router.push("/bashiri-pick-analytics")}
-              className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "var(--surface-1)" }}
-            >
-              <Sparkles size={20} style={{ color: "var(--brand-gold-text)" }} />
-              <span className="text-xs font-bold text-[var(--text-1)]">Analytics</span>
-            </button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.33 }}
-          >
-            <button
-              onClick={() => router.push("/profile/payment-history")}
-              className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "var(--surface-1)" }}
-            >
-              <Crown size={20} style={{ color: "var(--status-warning)" }} />
-              <span className="text-xs font-bold text-[var(--text-1)]">Malipo</span>
-            </button>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
-          >
-            <button 
-              onClick={() => router.push("/settings")}
-              className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "var(--surface-1)" }}
-            >
-              <Settings size={20} style={{ color: "var(--brand-gold-text)" }} />
-              <span className="text-xs font-bold text-[var(--text-1)]">Settings</span>
-            </button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.37 }}
-          >
-            <button
-              onClick={() => router.push("/music")}
-              className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "var(--surface-1)" }}
-            >
-              <Music2 size={20} style={{ color: "var(--status-success)" }} />
-              <span className="text-xs font-bold text-[var(--text-1)]">Music</span>
-            </button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.38 }}
-          >
-            <button
-              onClick={() => router.push("/gamification")}
-              className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "var(--surface-1)" }}
-            >
-              <Gamepad2 size={20} style={{ color: "#A855F7" }} />
-              <span className="text-xs font-bold text-[var(--text-1)]">Mada</span>
-            </button>
-          </motion.div>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
+        {/* Identity card */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.38 }}
-          className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--border-1)] bg-black"
+          transition={{ type: "spring", stiffness: 260, damping: 24 }}
+          className="relative z-10 mx-2 -mt-12 rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 shadow-[var(--card-shadow)] sm:mx-6 sm:-mt-16 sm:p-6"
         >
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label="Bashiri background video"
-            className="aspect-video w-full object-cover"
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-end gap-4">
+              <div className="relative -mt-14 shrink-0 sm:-mt-20">
+                <div
+                  className="relative flex h-24 w-24 cursor-pointer items-center justify-center overflow-hidden rounded-full border-4 border-[var(--surface-1)] bg-[var(--brand-highlight)] text-3xl font-black text-[#1C1712] shadow-[0_0_0_3px_#1C1712] sm:h-28 sm:w-28"
+                  onClick={() => user.avatar_url && handleAvatarView(user.avatar_url)}
+                >
+                  {user.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={user.avatar_url} alt="Picha ya profaili" className="h-full w-full object-cover" loading="lazy" />
+                  ) : (
+                    user.username?.[0]?.toUpperCase() || "?"
+                  )}
+                  {user.avatar_url && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity hover:opacity-100">
+                      <Eye size={22} className="text-white" />
+                    </div>
+                  )}
+                </div>
+                <motion.button
+                  onClick={handleCameraClick}
+                  disabled={uploading}
+                  whileTap={{ scale: 0.92 }}
+                  className="absolute -bottom-1 -right-1 z-20 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#1C1712] bg-[var(--brand-highlight)] text-[#1C1712] shadow-[0_3px_0_0_#1C1712] disabled:opacity-50"
+                  title="Badilisha picha ya profaili"
+                >
+                  {uploading ? <Loader2 size={17} className="animate-spin" /> : <Camera size={17} />}
+                </motion.button>
+                <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/jpg,image/webp" onChange={handleAvatarUpload} className="hidden" />
+              </div>
+
+              <div className="min-w-0 pb-1">
+                <h1 className="truncate text-2xl font-black tracking-tight text-[var(--brand-blue-strong)] sm:text-3xl">@{user.username}</h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  {user.is_subscription_active ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#1C1712] bg-[var(--brand-highlight)] px-2.5 py-0.5 text-[11px] font-black text-[#1C1712]"><Crown size={12} /> PRO</span>
+                  ) : (
+                    <span className="rounded-full border border-[var(--border-2)] bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-1)]">Member</span>
+                  )}
+                  <span className="inline-flex items-center gap-1 text-xs text-[var(--text-2)]"><MapPin size={12} /> Tanzania</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <button type="button" onClick={handleEditProfileClick}
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--brand-blue-strong)] px-4 text-sm font-black text-[#FFF8EC] shadow-[0_4px_0_0_rgba(0,0,0,0.35)] sm:flex-none">
+                <Edit2 size={15} /> Hariri profaili
+              </button>
+              <button type="button" onClick={() => setShareModalOpen(true)}
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-4 text-sm font-black text-[var(--text-1)] shadow-[0_4px_0_0_#1C1712] sm:flex-none">
+                <Share2 size={15} /> Shiriki
+              </button>
+            </div>
+          </div>
+          {user.phone_number && (
+            <p className="mt-4 border-t border-dashed border-[var(--border-2)] pt-3 text-sm text-[var(--text-2)]">
+              Namba ya simu: <b className="text-[var(--text-1)]">{user.phone_number}</b>
+            </p>
+          )}
+        </motion.section>
+
+        {/* PRO upsell */}
+        {!user.is_subscription_active && (
+          <motion.button
+            type="button"
+            onClick={() => router.push("/subscribe")}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mt-5 flex w-full items-center justify-between gap-3 rounded-[24px] border-2 border-[var(--card-edge)] bg-[var(--brand-blue-strong)] p-4 text-left shadow-[var(--card-shadow)] sm:p-5"
           >
+            <span className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-highlight)] text-[#1C1712]"><Crown size={20} /></span>
+              <span>
+                <span className="block text-base font-black text-[#FFF8EC]">Panda Bashiri PRO</span>
+                <span className="block text-xs text-[#FFF8EC]/75">Fungua masoko yote 9 na Bashiri Pick kamili</span>
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--brand-highlight)] px-3 py-1.5 text-xs font-black text-[#1C1712]">Fungua <ChevronRight size={14} /></span>
+          </motion.button>
+        )}
+
+        {/* Quick actions */}
+        <h2 className="mb-3 mt-7 px-1 text-xs font-black uppercase tracking-[0.2em] text-[var(--brand-gold-text)]">Akaunti yako</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+          {quickActions.map((a, i) => {
+            const Icon = a.icon;
+            return (
+              <motion.button
+                key={a.href}
+                type="button"
+                onClick={() => router.push(a.href)}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.05 * i, type: "spring", stiffness: 300, damping: 24 }}
+                whileHover={{ y: -3 }}
+                whileTap={{ y: 1 }}
+                className="group flex min-h-[112px] flex-col justify-between rounded-[22px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3.5 text-left shadow-[var(--card-shadow)] transition-shadow hover:shadow-[var(--card-shadow-hover)] sm:p-4"
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: a.tone, color: a.ink }}><Icon size={20} /></span>
+                  <ChevronRight size={16} className="mt-1 text-[var(--text-2)] transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span>
+                  <span className="block text-sm font-black text-[var(--text-1)]">{a.label}</span>
+                  <span className="block text-[11px] leading-4 text-[var(--text-2)]">{a.hint}</span>
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Matchday video */}
+        <div className="relative mt-6 overflow-hidden rounded-[24px] border-2 border-[var(--card-edge)] bg-black shadow-[var(--card-shadow)]">
+          <video autoPlay muted loop playsInline preload="metadata" aria-label="Video ya Bashiri" className="aspect-video w-full object-cover sm:aspect-[21/9]">
             <source src="/splash-background.mp4" type="video/mp4" />
           </video>
-          <div className="pointer-events-none absolute inset-0 bg-black/20" />
-        </motion.div>
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(28,23,18,0.85))]" />
+          <p className="absolute bottom-3 left-4 text-sm font-black text-[#FFF8EC]">Bashiri · siku ya mechi</p>
+        </div>
 
-        {!user.is_subscription_active && (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="mt-3"
-          >
-            <button 
-              onClick={() => router.push("/subscribe")}
-              className="w-full rounded-2xl p-4 flex items-center justify-center gap-3 text-center bg-gradient-to-r from-[var(--brand-primary)]/10 to-[var(--brand-accent)]/5"
-            >
-              <Crown size={18} style={{ color: "var(--brand-primary)" }} />
-              <span className="text-sm font-bold text-[var(--brand-primary)]">Upgrade to PRO</span>
-            </button>
-          </motion.div>
-        )}
+        {/* Account zone */}
+        <h2 className="mb-3 mt-8 px-1 text-xs font-black uppercase tracking-[0.2em] text-[var(--status-danger)]">Usalama wa akaunti</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button type="button" onClick={() => { logout(); router.push("/login"); }}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] text-sm font-black text-[var(--text-1)] shadow-[0_4px_0_0_#1C1712]">
+            <Power size={16} /> Toka kwenye akaunti
+          </button>
+          <button type="button" onClick={() => setDeleteConfirmModal(true)}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-[#7F1D1D] bg-[#DC2626] text-sm font-black text-white shadow-[0_4px_0_0_#7F1D1D]">
+            <Trash2 size={16} /> Futa akaunti
+          </button>
+        </div>
       </div>
 
       {/* Profile Edit Modal */}
@@ -649,7 +461,7 @@ export default function ProfilePage() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-md bg-[var(--surface-1)] rounded-3xl p-6 border border-[var(--border-1)]"
+              className="w-full max-w-md bg-[var(--surface-1)] rounded-3xl p-6 border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">

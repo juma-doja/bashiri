@@ -28,15 +28,15 @@ export function HeroCard() {
       <motion.div
         className="absolute inset-0 rounded-2xl"
         style={{
-          border: "2px solid rgba(212, 175, 55, 0.3)",
+          border: "2px solid rgba(242, 165, 47, 0.3)",
           background: "var(--brand-highlight)",
-          boxShadow: prefersReducedMotion ? "none" : "0 0 30px rgba(212, 175, 55, 0.15)",
+          boxShadow: prefersReducedMotion ? "none" : "0 0 30px rgba(242, 165, 47, 0.15)",
         }}
         animate={!prefersReducedMotion ? {
           boxShadow: [
-            "0 0 30px rgba(212, 175, 55, 0.15)",
-            "0 0 40px rgba(212, 175, 55, 0.25)",
-            "0 0 30px rgba(212, 175, 55, 0.15)",
+            "0 0 30px rgba(242, 165, 47, 0.15)",
+            "0 0 40px rgba(242, 165, 47, 0.25)",
+            "0 0 30px rgba(242, 165, 47, 0.15)",
           ],
         } : undefined}
         transition={!prefersReducedMotion ? {

@@ -109,7 +109,7 @@ export default function CreateTipPage() {
           <p className="text-[var(--text-3)] mb-4">Please sign in to create tips</p>
           <button
             onClick={() => router.push('/auth/login')}
-            className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg"
+            className="rounded-xl bg-[var(--brand-blue-strong)] px-6 py-2 font-bold text-[#FFF8EC]"
           >
             Sign In
           </button>
@@ -122,7 +122,7 @@ export default function CreateTipPage() {
     return (
       <div className="min-h-dvh px-5 pt-safe pb-24 flex items-center justify-center">
         <div className="text-center">
-          <Loader size={48} className="text-blue-500 animate-spin mx-auto mb-4" />
+          <Loader size={48} className="text-[#1D4ED8] animate-spin mx-auto mb-4" />
           <p className="text-[var(--text-3)]">Loading match information...</p>
         </div>
       </div>
@@ -136,7 +136,7 @@ export default function CreateTipPage() {
           <p className="text-[var(--text-3)] mb-4">{matchError || 'Match not found'}</p>
           <Link
             href="/tips"
-            className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg"
+            className="rounded-xl bg-[var(--brand-blue-strong)] px-6 py-2 font-bold text-[#FFF8EC]"
           >
             Back to Tips
           </Link>

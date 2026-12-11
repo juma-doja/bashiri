@@ -159,7 +159,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
 
         {/* BASHIRI AI Intelligence */}
         {aiRecommendation && (
-          <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-lg p-4 border border-purple-500/30">
+          <div className="rounded-2xl border-2 border-[var(--brand-blue-strong)] bg-[var(--brand-blue-soft)] p-4">
             <div className="flex items-center gap-2 mb-3">
               <Brain className="text-[#6D28D9]" size={20} />
               <p className="text-sm font-bold text-[var(--text-1)]">BASHIRI AI Match Intelligence</p>
@@ -172,7 +172,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
                 <div className="flex items-center gap-2">
                   <div className="w-24 bg-[var(--surface-2)] rounded-full h-2 overflow-hidden">
                     <div 
-                      className="bg-blue-500 h-full" 
+                      className="bg-[var(--brand-highlight)] h-full" 
                       style={{ width: `${aiRecommendation.home_win_probability || 0}%` }}
                     />
                   </div>
@@ -186,7 +186,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
                 <div className="flex items-center gap-2">
                   <div className="w-24 bg-[var(--surface-2)] rounded-full h-2 overflow-hidden">
                     <div 
-                      className="bg-gray-500 h-full" 
+                      className="bg-[#8C7F72] h-full" 
                       style={{ width: `${aiRecommendation.draw_probability || 0}%` }}
                     />
                   </div>
@@ -200,7 +200,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
                 <div className="flex items-center gap-2">
                   <div className="w-24 bg-[var(--surface-2)] rounded-full h-2 overflow-hidden">
                     <div 
-                      className="bg-red-500 h-full" 
+                      className="bg-[var(--brand-blue-strong)] h-full" 
                       style={{ width: `${aiRecommendation.away_win_probability || 0}%` }}
                     />
                   </div>
@@ -232,7 +232,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
 
       {/* Bashiri Pick Context */}
       {aiRecommendation && aiRecommendation.status === 'STRONG' && (
-        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-lg p-4 border border-[var(--brand-blue)]">
+        <div className="bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] rounded-lg p-4 border border-[var(--brand-blue)]">
           <div className="flex items-center gap-2 mb-3">
             <Brain className="text-[var(--brand-blue-strong)]" size={20} />
             <p className="text-sm font-bold text-[var(--text-1)]">Bashiri AI Strong Pick</p>
@@ -281,8 +281,8 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
               disabled={isLocked}
               className={`p-3 rounded-lg text-sm font-bold transition ${
                 selectedMarket === market.key
-                  ? 'bg-blue-500 text-white'
-                  : 'bg-white/5 text-white/70 hover:bg-[var(--surface-2)]'
+                  ? 'border-2 border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-[#FFF8EC] shadow-[0_4px_0_0_rgba(0,0,0,0.35)]'
+                  : 'border-2 border-[var(--border-2)] bg-white text-[var(--text-1)] hover:border-[var(--brand-blue-strong)]'
               } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {market.label}
@@ -305,8 +305,8 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
               disabled={isLocked}
               className={`p-3 rounded-lg text-sm font-bold transition relative ${
                 selection === sel.key
-                  ? 'bg-blue-500 text-white'
-                  : 'bg-white/5 text-white/70 hover:bg-[var(--surface-2)]'
+                  ? 'border-2 border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-[#FFF8EC] shadow-[0_4px_0_0_rgba(0,0,0,0.35)]'
+                  : 'border-2 border-[var(--border-2)] bg-white text-[var(--text-1)] hover:border-[var(--brand-blue-strong)]'
               } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {sel.label}
@@ -385,7 +385,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
           {...register('reasoning')}
           placeholder="Share your analysis or reasoning..."
           disabled={isLocked}
-          className="w-full bg-[var(--surface-1)] border border-[var(--border-1)] rounded-lg p-3 text-[var(--text-1)] placeholder:text-[var(--text-3)] text-sm resize-none focus:border-blue-500 focus:outline-none disabled:opacity-50"
+          className="w-full bg-[var(--surface-1)] border border-[var(--border-1)] rounded-lg p-3 text-[var(--text-1)] placeholder:text-[var(--text-3)] text-sm resize-none focus:border-[var(--brand-blue-strong)] focus:outline-none disabled:opacity-50"
           rows={3}
         />
         {errors.reasoning && (
@@ -422,7 +422,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
       <PremiumButton
         type="submit"
         disabled={isLoading || isLocked}
-        className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-3 rounded-lg transition disabled:opacity-50"
+        className="w-full rounded-2xl border-2 border-[var(--brand-blue-strong)] bg-[var(--brand-highlight)] py-3 font-black text-[#1C1712] shadow-[0_5px_0_0_#1C1712] transition active:translate-y-0.5 disabled:opacity-50"
       >
         {isLoading ? 'Creating Tip...' : 'Post Tip'}
       </PremiumButton>

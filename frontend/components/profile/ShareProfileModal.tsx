@@ -30,7 +30,7 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
     {
       name: "QR Code",
       icon: QrCode,
-      color: "bg-purple-500",
+      color: "bg-[var(--brand-blue-strong)]",
       action: () => {
         onClose();
         onOpenQR();
@@ -96,7 +96,7 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
             </div>
 
             {/* Profile Link Preview */}
-            <div className="bg-[var(--surface-1)] rounded-2xl p-4 mb-6 border border-[var(--border-1)]">
+            <div className="bg-[var(--surface-1)] rounded-2xl p-4 mb-6 border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-[var(--brand-blue)] flex items-center justify-center flex-shrink-0">
                   <span className="text-lg font-bold text-[var(--brand-on-primary)]">@{username?.[0]?.toUpperCase()}</span>
@@ -119,7 +119,7 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
                   <button
                     key={option.name}
                     onClick={option.action}
-                    className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] transition-all hover:scale-105 border border-[var(--border-1)]"
+                    className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] transition-all hover:scale-105 border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]"
                   >
                     <div className={`w-14 h-14 rounded-2xl ${showCopied ? "bg-green-500" : option.color} flex items-center justify-center flex-shrink-0 shadow-lg`}>
                       {showCopied ? (

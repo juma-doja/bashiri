@@ -141,7 +141,7 @@ export default function PublicSavedMarketsPage() {
           <button 
             type="button" 
             onClick={() => router.push('/login')} 
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition"
+            className="px-6 py-3 bg-[var(--brand-blue-strong)] hover:bg-[var(--brand-blue-strong)] text-white font-bold rounded-lg transition"
           >
             Ingia / Jisajili
           </button>

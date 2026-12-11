@@ -23,7 +23,7 @@ export function LogoMorphCard({ isTransitioning }: LogoMorphCardProps) {
       }}
       transition={{ duration: 1.5, ease: "easeInOut" }}
       style={{
-        background: isTransitioning ? "#000000" : "transparent",
+        background: isTransitioning ? "#1C1712" : "transparent",
         border: isTransitioning ? `2px solid ${SPLASH_CONFIG.primaryGold}` : "none",
         boxShadow: isTransitioning ? `0 0 20px ${SPLASH_CONFIG.primaryGold}40` : "none",
       }}

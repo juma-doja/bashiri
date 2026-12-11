@@ -190,22 +190,22 @@ export default function GamificationPage() {
               </div>
 
               <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:max-w-[540px]">
-                <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 text-center backdrop-blur-sm">
+                <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-center backdrop-blur-sm shadow-[var(--card-shadow)]">
                   <Flame className="mx-auto mb-2 h-6 w-6 text-[var(--status-warning)]" />
                   <div className="text-xl font-black text-[var(--text-1)]">{progress.progress.current_streak}</div>
                   <div className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-2)]">Streak</div>
                 </div>
-                <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 text-center backdrop-blur-sm">
+                <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-center backdrop-blur-sm shadow-[var(--card-shadow)]">
                   <Trophy className="mx-auto mb-2 h-6 w-6 text-[var(--brand-gold-text)]" />
                   <div className="text-xl font-black text-[var(--text-1)]">{progress.progress.longest_streak}</div>
                   <div className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-2)]">Bora</div>
                 </div>
-                <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 text-center backdrop-blur-sm">
+                <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-center backdrop-blur-sm shadow-[var(--card-shadow)]">
                   <Target className="mx-auto mb-2 h-6 w-6 text-[var(--status-success)]" />
                   <div className="text-xl font-black text-[var(--text-1)]">{progress.progress.total_tips_created}</div>
                   <div className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-2)]">Tips</div>
                 </div>
-                <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 text-center backdrop-blur-sm">
+                <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-center backdrop-blur-sm shadow-[var(--card-shadow)]">
                   <Star className="mx-auto mb-2 h-6 w-6 text-[var(--brand-blue-strong)]" />
                   <div className="text-xl font-black text-[var(--text-1)]">{progress.progress.ai_agreement_score}%</div>
                   <div className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-2)]">AI Score</div>
@@ -219,7 +219,7 @@ export default function GamificationPage() {
           <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-6 rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] backdrop-blur-xl sm:p-6"
+            className="mb-6 rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 backdrop-blur-xl sm:p-6 shadow-[var(--card-shadow)]"
           >
             <h2 className="mb-4 flex items-center gap-2 text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">
               <Trophy className="h-6 w-6 text-[var(--brand-gold-text)]" />
@@ -240,7 +240,7 @@ export default function GamificationPage() {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: index * 0.05 }}
-                    className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 text-center transition-colors hover:border-[var(--border-gold)]"
+                    className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-center transition-colors hover:border-[var(--border-gold)] shadow-[var(--card-shadow)]"
                   >
                     <Icon className={`mx-auto mb-2 h-10 w-10 ${config.color}`} />
                     <div className="text-sm font-semibold text-[var(--text-1)]">{config.label}</div>
@@ -258,7 +258,7 @@ export default function GamificationPage() {
           <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-6 rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] backdrop-blur-xl sm:p-6"
+            className="mb-6 rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 backdrop-blur-xl sm:p-6 shadow-[var(--card-shadow)]"
           >
             <h2 className="mb-4 flex items-center gap-2 text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">
               <Target className="h-6 w-6 text-[var(--status-success)]" />
@@ -364,7 +364,7 @@ export default function GamificationPage() {
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] backdrop-blur-xl sm:p-6"
+          className="rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 backdrop-blur-xl sm:p-6 shadow-[var(--card-shadow)]"
         >
           <h2 className="mb-3 flex items-center gap-2 text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">
             <Share2 className="h-6 w-6 text-[#6D28D9]" />

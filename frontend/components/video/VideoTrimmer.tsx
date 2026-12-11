@@ -201,7 +201,7 @@ export function VideoTrimmer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="video-trimmer-title"
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 text-[var(--text-1)] shadow-[var(--shadow-surface)] sm:p-6"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-[var(--text-1)] sm:p-6 shadow-[var(--card-shadow)]"
       >
         <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
           <div className="flex items-center gap-3">

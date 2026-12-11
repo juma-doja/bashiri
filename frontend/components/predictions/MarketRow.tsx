@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { Lock, Check, Bookmark, TrendingUp, Target } from "lucide-react";
+import { Lock, Check, Bookmark, TrendingUp, Target, Ticket } from "lucide-react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Market } from "@/lib/api/predictions";
 import { getConfidenceColor } from "@/lib/confidence-tiers";
@@ -54,7 +54,7 @@ export function MarketRow({ market, onLockedClick, matchId, isSaved = false, onS
       role={market.is_locked ? "button" : undefined}
       tabIndex={market.is_locked ? 0 : undefined}
       aria-label={market.is_locked ? `Fungua soko la ${market.label} kwa PRO` : undefined}
-      className="relative overflow-hidden rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-orange)] focus-visible:outline-offset-2"
+      className="relative overflow-hidden rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] shadow-[var(--card-shadow)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-orange)] focus-visible:outline-offset-2"
       style={{ borderColor: categoryBorder, boxShadow: "var(--shadow-surface)" }}
       whileTap={{ scale: 0.99 }}
       whileHover={{ scale: 1.01, boxShadow: hasHighConfidence ? `0 0 20px ${glowColor}` : "0 8px 20px rgba(32, 33, 31, 0.1)" }}
@@ -119,24 +119,16 @@ export function MarketRow({ market, onLockedClick, matchId, isSaved = false, onS
             </motion.div>
             {matchId && (
               <button
+                type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                aria-label={`${isSaved ? "Ondoa soko" : "Hifadhi soko"} ${market.label}`}
-                className="flex min-h-10 min-w-10 items-center justify-center rounded-lg transition-all hover:scale-105"
-                style={{ 
-                  background: isSaved ? "var(--brand-orange-soft)" : "var(--surface-2)",
-                  border: isSaved ? "1px solid var(--brand-orange)" : "1px solid var(--border-2)"
-                }}
+                aria-pressed={isSaved}
+                aria-label={`${isSaved ? "Ondoa kwenye tiketi" : "Ongeza kwenye tiketi"}: ${market.label}`}
+                title={isSaved ? "Iko kwenye tiketi" : "Ongeza kwenye tiketi"}
+                className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-[11px] font-black transition-all hover:scale-105 ${isSaved ? "bg-[var(--brand-blue-strong)] text-[#FFF8EC]" : "border border-[var(--border-2)] bg-[var(--surface-2)] text-[var(--text-1)]"}`}
               >
-                {isSaving ? (
-                  <div className="w-3 h-3 rounded-full border-2 border-[var(--border-1)] border-t-white animate-spin" />
-                ) : (
-                  <Bookmark 
-                    size={12} 
-                    fill={isSaved ? "var(--brand-orange)" : "none"}
-                    style={{ color: isSaved ? "var(--brand-orange-strong)" : "var(--text-3)" }}
-                  />
-                )}
+                {isSaved ? <Check size={13} /> : <Ticket size={13} />}
+                <span className="hidden sm:inline">{isSaved ? "Kwenye tiketi" : "Tiketi"}</span>
               </button>
             )}
           </div>

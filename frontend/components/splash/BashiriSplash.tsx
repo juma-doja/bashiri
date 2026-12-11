@@ -51,7 +51,7 @@ export function BashiriSplash() {
 
   // Mtumiaji anayerudi ndani ya session hiyo hiyo — hakuna splash tena
   if (alreadySeen) {
-    return <div className="fixed inset-0" style={{ background: "#000000" }} />;
+    return <div className="fixed inset-0" style={{ background: "#1C1712" }} />;
   }
 
   return (
@@ -87,6 +87,7 @@ export function BashiriSplash() {
         loop
         playsInline
         preload="auto"
+        poster="/landing/hero-fans-sm.webp"
         aria-hidden="true"
         className="
           fixed
@@ -108,14 +109,14 @@ export function BashiriSplash() {
       </video>
 
       {/* Semi-transparent overlay to ensure content visibility */}
-      <div className="fixed inset-0 bg-black/40 z-10 pointer-events-none" />
+      <div className="fixed inset-0 z-10 pointer-events-none bg-[linear-gradient(180deg,rgba(28,23,18,0.55)_0%,rgba(28,23,18,0.72)_55%,rgba(28,23,18,0.92)_100%)]" />
 
       {/* Subtle background glow */}
       <div
         className="fixed inset-0 pointer-events-none z-10"
         style={{
           background:
-            "radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.05) 0%, transparent 50%)",
+            "radial-gradient(circle at 50% 30%, rgba(242, 165, 47, 0.05) 0%, transparent 50%)",
         }}
       />
 
@@ -184,7 +185,7 @@ export function BashiriSplash() {
                 fontSize: SPLASH_CONFIG.brandFontSize,
                 letterSpacing: "0.08em",
                 textShadow:
-                  "0 0 30px rgba(212, 175, 55, 0.3)",
+                  "0 0 30px rgba(242, 165, 47, 0.3)",
               }}
             >
               {SPLASH_CONFIG.appName}

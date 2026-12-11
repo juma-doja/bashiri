@@ -60,7 +60,7 @@ const SETTINGS_ITEMS = [
     label: "Admin Panel", 
     href: "/admin/login",
     icon: ShieldAlert,
-    color: "#24358F",
+    color: "#1C1712",
     description: "Access admin dashboard",
     adminOnly: true
   },
@@ -209,12 +209,12 @@ export default function SettingsPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+              <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-3)]">Phone</p>
                 <p className="truncate text-sm font-bold text-[var(--text-1)]">{user?.phone_number || 'N/A'}</p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+              <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-3)]">Username</p>
                 <p className="truncate text-sm font-bold text-[var(--text-1)]">@{user?.username || 'User'}</p>
               </div>

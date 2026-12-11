@@ -164,7 +164,7 @@ export default function MatchRoomPage() {
   if (loading) {
     return (
       <main className="create-flow-page min-h-dvh px-4 pt-safe pt-6 sm:px-5">
-        <div className="mx-auto mt-10 max-w-3xl rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-6 text-center shadow-[var(--shadow-surface)]">
+        <div className="mx-auto mt-10 max-w-3xl rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-6 text-center shadow-[var(--card-shadow)]">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-blue-soft)] border-t-[var(--brand-blue)]" />
           <p role="status" className="mt-4 text-sm font-semibold text-[var(--text-1)]">Inapakia Match Room...</p>
         </div>
@@ -257,7 +257,7 @@ export default function MatchRoomPage() {
 
         <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 sm:px-5">
           {roomState === "upcoming" ? (
-            <section className="my-auto rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] px-5 py-8 text-center shadow-[var(--shadow-surface)]">
+            <section className="my-auto rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-5 py-8 text-center shadow-[var(--card-shadow)]">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-blue-strong)] text-white">
                 <Clock3 size={22} />
               </div>
@@ -284,7 +284,7 @@ export default function MatchRoomPage() {
                     />
                   ))
                 ) : (
-                  <p className="rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-6 text-center text-sm text-[var(--text-2)]">
+                  <p className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-4 py-6 text-center text-sm text-[var(--text-2)] shadow-[var(--card-shadow)]">
                     Hakuna ujumbe wa historia bado.
                   </p>
                 )}
@@ -382,7 +382,7 @@ function ActiveRoomChat({ matchId, initialMessages }: { matchId: number; initial
       <div className="relative min-h-0 flex-1">
         <div ref={messageListRef} aria-label="Mazungumzo ya mechi" className="h-full space-y-3 overflow-y-auto py-4">
           {messages.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-8 text-center text-sm text-[var(--text-2)]">
+            <div className="rounded-3xl border-2 border-dashed border-[var(--card-edge)] bg-[var(--surface-1)] px-4 py-8 text-center text-sm text-[var(--text-2)] shadow-[var(--card-shadow)]">
               Hakuna ujumbe bado. Anzisha mazungumzo ya mechi.
             </div>
           ) : (

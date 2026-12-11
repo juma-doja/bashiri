@@ -1,0 +1,155 @@
+/* BASHIRI landing — motion primitives (palette: espresso ink, amber, warm cream) */
+
+.bl-root {
+  --bl-ink: #1c1712;
+  --bl-ink-2: #2b221b;
+  --bl-amber-2: #e38e2c;
+  --bl-amber: #f2a52f;
+  --bl-cream: #f2ecdf;
+  --bl-green: #15803d;
+  color: var(--text-1);
+}
+
+/* Grain overlay for depth */
+.bl-grain::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes bl-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.bl-marquee { animation: bl-marquee 38s linear infinite; }
+.bl-marquee-fast { animation: bl-marquee 22s linear infinite; }
+.bl-marquee-reverse { animation-direction: reverse; }
+
+@keyframes bl-spin { to { transform: rotate(360deg); } }
+.bl-spin-slow { animation: bl-spin 18s linear infinite; }
+
+@keyframes bl-scan {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+.bl-scan::before {
+  content: "";
+  position: absolute;
+  inset: -10% 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(242, 165, 47, 0.65), transparent);
+  filter: blur(6px);
+  animation: bl-scan 3.8s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+@keyframes bl-pan {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.bl-ink-gradient {
+  background-image: linear-gradient(90deg, #1c1712, #b86a12, #e38e2c, #8a4b0b, #1c1712);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: bl-pan 9s linear infinite;
+}
+
+@keyframes bl-ring { to { --bl-angle: 360deg; } }
+@property --bl-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.bl-ring {
+  background: conic-gradient(from var(--bl-angle), #f2a52f, #1c1712, #e38e2c, #fff8ec, #f2a52f);
+  animation: bl-ring 6s linear infinite;
+}
+
+@keyframes bl-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.bl-float { animation: bl-float 6s ease-in-out infinite; }
+
+@keyframes bl-pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.55); }
+  100% { box-shadow: 0 0 0 12px rgba(21, 128, 61, 0); }
+}
+.bl-live-dot { animation: bl-pulse-dot 1.6s ease-out infinite; }
+
+/* Spotlight that follows the pointer inside a card */
+.bl-spot {
+  position: relative;
+  isolation: isolate;
+}
+.bl-spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(242, 165, 47, 0.22), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+.bl-spot:hover::before { opacity: 1; }
+
+.bl-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(36, 29, 24, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-marquee, .bl-marquee-fast, .bl-spin-slow, .bl-scan::before, .bl-ink-gradient, .bl-ring, .bl-float, .bl-live-dot {
+    animation: none !important;
+  }
+}
+
+/* ── Crave-style motion, Bashiri edition ─────────────────────────────── */
+
+/* Two crossing ribbons */
+@keyframes bl-marquee-r {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+.bl-marquee-r { animation: bl-marquee-r 40s linear infinite; }
+
+/* Slow light rays behind the phones */
+.bl-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(242, 165, 47, 0.22) 0deg 10deg, transparent 10deg 22deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  animation: bl-spin 80s linear infinite;
+}
+
+/* Sliding football-icon pattern */
+@keyframes bl-pattern {
+  from { background-position: 0 0; }
+  to { background-position: 240px 120px; }
+}
+.bl-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%231C1712' stroke-opacity='.07' stroke-width='2'%3E%3Ccircle cx='30' cy='30' r='12'/%3E%3Cpath d='M30 18l4 8-4 4-4-4z'/%3E%3Cpath d='M78 82h22v14H78z'/%3E%3Cpath d='M89 82v14'/%3E%3Cpath d='M80 30l6 6 12-12'/%3E%3C/g%3E%3C/svg%3E");
+  animation: bl-pattern 30s linear infinite;
+}
+
+/* Ticket edge (perforated receipt) */
+.bl-ticket-edge {
+  background: radial-gradient(circle at 10px 0, transparent 7px, #fffaf1 7.5px) 0 0 / 20px 14px repeat-x;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-marquee-r, .bl-rays, .bl-pattern { animation: none !important; }
+}
+
+.bl-amber-gradient {
+  background-image: linear-gradient(90deg, #f2a52f, #ffd27a, #e38e2c, #f2a52f);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: bl-pan 7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .bl-amber-gradient { animation: none !important; } }

@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "materu",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:/Users/lastmateru/Downloads/materu", "run", "dev", "--", "-p", "3100"],
+      "port": 3100
     }
   ]
 }

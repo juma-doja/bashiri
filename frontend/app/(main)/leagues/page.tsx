@@ -125,7 +125,7 @@ function LeaguePickForm({
   if (loading) return <div className="flex justify-center py-8"><LoaderCircle className="animate-spin text-[var(--brand-gold-text)]" /></div>;
 
   return (
-    <form onSubmit={submit} className="rounded-3xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 sm:p-5">
+    <form onSubmit={submit} className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 sm:p-5 shadow-[var(--card-shadow)]">
       <div className="mb-4 flex items-center gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--brand-highlight)] text-[var(--brand-charcoal)]"><Target size={19} /></span>
         <div><h3 className="font-black text-[var(--brand-blue-strong)]">Weka prediction yako</h3><p className="text-xs text-[var(--text-3)]">Lazima iwe kabla ya kickoff · pick moja kwa mechi</p></div>
@@ -370,13 +370,13 @@ export default function PredictionLeaguesPage() {
             <p className="mt-3 text-[10px] leading-relaxed text-[var(--text-3)]">Pick moja kwa mechi, haiwezi kubadilishwa baada ya kutuma, na inafungwa kickoff ikifika.</p>
           </section>
 
-          <form onSubmit={submitJoin} className="rounded-3xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4">
+          <form onSubmit={submitJoin} className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 shadow-[var(--card-shadow)]">
             <div className="mb-3 flex items-center gap-2"><UsersRound size={16} className="text-[var(--brand-blue-strong)]" /><h2 className="text-sm font-black">Jiunge na ligi</h2></div>
             <input value={inviteCode} onChange={(event) => setInviteCode(event.target.value)} placeholder="Bandika invite code" className="w-full rounded-xl border border-[var(--border-1)] bg-[var(--surface-2)] px-3 py-3 text-xs text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)] focus:border-amber-300/40" />
             <button disabled={busy || !inviteCode.trim()} className="mt-2 min-h-10 w-full rounded-xl border border-[var(--border-1)] text-xs font-bold text-[var(--text-1)] disabled:opacity-60">Jiunge na marafiki</button>
           </form>
 
-          <section className="rounded-3xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4">
+          <section className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 shadow-[var(--card-shadow)]">
             <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-black">Ligi zangu</h2><button type="button" aria-label="Refresh ligi" onClick={() => void refreshLeagues()} className="rounded-full p-1.5 text-[var(--text-3)] hover:bg-[var(--surface-1)]"><RefreshCw size={14} /></button></div>
             {loading ? <div className="flex justify-center py-5"><LoaderCircle className="animate-spin text-[var(--brand-gold-text)]" /></div>
               : leagues.length === 0 ? <p className="py-3 text-xs leading-relaxed text-[var(--text-3)]">Bado hujajiunga na ligi. Tengeneza ya kwanza au bandika invite code ya rafiki.</p>
@@ -403,7 +403,7 @@ export default function PredictionLeaguesPage() {
           {error && <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-red-300/15 bg-red-500/[0.06] px-4 py-3 text-xs text-[var(--status-danger)]"><span>{error}</span><button type="button" onClick={() => setError("")}>×</button></div>}
 
           {!selected || !detail ? (
-            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[28px] border border-dashed border-[var(--border-1)] bg-[var(--surface-1)] px-6 text-center">
+            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[28px] border-2 border-dashed border-[var(--card-edge)] bg-[var(--surface-1)] px-6 text-center shadow-[var(--card-shadow)]">
               <span className="grid h-16 w-16 place-items-center rounded-3xl bg-[var(--brand-highlight)] text-[var(--brand-charcoal)]"><Trophy size={28} /></span>
               <h2 className="mt-5 text-xl font-black">Ligi yako, ushindani wako</h2>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--text-3)]">Tengeneza ligi ya marafiki kisha share invite. Kila mtu anaweka pick kabla ya kickoff; backend hutumia score ya mechi na soko lilelile la uthibitishaji.</p>

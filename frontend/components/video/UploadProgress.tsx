@@ -27,7 +27,7 @@ export function UploadProgress({ progress, status, error, onClose }: UploadProgr
         aria-modal="true"
         aria-labelledby="mic-upload-status"
         aria-live="polite"
-        className="w-full max-w-sm rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-6 text-[var(--text-1)] shadow-[var(--shadow-surface)] sm:p-8"
+        className="w-full max-w-sm rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-6 text-[var(--text-1)] sm:p-8 shadow-[var(--card-shadow)]"
       >
         <div className="mb-5 flex justify-center">
           <div

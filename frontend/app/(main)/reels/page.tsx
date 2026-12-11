@@ -173,7 +173,7 @@ function ReelCard({
           type="button"
           onClick={() => onLike(post)}
           aria-label={post.user_liked ? "Toa like" : "Like"}
-          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold transition-colors hover:bg-white/10"
+          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold transition-colors hover:bg-[var(--surface-2)]"
           style={{ color: post.user_liked ? "#FFB3C4" : "#FFFFFF" }}
         >
           <Heart size={20} fill={post.user_liked ? "currentColor" : "none"} />
@@ -183,7 +183,7 @@ function ReelCard({
           type="button"
           onClick={() => onComment(post)}
           aria-label="Fungua maoni"
-          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
+          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-white transition-colors hover:bg-[var(--surface-2)]"
         >
           <MessageCircle size={20} />
           <span>{post.comments_count}</span>
@@ -192,7 +192,7 @@ function ReelCard({
           type="button"
           onClick={() => onShare(post)}
           aria-label="Share post"
-          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
+          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-white transition-colors hover:bg-[var(--surface-2)]"
         >
           <Share2 size={20} />
           <span>{post.shares_count}</span>
@@ -279,7 +279,7 @@ function CreateReelModal({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 25 }}
         onSubmit={submit}
-        className="max-h-[92svh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[var(--border-2)] bg-[var(--surface-1)] p-5 text-[var(--text-1)] shadow-[var(--shadow-surface)] sm:rounded-[28px] sm:p-6"
+        className="max-h-[92svh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 text-[var(--text-1)] sm:rounded-[28px] sm:p-6 shadow-[var(--card-shadow)]"
       >
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -592,7 +592,7 @@ export default function ReelsPage() {
       <div className="mx-auto grid max-w-7xl gap-7 px-3 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)_minmax(220px,280px)] lg:pt-7">
         <aside className="hidden lg:block">
           <div className="sticky top-28 space-y-5">
-            <section className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]">
+            <section className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 shadow-[var(--card-shadow)]">
               <div className="mb-4 flex items-center gap-2"><Radio size={16} className="text-[var(--status-success)]" /><h2 className="text-sm font-black text-[var(--brand-blue-strong)]">Live pulse</h2></div>
               {liveMatches.length === 0 ? <p className="text-xs leading-relaxed text-[var(--text-2)]">Hakuna mechi inayoendelea kwa sasa. Mechi za live zitaonekana hapa moja kwa moja.</p>
                 : <div className="space-y-2">{liveMatches.slice(0, 5).map((match) => (
@@ -605,7 +605,7 @@ export default function ReelsPage() {
             </section>
 
             {trendingTags.length > 0 && (
-              <section className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]">
+              <section className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 shadow-[var(--card-shadow)]">
                 <h2 className="mb-3 text-sm font-black text-[var(--brand-blue-strong)]">Trending kwa jamii</h2>
                 <div className="flex flex-wrap gap-2">{trendingTags.map((tag) => <span key={tag} className="rounded-full border border-[var(--border-gold)] bg-[var(--surface-nav)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--brand-blue-strong)]">{tag}</span>)}</div>
               </section>
@@ -673,7 +673,7 @@ export default function ReelsPage() {
               <p className="mt-1 text-xs leading-relaxed text-[var(--text-2)]">Post screenshot, picha au video fupi hadi sekunde 60.</p>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-black text-[var(--brand-blue)]">Create a Reel <ArrowUpRight size={14} /></span>
             </button>
-            <section className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]">
+            <section className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 shadow-[var(--card-shadow)]">
               <div className="flex items-center gap-2"><Trophy size={15} className="text-[var(--brand-gold-text)]" /><h2 className="text-sm font-black text-[var(--brand-blue-strong)]">Community actions</h2></div>
               <p className="mt-2 text-xs leading-relaxed text-[var(--text-2)]">Like, comment na share post. Creator na jamii wanaweza kuendelea na story ya kila mechi.</p>
             </section>

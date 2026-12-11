@@ -278,7 +278,7 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
                 </div>
                 <div className="w-full bg-[var(--surface-2)] rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-blue-500 to-purple-500 h-full"
+                    className="bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] h-full"
                     style={{ width: `${market.accuracy}%` }}
                   />
                 </div>

@@ -1203,7 +1203,10 @@ class OddsListView(APIView):
             return Response(cached_data)
         
         # Build query
-        queryset = OddsBookmaker.objects.select_related(
+        from .free_odds_service import FREE_ODDS_PROVIDER
+
+        # Real market prices only — legacy/synthetic rows are never shown to users.
+        queryset = OddsBookmaker.objects.filter(bookmaker_name=FREE_ODDS_PROVIDER).select_related(
             "match", "match__league", "match__home_team", "match__away_team"
         )
         
@@ -1249,7 +1252,10 @@ class MatchOddsView(APIView):
         except Match.DoesNotExist:
             return Response({"detail": "Match not found"}, status=404)
         
-        queryset = OddsBookmaker.objects.filter(match=match).select_related(
+        from .free_odds_service import FREE_ODDS_PROVIDER
+
+        # Real market prices only — legacy/synthetic rows are never shown to users.
+        queryset = OddsBookmaker.objects.filter(match=match, bookmaker_name=FREE_ODDS_PROVIDER).select_related(
             "match", "match__league", "match__home_team", "match__away_team"
         ).order_by("-last_updated")
         
@@ -1260,7 +1266,7 @@ class MatchOddsView(APIView):
         # Include odds history (last 10 updates)
         from .models import OddsUpdate
         history = OddsUpdate.objects.filter(
-            bookmaker_odds__match=match
+            bookmaker_odds__match=match, bookmaker_odds__bookmaker_name=FREE_ODDS_PROVIDER
         ).select_related("bookmaker_odds").order_by("-timestamp")[:10]
         
         # Simple history serialization
@@ -1309,7 +1315,9 @@ class BookmakersView(APIView):
             return Response(cached_data)
         
         # Get unique bookmakers and their leagues
-        bookmakers = OddsBookmaker.objects.values(
+        from .free_odds_service import FREE_ODDS_PROVIDER
+
+        bookmakers = OddsBookmaker.objects.filter(bookmaker_name=FREE_ODDS_PROVIDER).values(
             "bookmaker_name"
         ).distinct().order_by("bookmaker_name")
         

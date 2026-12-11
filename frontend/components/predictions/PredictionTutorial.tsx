@@ -120,7 +120,7 @@ export function PredictionTutorial({ onClose }: PredictionTutorialProps) {
                   <h3 className="font-semibold text-[var(--brand-blue-strong)]">1. AI inakadiria nini?</h3>
                 </div>
                 <p className="text-sm leading-relaxed text-[var(--text-2)]">
-                  Bashiri hutumia modeli ya adaptive Poisson na takwimu za timu/mechi zilizopo kukadiria matokeo yanayowezekana. Markets nyingi hutokana na score matrix hiyo hiyo. Asilimia ni uwezekano uliokadiriwa na modeli—si ahadi, uhakika wa matokeo, wala pendekezo la kuweka pesa.
+                  Bashiri huchambua takwimu za timu na mechi zilizopita, kisha hulinganisha na bei za kampuni za ubashiri ili kukadiria kila matokeo yanayowezekana. Asilimia ni makadirio ya nafasi — si ahadi, si uhakika wa matokeo, wala si ushauri wa kuweka pesa.
                 </p>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {CONFIDENCE_GUIDE.map(([range, label]) => (

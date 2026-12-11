@@ -8,7 +8,7 @@ import {
 import { BashiriButton } from "@/components/ui/Button";
 import { Plus, X, Trash2, Upload, ArrowLeft, AlertCircle, ImageOff } from "lucide-react";
 
-const DEFAULT_ACCENT = "#FFD400";
+const DEFAULT_ACCENT = "#F2A52F";
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 type SlideForm = {

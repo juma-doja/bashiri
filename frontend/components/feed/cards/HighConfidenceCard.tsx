@@ -27,7 +27,7 @@ export function HighConfidenceCard({ data, matchId, isSelectMode = false, select
   const kickoffIsValid = !Number.isNaN(kickoff.getTime());
 
   return (
-    <article className={`h-full overflow-hidden rounded-xl border bg-[var(--surface-1)] transition-colors ${selected ? "border-[var(--status-success)]" : "border-[var(--border-1)] hover:border-[var(--border-1)]"}`}>
+    <article className={`h-full overflow-hidden rounded-3xl border-2 bg-[var(--surface-1)] shadow-[var(--card-shadow)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--card-shadow-hover)] ${selected ? "border-[var(--status-success)]" : "border-[var(--card-edge)]"}`}>
       <div className="flex items-start justify-between gap-4 border-b border-[var(--border-1)] px-5 py-4">
         <div className="min-w-0">
           <p className="truncate text-[10px] font-bold uppercase tracking-[0.13em] text-[var(--text-3)]">{match.league}</p>

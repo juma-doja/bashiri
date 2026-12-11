@@ -70,7 +70,7 @@ export function AuthRequiredSheet() {
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
-            className="w-full max-w-md rounded-3xl border border-[var(--border-1)] bg-[var(--surface-1)] p-6 text-[var(--text-1)] shadow-[var(--shadow-surface)]"
+            className="w-full max-w-md rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-6 text-[var(--text-1)] shadow-[var(--card-shadow)]"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"

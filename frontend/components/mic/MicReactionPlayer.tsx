@@ -1,117 +1,133 @@
 "use client";
+
 import Image from "next/image";
-import { useState } from "react";
-import { MicReaction, voteOnReaction } from "@/lib/api/mic";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
+import { Play, Share2, Trophy } from "lucide-react";
+import { MicReaction } from "@/lib/api/mic";
 import { ReportButton } from "@/components/report/ReportButton";
-import { Share2 } from "lucide-react";
 
 const MOOD_EMOJI: Record<string, string> = {
   FUNNY: "😂", FIRE: "🔥", ANGRY: "😡", RESPECT: "👏", SHOCK: "🤯", PAIN: "💔",
 };
-const REACTIONS = [
-  { key: "LAUGH", emoji: "😂" }, { key: "FIRE", emoji: "🔥" }, { key: "CLAP", emoji: "👏" },
-  { key: "HUNDRED", emoji: "💯" }, { key: "ROFL", emoji: "🤣" },
-];
+const REACTION_EMOJI: Record<string, string> = { LAUGH: "😂", FIRE: "🔥", CLAP: "👏", HUNDRED: "💯", ROFL: "🤣" };
 
-export function MicReactionPlayer({ reaction }: { reaction: MicReaction }) {
-  const [voted, setVoted] = useState(reaction.user_voted);
-  const [voteCount, setVoteCount] = useState(reaction.vote_count);
-  const [voteBreakdown, setVoteBreakdown] = useState(reaction.vote_breakdown ?? {});
-  const [voteSubmitting, setVoteSubmitting] = useState(false);
-  const [voteError, setVoteError] = useState<string | null>(null);
+function compact(n: number) {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+  return String(n);
+}
 
-  async function handleReact(emoji: string) {
-    if (voted || voteSubmitting) return;
-    setVoteSubmitting(true);
-    setVoteError(null);
-    try {
-      await voteOnReaction(reaction.id, emoji);
-      setVoted(true);
-      setVoteCount((prev) => prev + 1);
-      setVoteBreakdown((prev) => ({
-        ...prev,
-        [emoji]: (prev[emoji] || 0) + 1,
-      }));
-    } catch (error) {
-      console.error("Failed to vote on Mic reaction:", error);
-      setVoteError(error instanceof Error ? error.message : "Imeshindwa kutuma reaction. Jaribu tena.");
-    } finally {
-      setVoteSubmitting(false);
-    }
-  }
+/**
+ * Grid tile: silent looping preview (when on screen / hovered), no browser
+ * controls, tap opens the full-screen feed at this video.
+ */
+export function MicReactionPlayer({ reaction, onOpen, index = 0 }: { reaction: MicReaction; onOpen?: (id: number) => void; index?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const inView = useInView(ref, { amount: 0.6 });
+  const [hover, setHover] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  function handleShare() {
-    const shareText = `🏆 Angalia video hii ya @${reaction.username} kwenye Bashiri AI! ${MOOD_EMOJI[reaction.mood] ?? "🎥"}\n\n🔥 Vote zaidi ya ${voteCount}!\n\n👉 Tazama hapa: ${window.location.href}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank", "noopener,noreferrer");
+  const topReactions = Object.entries(reaction.vote_breakdown ?? {})
+    .filter(([, c]) => c > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const isTouch = typeof window !== "undefined" && window.matchMedia("(hover: none)").matches;
+    const shouldPlay = isTouch ? inView : hover;
+    if (shouldPlay) void v.play().catch(() => undefined);
+    else v.pause();
+  }, [inView, hover]);
+
+  function share(e: React.MouseEvent) {
+    e.stopPropagation();
+    const url = `${window.location.origin}/match/${reaction.match}/mic?mode=full&v=${reaction.id}`;
+    const text = `${MOOD_EMOJI[reaction.mood] ?? "🎥"} Angalia video ya @${reaction.username} kwenye Bashiri Mic`;
+    if (navigator.share) void navigator.share({ title: "Bashiri Mic", text, url }).catch(() => undefined);
+    else window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener,noreferrer");
   }
 
   return (
-    <article className="relative overflow-hidden rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] shadow-[var(--shadow-surface)]">
-      {reaction.is_fan_of_match && (
-        <div className="px-4 py-2 text-center text-xs font-black text-[var(--text-1)]" style={{ background: "var(--brand-blue-strong)" }}>
-          🏆 FAN OF THE MATCH
-        </div>
-      )}
-      <div className="relative">
-        <video src={reaction.video_url} controls playsInline className="aspect-[9/16] w-full bg-black object-cover" />
-        <div className="absolute top-3 left-3 z-10 flex gap-2">
-          <button
-            type="button"
-            onClick={handleShare}
-            aria-label="Shiriki video kupitia WhatsApp"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-[var(--status-success)]/90 text-white shadow-sm transition-colors hover:bg-[var(--status-success)]"
-            title="Share to WhatsApp"
-          >
-            <Share2 size={15} />
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(index, 8) * 0.04, type: "spring", stiffness: 260, damping: 24 }}
+      whileHover={{ y: -4 }}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onClick={() => onOpen?.(reaction.id)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen?.(reaction.id); } }}
+      aria-label={`Fungua video ya @${reaction.username}`}
+      className="group relative aspect-[9/16] cursor-pointer overflow-hidden rounded-[22px] border-2 border-[var(--card-edge)] bg-[#1C1712] shadow-[var(--card-shadow)] outline-none transition-shadow hover:shadow-[var(--card-shadow-hover)] focus-visible:ring-4 focus-visible:ring-[var(--brand-highlight)]"
+    >
+      <video
+        ref={videoRef}
+        src={`${reaction.video_url}#t=0.1`}
+        poster={reaction.thumbnail_url || undefined}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        onLoadedData={() => setReady(true)}
+        className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${ready ? "opacity-100" : "opacity-80"}`}
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(28,23,18,0.45)_0%,transparent_28%,transparent_55%,rgba(28,23,18,0.92)_100%)]" />
+
+      {/* top bar */}
+      <div className="absolute inset-x-2 top-2 z-10 flex items-start justify-between gap-2">
+        {reaction.is_fan_of_match ? (
+          <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#1C1712] bg-[var(--brand-highlight)] px-2 py-0.5 text-[10px] font-black text-[#1C1712]">
+            <Trophy size={11} /> FAN WA MECHI
+          </span>
+        ) : (
+          <span className="rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
+            {reaction.team_side === "HOME" ? "🏠 Nyumbani" : reaction.team_side === "AWAY" ? "✈️ Ugenini" : "⚽ Shabiki"}
+          </span>
+        )}
+        <div className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <button type="button" onClick={share} aria-label="Shiriki video" className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition hover:bg-black/65">
+            <Share2 size={14} />
           </button>
           <ReportButton contentType="MIC_REACTION" objectId={reaction.id} />
         </div>
       </div>
-      <div className="p-4">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            {reaction.avatar_url ? (
-              <Image
-                src={reaction.avatar_url}
-                alt={reaction.username}
-                width={32}
-                height={32}
-                unoptimized
-                className="h-8 w-8 shrink-0 rounded-full border border-[var(--border-2)] object-cover"
-              />
-            ) : (
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--brand-blue)] text-xs font-bold text-white">
-                {reaction.username.charAt(0).toUpperCase()}
-              </div>
-            )}
-            <p className="max-w-[120px] truncate text-sm font-bold text-[var(--text-1)]">@{reaction.username}</p>
-            <span className="text-xl" aria-label={reaction.mood}>{MOOD_EMOJI[reaction.mood] ?? "🎥"}</span>
+
+      {/* centre play hint */}
+      <span aria-hidden className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+        <Play size={24} className="translate-x-0.5 fill-current" />
+      </span>
+
+      {/* bottom info */}
+      <div className="absolute inset-x-3 bottom-3 z-10">
+        {topReactions.length > 0 && (
+          <div className="mb-2 flex flex-wrap gap-1">
+            {topReactions.map(([key, count]) => (
+              <span key={key} className="rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-black text-[#1C1712]">
+                {REACTION_EMOJI[key] ?? "⭐"} {compact(count)}
+              </span>
+            ))}
           </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <span className="rounded-full bg-[var(--surface-2)] px-2 py-1 text-xs font-bold text-[var(--text-2)]" aria-label={`${voteCount} votes`}>
-              {voteCount}
+        )}
+        <div className="flex items-center gap-2">
+          {reaction.avatar_url ? (
+            <Image src={reaction.avatar_url} alt="" width={28} height={28} unoptimized className="h-7 w-7 shrink-0 rounded-full border-2 border-white object-cover" />
+          ) : (
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[var(--brand-highlight)] text-[11px] font-black text-[#1C1712]">
+              {reaction.username.charAt(0).toUpperCase()}
             </span>
-          </div>
+          )}
+          <span className="min-w-0 flex-1 truncate text-xs font-black text-white drop-shadow">@{reaction.username}</span>
+          <span className="text-lg leading-none" aria-label={reaction.mood}>{MOOD_EMOJI[reaction.mood] ?? "🎥"}</span>
         </div>
-        <div className="flex items-start justify-between gap-1">
-          {REACTIONS.map((r) => (
-            <div key={r.key} className="flex min-w-0 flex-col items-center gap-1">
-              <button
-                type="button"
-                onClick={() => handleReact(r.key)}
-                disabled={voted || voteSubmitting}
-                aria-label={`Piga kura ${r.emoji}`}
-                aria-pressed={voted}
-                className="rounded-xl p-2 text-xl transition-colors hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {r.emoji}
-              </button>
-              <span className="text-xs font-bold text-[var(--text-3)]">{voteBreakdown[r.key] ?? 0}</span>
-            </div>
-          ))}
-        </div>
-        {voteError && <p role="alert" className="mt-3 text-xs font-medium text-[var(--status-danger)]">{voteError}</p>}
+        <p className="mt-1 text-[10px] font-bold text-white/80">{compact(reaction.vote_count)} reactions · {Math.round(reaction.duration_seconds || 0)}s</p>
       </div>
-    </article>
+    </motion.div>
   );
 }

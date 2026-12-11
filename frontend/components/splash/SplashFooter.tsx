@@ -32,9 +32,9 @@ export function SplashFooter() {
         "
         style={{
           background:
-            "rgba(212, 175, 55, 0.1)",
+            "rgba(242, 165, 47, 0.1)",
           border:
-            "1px solid rgba(212, 175, 55, 0.2)",
+            "1px solid rgba(242, 165, 47, 0.2)",
         }}
       >
         <span className="text-xs">⚽</span>

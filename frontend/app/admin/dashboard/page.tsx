@@ -90,7 +90,7 @@ export default function AdminDashboardPage() {
   const toneClasses: Record<string, string> = {
     mint: "text-white bg-[#15803D] border-[#15803D]",
     blue: "text-white bg-[#1D4ED8] border-[#1D4ED8]",
-    gold: "text-[#151713] bg-[#FFD400] border-[#E0B800]",
+    gold: "text-[#1C1712] bg-[#F2A52F] border-[#E38E2C]",
     coral: "text-white bg-[#DC2626] border-[#DC2626]",
   };
 

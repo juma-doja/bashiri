@@ -45,7 +45,7 @@ export function getVerifiedBadges(performance: TipPerformance): Badge[] {
       icon: Target,
       label: `${performance.market_specialization.market} Specialist`,
       color: 'text-[#6D28D9]',
-      bgColor: 'bg-purple-500/20',
+      bgColor: 'bg-[var(--brand-blue-strong)]/20',
       description: `${performance.market_specialization.accuracy}% accuracy in ${performance.market_specialization.market}`,
     })
   }

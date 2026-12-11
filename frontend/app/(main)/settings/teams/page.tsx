@@ -74,7 +74,7 @@ export default function FavoriteTeamsPage() {
             [1, 2, 3].map((i) => <CardSkeleton key={i} />)
           ) : (
             leagues.map((league) => (
-              <div key={league.id} className="rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)] sm:p-5">
+              <div key={league.id} className="rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 sm:p-5 shadow-[var(--card-shadow)]">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <p className="text-sm font-bold uppercase tracking-[0.18em] text-[var(--text-2)]">
                     {league.name}

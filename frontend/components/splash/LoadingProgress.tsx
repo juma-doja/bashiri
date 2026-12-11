@@ -42,7 +42,7 @@ export function LoadingProgress({ progress, loadingMessage, error, onRetry }: Lo
           className="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 hover:scale-105 active:scale-95"
           style={{
             background: SPLASH_CONFIG.primaryGold,
-            color: "#000000",
+            color: "#1C1712",
           }}
         >
           Retry

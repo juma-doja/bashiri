@@ -266,7 +266,7 @@ export default function TipsPage() {
           </div>
           
           {showLeaderboard && (
-            <div className="mt-4 rounded-[24px] border border-[var(--border-1)] bg-[var(--surface-1)] p-3 shadow-[var(--shadow-surface)] sm:p-4">
+            <div className="mt-4 rounded-[24px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 sm:p-4 shadow-[var(--card-shadow)]">
               <TipstersLeaderboard />
             </div>
           )}

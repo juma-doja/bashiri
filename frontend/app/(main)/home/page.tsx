@@ -326,7 +326,7 @@ export default function HomePage() {
               </button>
             </div>
             {reelPreviewLoading ? (
-              <p role="status" className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] px-5 py-6 text-sm text-[var(--text-2)]">
+              <p role="status" className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-5 py-6 text-sm text-[var(--text-2)] shadow-[var(--card-shadow)]">
                 Inapakia moments za jamii...
               </p>
             ) : reelPreviewError ? (

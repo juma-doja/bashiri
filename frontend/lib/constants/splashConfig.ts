@@ -15,14 +15,14 @@ export const SPLASH_CONFIG = {
   progressAnimationDuration: 1,
 
   // Color palette
-  backgroundColor: "#000000",
-  primaryGold: "#D4AF37",
-  secondaryGold: "#CFAF7B",
-  aiGreen: "#00FF87",
-  white: "#FFFFFF",
-  textSecondary: "rgba(255, 255, 255, 0.7)",
-  surface: "rgba(255, 255, 255, 0.03)",
-  surfaceBorder: "rgba(255, 255, 255, 0.08)",
+  backgroundColor: "#1C1712",
+  primaryGold: "#F2A52F",
+  secondaryGold: "#E38E2C",
+  aiGreen: "#22C55E",
+  white: "#FFF8EC",
+  textSecondary: "rgba(255, 248, 236, 0.8)",
+  surface: "rgba(255, 248, 236, 0.07)",
+  surfaceBorder: "rgba(255, 248, 236, 0.16)",
 
   // Typography
   brandFontSize: "clamp(2rem, 8vw, 3rem)",

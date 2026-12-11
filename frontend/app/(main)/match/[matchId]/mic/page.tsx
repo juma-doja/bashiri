@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Clock, Grid, Maximize2, Mic, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp, Clock, Grid, Maximize2, Mic, X } from "lucide-react";
 import { BashiriButton } from "@/components/ui/Button";
 import { MatchHubTabs } from "@/components/match-hub/MatchHubTabs";
 import { DerbyThemeProvider } from "@/components/match-hub/DerbyThemeProvider";
@@ -47,6 +47,10 @@ export default function BashiriMicPage() {
   const [retryKey, setRetryKey] = useState(0);
   const [showWaitModal, setShowWaitModal] = useState(false);
   const [visibleReactionId, setVisibleReactionId] = useState<number | null>(null);
+  const [muted, setMuted] = useState(true);
+  const targetVideoId = Number(searchParams.get("v")) || null;
+  const maxVotes = reactions.reduce((m, r) => Math.max(m, r.vote_count), 0);
+  const visibleIndex = Math.max(0, reactions.findIndex((r) => r.id === visibleReactionId));
   const fullFeedRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -97,17 +101,43 @@ export default function BashiriMicPage() {
           if (Number.isSafeInteger(reactionId) && reactionId > 0) handleInView(reactionId);
         }
       },
-      { root, threshold: 0.6 },
+      { root, threshold: 0.75 },
     );
 
     root.querySelectorAll("[data-reaction-id]").forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, [handleInView, layoutMode, reactions]);
 
-  function updateLayoutMode(mode: LayoutMode) {
-    const query = mode === "full" ? "?mode=full" : "";
+  function updateLayoutMode(mode: LayoutMode, videoId?: number) {
+    const query = mode === "full" ? `?mode=full${videoId ? `&v=${videoId}` : ""}` : "";
     router.replace(`/match/${matchId}/mic${query}`, { scroll: false });
   }
+
+  // Land on the tapped / shared video when the full feed opens
+  useEffect(() => {
+    if (layoutMode !== "full" || !targetVideoId || reactions.length === 0) return;
+    const root = fullFeedRef.current;
+    const el = root?.querySelector<HTMLElement>(`[data-reaction-id="${targetVideoId}"]`);
+    if (root && el) root.scrollTo({ top: el.offsetTop, behavior: "instant" as ScrollBehavior });
+  }, [layoutMode, targetVideoId, reactions.length]);
+
+  const stepFeed = useCallback((dir: 1 | -1) => {
+    const root = fullFeedRef.current;
+    if (!root) return;
+    root.scrollBy({ top: dir * root.clientHeight, behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    if (layoutMode !== "full") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); stepFeed(1); }
+      if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); stepFeed(-1); }
+      if (e.key === "m") setMuted((m) => !m);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [layoutMode, stepFeed]);
 
   function handlePostClick() {
     if (!requireAuth("Post video yako — kuwa nyota wa Bashiri Mic!")) return;
@@ -129,7 +159,7 @@ export default function BashiriMicPage() {
   if (loading) {
     return (
       <main className="create-flow-page min-h-dvh px-4 pt-safe pt-6 sm:px-5">
-        <div className="mx-auto mt-10 max-w-3xl rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-6 text-center shadow-[var(--shadow-surface)]">
+        <div className="mx-auto mt-10 max-w-3xl rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-6 text-center shadow-[var(--card-shadow)]">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-blue-soft)] border-t-[var(--brand-blue)]" />
           <p role="status" className="mt-4 text-sm font-semibold text-[var(--text-1)]">Inapakia Bashiri Mic...</p>
         </div>
@@ -159,7 +189,7 @@ export default function BashiriMicPage() {
 
   return (
     <DerbyThemeProvider matchId={matchId}>
-      <main className={layoutMode === "full" ? "relative flex h-dvh flex-col overflow-hidden bg-[var(--surface-0)]" : "create-flow-page min-h-dvh"}>
+      <main className={layoutMode === "full" ? "fixed inset-0 z-40 flex flex-col overflow-hidden bg-[#0E0B08]" : "create-flow-page min-h-dvh pb-28"}>
         {layoutMode === "grid" ? (
           <>
             <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pt-safe pt-6 pb-4 sm:px-5">
@@ -208,15 +238,11 @@ export default function BashiriMicPage() {
                     return (
                       <div
                         key={mood}
-                        className="rounded-2xl border p-3 text-center"
-                        style={{
-                          background: `color-mix(in srgb, ${config.color} 8%, var(--surface-1))`,
-                          borderColor: `color-mix(in srgb, ${config.color} 25%, var(--surface-1))`,
-                        }}
+                        className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 text-center shadow-[0_4px_0_0_#1C1712]"
                       >
-                        <p className="text-lg" aria-hidden="true">{config.emoji}</p>
-                        <p className="text-[10px] font-semibold text-[var(--text-2)]">{config.label}</p>
-                        <p className="mt-1 text-xs font-black" style={{ color: config.color }}>{Math.round(percentage)}%</p>
+                        <p className="text-2xl" aria-hidden="true">{config.emoji}</p>
+                        <p className="text-[11px] font-bold text-[var(--text-1)]">{config.label}</p>
+                        <p className="mt-1 text-base font-black" style={{ color: config.color }}>{Math.round(percentage)}%</p>
                         <div
                           role="progressbar"
                           aria-label={`${config.label}: ${Math.round(percentage)}%`}
@@ -255,7 +281,7 @@ export default function BashiriMicPage() {
 
             <section aria-label="Video za Bashiri Mic" className="mx-auto w-full max-w-6xl px-4 pb-8 md:px-6 lg:px-8">
               {reactions.length === 0 ? (
-                <div className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-10 text-center shadow-[var(--shadow-surface)]">
+                <div className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-4 py-10 text-center shadow-[var(--card-shadow)]">
                   <p className="text-sm font-semibold text-[var(--text-2)]">{EMPTY_FEED_MESSAGES[teamFilter]}</p>
                   {canPostNow && (
                     <p className="mt-1 text-xs text-[var(--text-3)]">
@@ -268,43 +294,62 @@ export default function BashiriMicPage() {
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                  {reactions.map((reaction) => <MicReactionPlayer key={reaction.id} reaction={reaction} />)}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {reactions.map((reaction, i) => <MicReactionPlayer key={reaction.id} reaction={reaction} index={i} onOpen={(id) => updateLayoutMode("full", id)} />)}
                 </div>
               )}
             </section>
           </>
         ) : (
           <>
-            <div className="absolute inset-x-4 top-4 z-30 flex items-center justify-between">
+            <div className="absolute inset-x-3 z-30 flex items-center justify-between gap-2" style={{ top: "calc(env(safe-area-inset-top, 0px) + 14px)" }}>
               <button
                 type="button"
                 onClick={() => updateLayoutMode("grid")}
                 aria-label="Rudi kwenye gridi"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-transparent bg-[var(--brand-blue-strong)] text-white shadow-[var(--shadow-surface)]"
+                className="flex h-11 items-center gap-2 rounded-2xl border-2 border-[#1C1712] bg-[#FFF8EC] px-3 text-sm font-black text-[#1C1712] shadow-[0_4px_0_0_#1C1712]"
               >
-                <Grid size={20} />
+                <Grid size={18} /> <span className="hidden sm:inline">Gridi</span>
               </button>
-              <BashiriButton size="md" onClick={handlePostClick}>🎤 Post</BashiriButton>
+              <p className="flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-[#F2A52F] backdrop-blur">
+                <Mic size={14} /> Bashiri Mic
+              </p>
+              <button
+                type="button"
+                onClick={handlePostClick}
+                className="flex h-11 items-center gap-1.5 rounded-2xl border-2 border-[#1C1712] bg-[var(--brand-highlight)] px-4 text-sm font-black text-[#1C1712] shadow-[0_4px_0_0_#1C1712]"
+              >
+                🎤 Post
+              </button>
             </div>
+            {reactions.length > 1 && (
+              <div className="absolute right-6 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-3 lg:flex">
+                <button type="button" onClick={() => stepFeed(-1)} aria-label="Video iliyopita" className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#1C1712] bg-[#FFF8EC] text-[#1C1712] shadow-[0_4px_0_0_#000]"><ChevronUp size={22} /></button>
+                <button type="button" onClick={() => stepFeed(1)} aria-label="Video inayofuata" className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#1C1712] bg-[#FFF8EC] text-[#1C1712] shadow-[0_4px_0_0_#000]"><ChevronDown size={22} /></button>
+              </div>
+            )}
             <div
               ref={fullFeedRef}
-              className="mic-full-feed snap-y-mandatory min-h-0 flex-1 overflow-y-auto"
-              style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+              className="mic-full-feed h-full min-h-0 flex-1 overflow-y-auto"
+              style={{ scrollSnapType: "y mandatory", overscrollBehaviorY: "contain", scrollbarWidth: "none" }}
             >
               {reactions.length === 0 ? (
                 <div className="flex h-full items-center justify-center px-4">
-                  <p role="status" className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] px-5 py-4 text-center text-sm text-[var(--text-2)]">
+                  <p role="status" className="rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-5 py-4 text-center text-sm text-[var(--text-2)] shadow-[var(--card-shadow)]">
                     {EMPTY_FEED_MESSAGES[teamFilter]}
                   </p>
                 </div>
               ) : (
-                reactions.map((reaction) => (
+                reactions.map((reaction, i) => (
                   <MicReactionFullView
                     key={reaction.id}
+                    near={Math.abs(i - visibleIndex) <= 1}
                     reaction={reaction}
                     isInView={visibleReactionId === reaction.id}
                     onInView={handleInView}
+                    muted={muted}
+                    onToggleMute={() => setMuted((m) => !m)}
+                    maxVotes={maxVotes}
                   />
                 ))
               )}
@@ -328,7 +373,7 @@ export default function BashiriMicPage() {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="w-full max-w-md rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-6 shadow-[var(--shadow-surface)]"
+                className="w-full max-w-md rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-6 shadow-[var(--card-shadow)]"
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="mb-6 flex items-center justify-between gap-3">

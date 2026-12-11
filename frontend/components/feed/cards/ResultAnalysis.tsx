@@ -45,7 +45,7 @@ export function ResultAnalysis({ data }: ResultAnalysisProps) {
   const displayAnalysis = analysis || defaultAnalysis;
 
   return (
-    <div className="bg-[var(--surface-1)] rounded-2xl p-4 border border-[var(--border-1)]">
+    <div className="bg-[var(--surface-1)] rounded-2xl p-4 border-2 border-[var(--card-edge)] shadow-[var(--card-shadow)]">
       <div className="flex items-center gap-2 mb-3">
         {was_correct ? (
           <CheckCircle size={18} className="text-[var(--status-success)]" />

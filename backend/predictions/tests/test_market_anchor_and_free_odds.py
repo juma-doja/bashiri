@@ -202,3 +202,38 @@ class TestAiPickFromPrediction:
     def test_unknown_market_returns_none(self):
         from predictions.services import ai_pick_from_prediction
         assert ai_pick_from_prediction({}, "NOPE") is None
+
+
+@pytest.mark.django_db
+def test_odds_api_shows_only_real_market_prices():
+    """Legacy/synthetic bookmaker rows must never reach users."""
+    from datetime import timedelta
+    from decimal import Decimal
+
+    from django.core.cache import cache
+    from django.utils import timezone
+    from rest_framework.test import APIClient
+
+    from predictions.free_odds_service import FREE_ODDS_PROVIDER
+    from predictions.models import League, Match, OddsBookmaker, Team
+
+    cache.clear()
+    league = League.objects.create(name="Premier League", code="PL", poisson_key="EPL")
+    home = Team.objects.create(name="Fulham FC", league=league)
+    away = Team.objects.create(name="Brentford FC", league=league)
+    match = Match.objects.create(
+        external_id=990001, league=league, home_team=home, away_team=away,
+        kickoff_at=timezone.now() + timedelta(days=1), status="SCHEDULED",
+    )
+    OddsBookmaker.objects.create(match=match, bookmaker_name=FREE_ODDS_PROVIDER, market_type="1X2",
+                                 home_win_odds=Decimal("3.01"), draw_odds=Decimal("3.48"), away_win_odds=Decimal("2.25"))
+    OddsBookmaker.objects.create(match=match, bookmaker_name="Bet365", market_type="1X2",
+                                 home_win_odds=Decimal("9.99"), draw_odds=Decimal("9.99"), away_win_odds=Decimal("9.99"))
+
+    client = APIClient()
+    detail = client.get(f"/api/predictions/matches/{match.id}/odds/").json()
+    assert [o["bookmaker_name"] for o in detail["odds"]] == [FREE_ODDS_PROVIDER]
+
+    listing = client.get("/api/predictions/odds/").json()
+    rows = listing if isinstance(listing, list) else listing.get("results", listing.get("odds", []))
+    assert all(o["bookmaker_name"] == FREE_ODDS_PROVIDER for o in rows)

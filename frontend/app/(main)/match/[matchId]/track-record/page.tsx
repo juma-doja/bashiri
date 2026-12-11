@@ -222,11 +222,11 @@ export default function MatchTrackRecordPage() {
           </div>
 
           <div className="mb-5 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 text-center">
+            <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-center shadow-[var(--card-shadow)]">
               <p className="text-[10px] text-[var(--text-3)]">AI Ilitegemea</p>
               <p className="text-lg font-black text-[var(--text-1)]">{expected_goals.home_xg} - {expected_goals.away_xg}</p>
             </div>
-            <div className="rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 text-center">
+            <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-center shadow-[var(--card-shadow)]">
               <p className="text-[10px] text-[var(--text-3)]">Halisi</p>
               <p className="text-lg font-black" style={{ color: actualOutcomeColor }}>{actual_score.home} - {actual_score.away}</p>
             </div>

@@ -78,11 +78,11 @@ export default function HistoryPage() {
         </div>
 
         <div className="mb-6 grid grid-cols-2 gap-3">
-          <div className="rounded-[24px] border border-[var(--border-1)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]">
+          <div className="rounded-[24px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 shadow-[var(--card-shadow)]">
             <p className="mb-1 text-3xl font-black text-[var(--text-1)]">{reactions.length}</p>
             <p className="text-xs uppercase tracking-[0.14em] text-[var(--text-3)]">Video Zilizopost</p>
           </div>
-          <div className="rounded-[24px] border border-[var(--border-1)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]">
+          <div className="rounded-[24px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 shadow-[var(--card-shadow)]">
             <p className="mb-1 text-3xl font-black text-[var(--text-1)]">
               {reactions.reduce((sum, r) => sum + r.vote_count, 0)}
             </p>
@@ -91,7 +91,7 @@ export default function HistoryPage() {
         </div>
 
         {reactions.length === 0 && (
-          <div className="rounded-[30px] border border-[var(--border-1)] bg-[var(--surface-1)] p-8 text-center shadow-[var(--shadow-surface)]">
+          <div className="rounded-[30px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-8 text-center shadow-[var(--card-shadow)]">
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--surface-1)]">
               <Film size={40} className="text-[var(--text-3)]" />
             </div>

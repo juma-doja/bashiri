@@ -281,7 +281,7 @@ export default function HighConfidenceAnalyticsPage() {
             </div>
             <div className="space-y-3">
               {analytics.league_breakdown.slice(0, 5).map((league) => (
-                <div key={league.league} className="flex items-center justify-between rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <div key={league.league} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{league.league}</p>
                     <p className="text-[10px] text-[var(--text-3)]">{league.won}/{league.total} picks</p>
@@ -299,7 +299,7 @@ export default function HighConfidenceAnalyticsPage() {
             </div>
             <div className="space-y-3">
               {analytics.confidence_breakdown.map((conf) => (
-                <div key={conf.label} className="flex items-center justify-between rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <div key={conf.label} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{conf.label}</p>
                     <p className="text-[10px] text-[var(--text-3)]">{conf.won}/{conf.total} picks</p>
@@ -321,7 +321,7 @@ export default function HighConfidenceAnalyticsPage() {
             {analytics.recent_picks.map((pick) => (
               <article
                 key={pick.snapshot_id}
-                className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3 transition hover:border-[var(--border-1)] hover:bg-[var(--surface-1)]"
+                className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 transition hover:border-[var(--border-1)] hover:bg-[var(--surface-1)] shadow-[var(--card-shadow)]"
               >
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>

@@ -202,7 +202,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
 
       {!mood ? (
         <section className="mx-auto w-full max-w-4xl px-4 sm:px-5">
-          <div className="mb-5 rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6">
+          <div className="mb-5 rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 sm:p-6 shadow-[var(--card-shadow)]">
             <p className="mb-2 text-xs font-bold text-[var(--brand-blue)]">HATUA YA 1 KATI YA 3</p>
             <h2 className="text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">Chagua Mood Yako</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--text-2)]">
@@ -214,7 +214,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
       ) : (
         <>
           <section className="mx-auto mb-4 flex w-full max-w-4xl items-center justify-between gap-3 px-4 sm:px-5">
-            <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-3">
+            <div className="flex min-w-0 items-center gap-3 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-4 py-3 shadow-[var(--card-shadow)]">
               <span className="text-2xl" aria-hidden="true">{selectedMood?.emoji ?? "🎥"}</span>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--text-3)]">Mood iliyochaguliwa</p>
@@ -235,7 +235,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
 
           {teamSide === null ? (
             <section className="mx-auto w-full max-w-4xl px-4 pb-8 sm:px-5">
-              <div className="mb-4 rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6">
+              <div className="mb-4 rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 sm:p-6 shadow-[var(--card-shadow)]">
                 <p className="mb-2 text-xs font-bold text-[var(--brand-blue)]">HATUA YA 2 KATI YA 3</p>
                 <h2 className="text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">Unaunga mkono upande gani?</h2>
                 <p className="mt-2 text-sm leading-6 text-[var(--text-2)]">
@@ -248,7 +248,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
                     key={option.value}
                     type="button"
                     onClick={() => setTeamSide(option.value)}
-                    className="min-h-24 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 text-left shadow-[var(--shadow-surface)] transition-colors hover:border-[var(--brand-blue)] hover:bg-[var(--surface-2)]"
+                    className="min-h-24 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-left transition-colors hover:border-[var(--brand-blue)] hover:bg-[var(--surface-2)] shadow-[var(--card-shadow)]"
                   >
                     <span className="block text-sm font-black text-[var(--brand-blue)]">{option.label}</span>
                     <span className="mt-1 block text-xs leading-5 text-[var(--text-2)]">{option.description}</span>
@@ -264,7 +264,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
           ) : (
             <>
               <section className="mx-auto mb-4 flex w-full max-w-4xl items-center justify-between gap-3 px-4 sm:px-5">
-                <div className="min-w-0 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-3">
+                <div className="min-w-0 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-4 py-3 shadow-[var(--card-shadow)]">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--text-3)]">HATUA YA 3 KATI YA 3 · UPANDE</p>
                   <p className="text-sm font-bold text-[var(--text-1)]">
                     {TEAM_SIDE_OPTIONS.find((option) => option.value === teamSide)?.label}
@@ -320,7 +320,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-md rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-6 text-[var(--text-1)] shadow-[var(--shadow-surface)]"
+              className="w-full max-w-md rounded-3xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-6 text-[var(--text-1)] shadow-[var(--card-shadow)]"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="mb-5 flex items-center justify-between gap-3">

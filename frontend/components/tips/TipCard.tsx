@@ -80,7 +80,7 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="relative">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center ring-2 ring-white/10 group-hover:ring-orange-500/50 transition shadow-lg">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] flex items-center justify-center ring-2 ring-white/10 group-hover:ring-orange-500/50 transition shadow-lg">
               {tip.user.avatar_url ? (
                 <img
                   src={tip.user.avatar_url}
@@ -101,7 +101,7 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
             )}
             {/* Verified badge */}
             {tip.user.verified_tipster && (
-              <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1 shadow-lg">
+              <div className="absolute -bottom-1 -right-1 bg-[var(--brand-blue-strong)] rounded-full p-1 shadow-lg">
                 <Shield size={10} className="text-[var(--text-1)]" />
               </div>
             )}

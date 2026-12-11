@@ -109,7 +109,7 @@ export default function MusicPage() {
           className="relative mt-8 overflow-hidden rounded-[28px] border border-[var(--border-gold)] bg-[var(--brand-blue-strong)] bg-cover bg-center p-6 text-white shadow-[var(--shadow-surface)] sm:p-10"
           style={{ backgroundImage: "url('/music/music_backgound.jpg')" }}
         >
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(36,53,143,0.96),rgba(36,53,143,0.78),rgba(36,53,143,0.46))]" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(36, 29, 24,0.96),rgba(36, 29, 24,0.78),rgba(36, 29, 24,0.46))]" />
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border-[32px] border-[var(--brand-highlight)]/40" />
           <div className="relative max-w-2xl">
             <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--brand-highlight)]">Listen in your own rhythm</p>
@@ -126,7 +126,7 @@ export default function MusicPage() {
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--brand-blue)]">Your rotation</p>
             <h2 className="mt-1 text-2xl font-black text-[var(--brand-blue-strong)]">Fresh sounds</h2>
           </div>
-          <label className="flex w-full items-center gap-2 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-3 shadow-[var(--shadow-surface)] sm:max-w-xs">
+          <label className="flex w-full items-center gap-2 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] px-4 py-3 sm:max-w-xs shadow-[var(--card-shadow)]">
             <Search size={16} className="text-[var(--text-3)]" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search sounds" className="w-full bg-transparent text-sm text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)]" />
           </label>
@@ -140,7 +140,7 @@ export default function MusicPage() {
           ))}
         </div>
 
-        <section className="mt-6 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)]">
+        <section className="mt-6 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 shadow-[var(--card-shadow)]">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand-blue)]">Your cloud library</p>
@@ -184,7 +184,7 @@ export default function MusicPage() {
 
         {filteredTracks.length === 0 && <div className="mt-6 rounded-2xl border border-dashed border-[var(--border-2)] bg-[var(--surface-1)] p-10 text-center text-sm text-[var(--text-2)]">Hakuna sound inayolingana na search yako.</div>}
 
-        {showQueue && <div className="mt-6 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-5"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--text-2)]">Up next</p><div className="mt-3 flex flex-wrap gap-2">{tracks.filter((track) => track.id !== currentId).map((track) => <button key={track.id} onClick={() => selectTrack(track)} className="rounded-full bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-1)] hover:bg-[var(--brand-blue-soft)]">{track.title}</button>)}</div></div>}
+        {showQueue && <div className="mt-6 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-5 shadow-[var(--card-shadow)]"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--text-2)]">Up next</p><div className="mt-3 flex flex-wrap gap-2">{tracks.filter((track) => track.id !== currentId).map((track) => <button key={track.id} onClick={() => selectTrack(track)} className="rounded-full bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-1)] hover:bg-[var(--brand-blue-soft)]">{track.title}</button>)}</div></div>}
 
         <div className="mt-8 flex items-start gap-3 rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-nav)] p-4 text-xs leading-5 text-[var(--text-2)]">
           <Music2 size={17} className="mt-0.5 shrink-0 text-[var(--brand-blue)]" />

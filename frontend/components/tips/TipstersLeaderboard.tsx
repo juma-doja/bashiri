@@ -71,9 +71,9 @@ export function TipstersLeaderboard() {
       case 3:
         return 'bg-[var(--surface-1)] border-[var(--status-warning)] shadow-lg shadow-amber-600/10'
       case 4:
-        return 'bg-[var(--surface-1)] border-blue-400/25 shadow-md shadow-blue-500/10'
+        return 'bg-[var(--surface-1)] border-[var(--brand-blue-strong)] shadow-md shadow-blue-500/10'
       case 5:
-        return 'bg-[var(--surface-1)] border-purple-400/25 shadow-md shadow-purple-500/10'
+        return 'bg-[var(--surface-1)] border-[var(--brand-blue-strong)] shadow-md shadow-purple-500/10'
       default:
         return 'bg-[var(--surface-1)] border-[var(--border-1)] hover:bg-[var(--surface-1)]'
     }
@@ -109,7 +109,7 @@ export function TipstersLeaderboard() {
               className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${
                 period === p
                   ? 'bg-gradient-to-r from-[#D4AF37] to-[#CFAF7B] text-black'
-                  : 'bg-white/5 text-white/70 hover:bg-[var(--surface-2)]'
+                  : 'bg-[var(--surface-2)] text-[var(--text-2)] hover:bg-[var(--surface-2)]'
               }`}
             >
               {p.charAt(0).toUpperCase() + p.slice(1)}
@@ -171,7 +171,7 @@ export function TipstersLeaderboard() {
                       </div>
                     )}
                     {tipster.level !== undefined && (
-                      <div className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 bg-purple-500/20 rounded-full border border-purple-500/30">
+                      <div className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 bg-[var(--brand-blue-strong)]/20 rounded-full border border-[var(--brand-blue-strong)]">
                         <Zap size={6} className="text-[#6D28D9] sm:size-8" />
                         <span className="text-[10px] sm:text-[10px] font-bold text-[#6D28D9]">Lvl {tipster.level}</span>
                       </div>

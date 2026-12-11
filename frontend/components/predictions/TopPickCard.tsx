@@ -17,10 +17,10 @@ export function TopPickCard({ topPick, onLockedClick }: { topPick: TopPick; onLo
   return (
     <motion.button
       onClick={topPick.is_locked ? onLockedClick : undefined}
-      className={`relative mb-4 w-full overflow-hidden rounded-3xl border p-5 text-left ${isHighConfidence && !shouldReduceMotion() && !isNoPick ? 'high-confidence-glow' : ''}`}
+      className={`relative mb-4 w-full overflow-hidden rounded-3xl border-2 p-5 text-left shadow-[var(--card-shadow)] ${isHighConfidence && !shouldReduceMotion() && !isNoPick ? 'high-confidence-glow' : ''}`}
       style={{
         background: isNoPick ? "var(--status-danger-soft)" : "var(--surface-cream)",
-        borderColor: isNoPick ? "var(--status-danger)" : "var(--border-gold)",
+        borderColor: isNoPick ? "var(--status-danger)" : "var(--card-edge)",
         boxShadow: "var(--shadow-surface)",
       }}
       whileTap={{ scale: 0.98 }}

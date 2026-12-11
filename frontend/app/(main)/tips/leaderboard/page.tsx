@@ -45,14 +45,14 @@ export default function LeaderboardPage() {
     if (index === 0) return 'bg-gradient-to-r from-yellow-400 to-amber-500 shadow-lg shadow-yellow-500/20'
     if (index === 1) return 'bg-gradient-to-r from-gray-300 to-gray-400 shadow-lg shadow-gray-300/20'
     if (index === 2) return 'bg-gradient-to-r from-orange-600 to-orange-700 shadow-lg shadow-orange-500/20'
-    return 'bg-white/10'
+    return 'bg-[var(--surface-2)]'
   }
 
   const getRankAccent = (index: number) => {
     if (index === 0) return 'from-yellow-400 to-amber-500'
     if (index === 1) return 'from-gray-300 to-gray-400'
     if (index === 2) return 'from-orange-600 to-orange-700'
-    return 'from-blue-500 to-purple-600'
+    return 'from-[var(--brand-blue-strong)] to-[#2B221B]'
   }
 
   return (
@@ -80,7 +80,7 @@ export default function LeaderboardPage() {
       </div>
 
       {/* Filters */}
-      <div className="mb-6 space-y-4 rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)] backdrop-blur-xl sm:p-5">
+      <div className="mb-6 space-y-4 rounded-[28px] border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 backdrop-blur-xl sm:p-5 shadow-[var(--card-shadow)]">
         {/* Period Filter */}
         <div>
           <div className="flex items-center gap-2 mb-2">
@@ -143,7 +143,7 @@ export default function LeaderboardPage() {
       {isLoading && (
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
-            <Loader size={48} className="text-blue-500 animate-spin mx-auto mb-4" />
+            <Loader size={48} className="text-[#1D4ED8] animate-spin mx-auto mb-4" />
             <p className="text-[var(--text-3)]">Loading rankings...</p>
           </div>
         </div>
@@ -177,7 +177,7 @@ export default function LeaderboardPage() {
                     
                     {/* User Avatar */}
                     <div className="relative">
-                      <div className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center ring-4 ring-white/10 shadow-xl">
+                      <div className="w-16 h-16 rounded-full bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] flex items-center justify-center ring-4 ring-white/10 shadow-xl">
                         {tipster.user.avatar_url ? (
                           <img
                             src={tipster.user.avatar_url}
@@ -192,7 +192,7 @@ export default function LeaderboardPage() {
                       </div>
                       {/* Verified badge */}
                       {tipster.user.verified_tipster && (
-                        <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1.5 shadow-lg">
+                        <div className="absolute -bottom-1 -right-1 bg-[var(--brand-blue-strong)] rounded-full p-1.5 shadow-lg">
                           <Shield size={14} className="text-[var(--text-1)]" />
                         </div>
                       )}
@@ -347,7 +347,7 @@ export default function LeaderboardPage() {
               setPeriod('all')
               setMarket('all')
             }}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold transition"
+            className="px-4 py-2 bg-[var(--brand-blue-strong)] hover:bg-[var(--brand-blue-strong)] text-white rounded-lg font-bold transition"
           >
             Reset Filters
           </button>

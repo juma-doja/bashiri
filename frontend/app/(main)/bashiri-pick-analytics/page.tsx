@@ -315,15 +315,15 @@ export default function BashiriPickAnalyticsPage() {
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+              <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-3)]">Settled picks</p>
                 <p className="mt-2 text-2xl font-black text-[var(--text-1)]">{analytics.summary.settled_picks}</p>
               </div>
-              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+              <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-3)]">Current streak</p>
                 <p className="mt-2 text-2xl font-black text-[var(--text-1)]">{analytics.summary.current_streak}</p>
               </div>
-              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+              <div className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-3)]">Best streak</p>
                 <p className="mt-2 text-2xl font-black text-[var(--text-1)]">{analytics.summary.best_streak}</p>
               </div>
@@ -339,7 +339,7 @@ export default function BashiriPickAnalyticsPage() {
             </div>
             <div className="space-y-3">
               {analytics.market_breakdown.slice(0, 5).map((market) => (
-                <div key={market.market} className="flex items-center justify-between rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <div key={market.market} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{market.market}</p>
                     <p className="text-[10px] text-[var(--text-3)]">{market.won}/{market.total} picks</p>
@@ -357,7 +357,7 @@ export default function BashiriPickAnalyticsPage() {
             </div>
             <div className="space-y-3">
               {analytics.league_breakdown.slice(0, 5).map((league) => (
-                <div key={league.league} className="flex items-center justify-between rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <div key={league.league} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{league.league}</p>
                     <p className="text-[10px] text-[var(--text-3)]">{league.won}/{league.total} picks</p>
@@ -375,7 +375,7 @@ export default function BashiriPickAnalyticsPage() {
             </div>
             <div className="space-y-3">
               {analytics.confidence_breakdown.map((conf) => (
-                <div key={conf.label} className="flex items-center justify-between rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <div key={conf.label} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{conf.label}</p>
                     <p className="text-[10px] text-[var(--text-3)]">{conf.won}/{conf.total} picks</p>
@@ -397,7 +397,7 @@ export default function BashiriPickAnalyticsPage() {
             {analytics.recent_picks.map((pick) => (
               <article
                 key={pick.snapshot_id}
-                className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3 transition hover:border-[var(--border-1)] hover:bg-[var(--surface-1)]"
+                className="rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 transition hover:border-[var(--border-1)] hover:bg-[var(--surface-1)] shadow-[var(--card-shadow)]"
               >
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
