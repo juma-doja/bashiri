@@ -37,11 +37,11 @@ export function DerbyThemeProvider({ matchId, children }: Props) {
   if (!derby) return <>{children}</>;
 
   return (
-    <div style={{ background: `linear-gradient(180deg, ${derby.theme_accent_color}10, transparent 300px)` }}>
+    <div style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${derby.theme_accent_color} 22%, transparent), transparent 300px)` }}>
       {derby.banner_text && (
         <div
           className="px-5 py-2 text-center text-xs font-bold"
-          style={{ background: `${derby.theme_accent_color}22`, color: derby.theme_accent_color }}
+          style={{ background: `color-mix(in srgb, ${derby.theme_accent_color} 13%, transparent)`, color: derby.theme_accent_color }}
         >
           🔥 {derby.banner_text}
         </div>

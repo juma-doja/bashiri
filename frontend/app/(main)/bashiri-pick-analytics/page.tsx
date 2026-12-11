@@ -58,9 +58,9 @@ export default function BashiriPickAnalyticsPage() {
   };
 
   const getAccuracyColor = (accuracy: number) => {
-    if (accuracy >= 70) return "#00FF87";
-    if (accuracy >= 50) return "#FFD600";
-    return "#FF4757";
+    if (accuracy >= 70) return "var(--status-success)";
+    if (accuracy >= 50) return "var(--status-warning)";
+    return "var(--status-danger)";
   };
 
   const formatMarketLabel = (market: string) => {
@@ -89,13 +89,13 @@ export default function BashiriPickAnalyticsPage() {
             <button
               onClick={() => router.back()}
               aria-label="Rudi nyuma"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:border-white/20 hover:bg-white/10"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--surface-1)] text-[var(--text-2)] transition hover:border-[var(--border-1)] hover:bg-[var(--surface-2)]"
             >
               <ArrowLeft size={18} />
             </button>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--text-secondary)]">Performance</p>
-              <h1 className="text-xl font-black text-white sm:text-2xl">Bashiri Pick Analytics</h1>
+              <h1 className="text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">Bashiri Pick Analytics</h1>
             </div>
           </header>
           <FootballFieldLoader />
@@ -112,18 +112,18 @@ export default function BashiriPickAnalyticsPage() {
             <button
               onClick={() => router.back()}
               aria-label="Rudi nyuma"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:border-white/20 hover:bg-white/10"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--surface-1)] text-[var(--text-2)] transition hover:border-[var(--border-1)] hover:bg-[var(--surface-2)]"
             >
               <ArrowLeft size={18} />
             </button>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--text-secondary)]">Performance</p>
-              <h1 className="text-xl font-black text-white sm:text-2xl">Bashiri Pick Analytics</h1>
+              <h1 className="text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">Bashiri Pick Analytics</h1>
             </div>
           </header>
 
           <div className="glass-panel rounded-3xl p-6 text-center">
-            <p className="text-sm text-white/70">{error || "Taarifa za analytics hazipatikani."}</p>
+            <p className="text-sm text-[var(--text-2)]">{error || "Taarifa za analytics hazipatikani."}</p>
           </div>
         </div>
       </main>
@@ -143,27 +143,27 @@ export default function BashiriPickAnalyticsPage() {
       label: "Current Streak",
       value: `${analytics.summary.current_streak}`,
       detail: `Best: ${analytics.summary.best_streak}`,
-      tint: "#D4AF37",
+      tint: "#B45309",
       icon: Activity,
     },
     {
       label: "Wins",
       value: `${analytics.summary.won}`,
       detail: "Settled results",
-      tint: "#00FF87",
+      tint: "var(--status-success)",
       icon: Trophy,
     },
     {
       label: "Losses",
       value: `${analytics.summary.lost}`,
       detail: "Unsuccessful picks",
-      tint: "#FF4757",
+      tint: "var(--status-danger)",
       icon: TrendingDown,
     },
   ];
 
   const fieldClass =
-    "w-full rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-[var(--brand-primary)] focus:bg-white/8";
+    "w-full rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] px-3 py-2.5 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--surface-1)]";
 
   const marketMastery = analytics.market_breakdown.map((market) => ({
     market: formatMarketLabel(market.market),
@@ -179,31 +179,31 @@ export default function BashiriPickAnalyticsPage() {
             <button
               onClick={() => router.back()}
               aria-label="Rudi nyuma"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:border-white/20 hover:bg-white/10"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--surface-1)] text-[var(--text-2)] transition hover:border-[var(--border-1)] hover:bg-[var(--surface-2)]"
             >
               <ArrowLeft size={18} />
             </button>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--text-secondary)]">Performance</p>
-              <h1 className="text-xl font-black text-white sm:text-2xl">Bashiri Pick Analytics</h1>
+              <h1 className="text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">Bashiri Pick Analytics</h1>
             </div>
           </div>
-          <div className="hidden items-center gap-2 rounded-full border border-[var(--brand-primary)]/30 bg-[var(--brand-primary)]/10 px-3 py-1.5 sm:flex">
+          <div className="hidden items-center gap-2 rounded-full border border-[var(--brand-primary)]/30 bg-[var(--brand-primary)]/25 px-3 py-1.5 sm:flex">
             <span className="h-2 w-2 rounded-full bg-[var(--brand-primary)]" />
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--brand-primary)]">TopPickCard</span>
           </div>
         </header>
 
         <section className="glass-panel rounded-3xl p-4 sm:p-5">
-          <div className="mb-4 flex items-center gap-2 text-white">
+          <div className="mb-4 flex items-center gap-2 text-[var(--text-1)]">
             <Filter size={16} className="text-[var(--brand-primary)]" />
             <span className="text-sm font-bold">Filters</span>
-            <span className="text-[10px] uppercase tracking-[0.18em] text-white/40">one pick per match</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">one pick per match</span>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">League</label>
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-3)]">League</label>
               <select value={selectedLeague} onChange={(e) => setSelectedLeague(e.target.value)} className={fieldClass}>
                 <option value="">All Leagues</option>
                 {leagues.map((league) => (
@@ -215,7 +215,7 @@ export default function BashiriPickAnalyticsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">Range</label>
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-3)]">Range</label>
               <select
                 value={selectedRange}
                 onChange={(e) => setSelectedRange(e.target.value as "last_7_days" | "last_30_days" | "last_90_days")}
@@ -233,18 +233,18 @@ export default function BashiriPickAnalyticsPage() {
           {summaryCards.map(({ label, value, detail, tint, icon: Icon }) => (
             <article
               key={label}
-              className="glass-panel rounded-3xl p-3 transition duration-200 hover:-translate-y-0.5 hover:border-white/15 sm:p-4"
+              className="glass-panel rounded-3xl p-3 transition duration-200 hover:-translate-y-0.5 hover:border-[var(--border-1)] sm:p-4"
             >
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">{label}</span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-2xl" style={{ background: `${tint}1A`, color: tint }}>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-3)]">{label}</span>
+                <div className="flex h-9 w-9 items-center justify-center rounded-2xl" style={{ background: tint, color: "#FFFFFF" }}>
                   <Icon size={16} />
                 </div>
               </div>
-              <p className="text-2xl font-black text-white sm:text-3xl" style={{ color: label === "Accuracy" ? tint : undefined }}>
+              <p className="text-2xl font-black text-[var(--text-1)] sm:text-3xl" style={{ color: label === "Accuracy" ? tint : undefined }}>
                 {value}
               </p>
-              <p className="mt-2 text-xs text-white/55">{detail}</p>
+              <p className="mt-2 text-xs text-[var(--text-2)]">{detail}</p>
             </article>
           ))}
         </section>
@@ -254,9 +254,9 @@ export default function BashiriPickAnalyticsPage() {
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="text-[var(--brand-primary)]" size={16} />
-                <h2 className="text-sm font-bold text-white">Accuracy Sphere</h2>
+                <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Accuracy Sphere</h2>
               </div>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-white/40">3D visualization</span>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">3D visualization</span>
             </div>
             <div className="flex justify-center">
               <AccuracySphere accuracy={analytics.summary.accuracy} size={220} />
@@ -267,9 +267,9 @@ export default function BashiriPickAnalyticsPage() {
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <BarChart3 className="text-[var(--brand-primary)]" size={16} />
-                <h2 className="text-sm font-bold text-white">Market Mastery</h2>
+                <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Market Mastery</h2>
               </div>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-white/40">Heatmap</span>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">Heatmap</span>
             </div>
             <MarketMasteryHeatmap data={marketMastery} />
           </article>
@@ -279,30 +279,30 @@ export default function BashiriPickAnalyticsPage() {
           <article className="glass-panel rounded-3xl p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
               <Calendar className="text-[var(--brand-primary)]" size={16} />
-              <h2 className="text-sm font-bold text-white">Daily Trend</h2>
+              <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Daily Trend</h2>
             </div>
             <div className="h-64 sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={analytics.daily_trend}>
-                  <CartesianGrid strokeDasharray="4 4" stroke="rgba(255,255,255,0.08)" />
+                  <CartesianGrid strokeDasharray="4 4" stroke="rgba(32,33,31,0.12)" />
                   <XAxis
                     dataKey="date"
-                    stroke="rgba(255,255,255,0.45)"
-                    tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 10 }}
+                    stroke="var(--text-3)"
+                    tick={{ fill: "var(--text-3)", fontSize: 10 }}
                     tickFormatter={(value) => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                   />
-                  <YAxis stroke="rgba(255,255,255,0.45)" tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 10 }} domain={[0, 100]} />
+                  <YAxis stroke="var(--text-3)" tick={{ fill: "var(--text-3)", fontSize: 10 }} domain={[0, 100]} />
                   <Tooltip
                     contentStyle={{
-                      background: "#111111",
-                      border: "1px solid rgba(255,255,255,0.1)",
+                      background: "var(--surface-1)",
+                      border: "1px solid var(--border-1)",
                       borderRadius: "12px",
                     }}
-                    labelStyle={{ color: "white" }}
-                    itemStyle={{ color: "#38BDF8" }}
+                    labelStyle={{ color: "var(--text-1)" }}
+                    itemStyle={{ color: "var(--brand-blue-strong)" }}
                     formatter={(value) => [`${Number(value ?? 0)}%`, "Accuracy"]}
                   />
-                  <Line type="monotone" dataKey="accuracy" stroke="#38BDF8" strokeWidth={3} dot={{ fill: "#38BDF8", r: 3 }} />
+                  <Line type="monotone" dataKey="accuracy" stroke="var(--brand-blue-strong)" strokeWidth={3} dot={{ fill: "var(--brand-blue-strong)", r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -311,21 +311,21 @@ export default function BashiriPickAnalyticsPage() {
           <aside className="glass-panel rounded-3xl p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
               <Target className="text-[var(--brand-primary)]" size={16} />
-              <h2 className="text-sm font-bold text-white">Key Takeaways</h2>
+              <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Key Takeaways</h2>
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">Settled picks</p>
-                <p className="mt-2 text-2xl font-black text-white">{analytics.summary.settled_picks}</p>
+              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-3)]">Settled picks</p>
+                <p className="mt-2 text-2xl font-black text-[var(--text-1)]">{analytics.summary.settled_picks}</p>
               </div>
-              <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">Current streak</p>
-                <p className="mt-2 text-2xl font-black text-white">{analytics.summary.current_streak}</p>
+              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-3)]">Current streak</p>
+                <p className="mt-2 text-2xl font-black text-[var(--text-1)]">{analytics.summary.current_streak}</p>
               </div>
-              <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">Best streak</p>
-                <p className="mt-2 text-2xl font-black text-white">{analytics.summary.best_streak}</p>
+              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-3)]">Best streak</p>
+                <p className="mt-2 text-2xl font-black text-[var(--text-1)]">{analytics.summary.best_streak}</p>
               </div>
             </div>
           </aside>
@@ -335,14 +335,14 @@ export default function BashiriPickAnalyticsPage() {
           <article className="glass-panel rounded-3xl p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
               <Target className="text-[var(--brand-primary)]" size={16} />
-              <h2 className="text-sm font-bold text-white">Market Breakdown</h2>
+              <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Market Breakdown</h2>
             </div>
             <div className="space-y-3">
               {analytics.market_breakdown.slice(0, 5).map((market) => (
-                <div key={market.market} className="flex items-center justify-between rounded-2xl border border-white/8 bg-white/[0.02] p-3">
+                <div key={market.market} className="flex items-center justify-between rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
                   <div>
-                    <p className="text-xs font-bold text-white">{market.market}</p>
-                    <p className="text-[10px] text-white/45">{market.won}/{market.total} picks</p>
+                    <p className="text-xs font-bold text-[var(--text-1)]">{market.market}</p>
+                    <p className="text-[10px] text-[var(--text-3)]">{market.won}/{market.total} picks</p>
                   </div>
                   <p className="text-sm font-black" style={{ color: getAccuracyColor(market.accuracy) }}>{market.accuracy}%</p>
                 </div>
@@ -353,14 +353,14 @@ export default function BashiriPickAnalyticsPage() {
           <article className="glass-panel rounded-3xl p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
               <Trophy className="text-[var(--brand-primary)]" size={16} />
-              <h2 className="text-sm font-bold text-white">League Breakdown</h2>
+              <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">League Breakdown</h2>
             </div>
             <div className="space-y-3">
               {analytics.league_breakdown.slice(0, 5).map((league) => (
-                <div key={league.league} className="flex items-center justify-between rounded-2xl border border-white/8 bg-white/[0.02] p-3">
+                <div key={league.league} className="flex items-center justify-between rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
                   <div>
-                    <p className="text-xs font-bold text-white">{league.league}</p>
-                    <p className="text-[10px] text-white/45">{league.won}/{league.total} picks</p>
+                    <p className="text-xs font-bold text-[var(--text-1)]">{league.league}</p>
+                    <p className="text-[10px] text-[var(--text-3)]">{league.won}/{league.total} picks</p>
                   </div>
                   <p className="text-sm font-black" style={{ color: getAccuracyColor(league.accuracy) }}>{league.accuracy}%</p>
                 </div>
@@ -371,14 +371,14 @@ export default function BashiriPickAnalyticsPage() {
           <article className="glass-panel rounded-3xl p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-2">
               <TrendingUp className="text-[var(--brand-primary)]" size={16} />
-              <h2 className="text-sm font-bold text-white">Confidence Breakdown</h2>
+              <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Confidence Breakdown</h2>
             </div>
             <div className="space-y-3">
               {analytics.confidence_breakdown.map((conf) => (
-                <div key={conf.label} className="flex items-center justify-between rounded-2xl border border-white/8 bg-white/[0.02] p-3">
+                <div key={conf.label} className="flex items-center justify-between rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
                   <div>
-                    <p className="text-xs font-bold text-white">{conf.label}</p>
-                    <p className="text-[10px] text-white/45">{conf.won}/{conf.total} picks</p>
+                    <p className="text-xs font-bold text-[var(--text-1)]">{conf.label}</p>
+                    <p className="text-[10px] text-[var(--text-3)]">{conf.won}/{conf.total} picks</p>
                   </div>
                   <p className="text-sm font-black" style={{ color: getAccuracyColor(conf.accuracy) }}>{conf.accuracy}%</p>
                 </div>
@@ -390,31 +390,31 @@ export default function BashiriPickAnalyticsPage() {
         <section className="glass-panel mt-6 rounded-3xl p-4 sm:p-5">
           <div className="mb-4 flex items-center gap-2">
             <Activity className="text-[var(--brand-primary)]" size={16} />
-            <h2 className="text-sm font-bold text-white">Recent Picks</h2>
+            <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Recent Picks</h2>
           </div>
 
           <div className="space-y-3">
             {analytics.recent_picks.map((pick) => (
               <article
                 key={pick.snapshot_id}
-                className="rounded-2xl border border-white/8 bg-white/[0.03] p-3 transition hover:border-white/12 hover:bg-white/[0.04]"
+                className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3 transition hover:border-[var(--border-1)] hover:bg-[var(--surface-1)]"
               >
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-bold text-white">{pick.home_team} vs {pick.away_team}</p>
-                    <p className="mt-1 text-[11px] text-white/45">{pick.league} • {new Date(pick.created_at).toLocaleDateString()}</p>
+                    <p className="text-sm font-bold text-[var(--text-1)]">{pick.home_team} vs {pick.away_team}</p>
+                    <p className="mt-1 text-[11px] text-[var(--text-3)]">{pick.league} • {new Date(pick.created_at).toLocaleDateString()}</p>
                   </div>
                   <span
                     className="rounded-full px-2 py-1 text-[10px] font-bold"
                     style={{
                       background:
                         pick.status === "WON"
-                          ? "rgba(0,255,135,0.12)"
+                          ? "var(--status-success-soft)"
                           : pick.status === "LOST"
-                            ? "rgba(255,71,87,0.12)"
-                            : "rgba(255,215,0,0.12)",
+                            ? "var(--status-danger-soft)"
+                            : "var(--status-warning-soft)",
                       color:
-                        pick.status === "WON" ? "#00FF87" : pick.status === "LOST" ? "#FF4757" : "#FFD600",
+                        pick.status === "WON" ? "var(--status-success)" : pick.status === "LOST" ? "var(--status-danger)" : "var(--status-warning)",
                     }}
                   >
                     {pick.status}
@@ -423,12 +423,12 @@ export default function BashiriPickAnalyticsPage() {
 
                 <div className="flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold text-white">{pick.option_label}</p>
-                    <p className="mt-1 text-[10px] text-white/45">{pick.market_label}</p>
+                    <p className="text-xs font-bold text-[var(--text-1)]">{pick.option_label}</p>
+                    <p className="mt-1 text-[10px] text-[var(--text-3)]">{pick.market_label}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-black text-[var(--brand-primary)]">{pick.confidence}%</p>
-                    <p className="text-[10px] text-white/45">TopPickCard</p>
+                    <p className="text-[10px] text-[var(--text-3)]">TopPickCard</p>
                   </div>
                 </div>
               </article>
@@ -436,7 +436,7 @@ export default function BashiriPickAnalyticsPage() {
           </div>
         </section>
 
-        <p className="mt-6 text-center text-[10px] uppercase tracking-[0.18em] text-white/25">
+        <p className="mt-6 text-center text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">
           Bashiri Pick Analytics • Last updated: {new Date().toLocaleString()}
         </p>
       </div>

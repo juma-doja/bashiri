@@ -18,12 +18,16 @@ export default function ForgotPasswordPage() {
 
   async function handleSubmit() {
     setError("");
+    if (!/^\+255\d{9}$/.test(phone)) {
+      setError("Namba ya simu si sahihi. Andika tarakimu 9 baada ya +255.");
+      return;
+    }
     setLoading(true);
     try {
       await requestPasswordReset(phone, message);
       setSubmitted(true);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "An error occurred");
+      setError(e instanceof Error ? e.message : "Imeshindikana kutuma ombi. Jaribu tena.");
       if (isNetworkError(e)) showNetworkErrorToast();
     } finally {
       setLoading(false);
@@ -32,16 +36,15 @@ export default function ForgotPasswordPage() {
 
   return (
     <motion.div
-      className="rounded-3xl p-6"
-      style={{ background: "rgba(17,17,17,0.9)", border: "1px solid rgba(255,255,255,0.08)", backdropFilter: "blur(20px)" }}
+      className="bashiri-auth-card bashiri-form-light rounded-3xl p-5 sm:p-6"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
     >
       {submitted ? (
-        <div className="text-center py-4">
-          <CheckCircle2 size={40} className="mx-auto mb-4" style={{ color: "#38BDF8" }} />
-          <h1 className="text-lg font-black text-white mb-2">Ombi Limepokewa</h1>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>
+        <div className="py-4 text-center" role="status">
+          <CheckCircle2 size={40} className="mx-auto mb-4" style={{ color: "var(--status-success)" }} aria-hidden="true" />
+          <h1 className="mb-2 text-lg font-black" style={{ color: "var(--text-1)" }}>Ombi Limepokewa</h1>
+          <p className="mb-6 text-sm" style={{ color: "var(--text-2)" }}>
             Timu yetu itawasiliana nawe kupitia namba yako ya simu ndani ya muda mfupi
             kukusaidia kubadilisha password.
           </p>
@@ -51,24 +54,50 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <h1 className="text-xl font-black text-white">Umesahau Password?</h1>
-          <p className="text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
+          <h1 className="text-xl font-black" style={{ color: "var(--text-1)" }}>Umesahau Password?</h1>
+          <p className="text-sm" style={{ color: "var(--text-2)" }}>
             Weka namba yako ya simu. Kwa sababu hatuna huduma ya SMS/Email ya moja kwa moja
             kwa sasa, timu yetu itakupigia/kukutumia ujumbe kukusaidia kwa mkono.
           </p>
           <PhoneInput label="Namba ya Simu" value={phone} onChange={setPhone} />
-          <textarea
-            className="w-full rounded-2xl px-4 py-3 text-sm text-white bg-[#151515] outline-none"
-            placeholder="Maelezo ya ziada (hiari) — mfano: 'Sikumbuki password yangu tangu wiki iliyopita'"
-            rows={3}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
-          {error && <p className="text-xs text-bashiri-red">{error}</p>}
+          <div>
+            <label htmlFor="reset-message" className="mb-1.5 block text-xs font-medium" style={{ color: "var(--field-label)" }}>
+              Maelezo ya ziada (hiari)
+            </label>
+            <textarea
+              id="reset-message"
+              className="w-full rounded-2xl border px-4 py-3 text-base outline-none focus:ring-2"
+              style={{
+                background: "var(--field-bg)",
+                color: "var(--field-text)",
+                borderColor: "var(--field-border)",
+                // @ts-expect-error CSS custom property for Tailwind ring colour
+                "--tw-ring-color": "var(--field-focus)",
+              }}
+              placeholder="Mfano: 'Sikumbuki password yangu tangu wiki iliyopita'"
+              rows={3}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
+          </div>
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl px-3 py-2 text-xs font-semibold"
+              style={{ color: "var(--status-danger)", background: "var(--status-danger-soft)" }}
+            >
+              {error}
+            </p>
+          )}
           <BashiriButton className="w-full" size="lg" loading={loading} onClick={handleSubmit}>
             Tuma Ombi →
           </BashiriButton>
-          <button className="text-xs w-full text-center" style={{ color: "rgba(255,255,255,0.35)" }} onClick={() => router.push("/login")}>
+          <button
+            type="button"
+            className="min-h-11 w-full text-center text-sm font-semibold"
+            style={{ color: "var(--text-2)" }}
+            onClick={() => router.push("/login")}
+          >
             Rudi kwenye Login
           </button>
         </div>

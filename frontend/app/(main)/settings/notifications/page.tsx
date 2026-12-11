@@ -18,7 +18,7 @@ function Toggle({ active, onClick }: { active: boolean; onClick: () => void }) {
     <button
       onClick={onClick}
       className="w-11 h-6 rounded-full relative transition-colors"
-      style={{ background: active ? "#00FF87" : "rgba(255,255,255,0.15)" }}
+      style={{ background: active ? "var(--status-success)" : "var(--surface-3)" }}
     >
       <span
         className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all"
@@ -59,8 +59,8 @@ export default function NotificationSettingsPage() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="px-5 pt-safe pt-10 pb-4 flex items-center gap-3" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
-        <button onClick={() => router.back()} aria-label="Rudi nyuma"><ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} /></button>
-        <h1 className="text-xl font-black text-white">Notifications</h1>
+        <button onClick={() => router.back()} aria-label="Rudi nyuma"><ArrowLeft size={20} style={{ color: "var(--text-2)" }} /></button>
+        <h1 className="text-xl font-black text-[var(--brand-blue-strong)]">Notifications</h1>
       </div>
 
       <div className="px-4 space-y-2">
@@ -68,10 +68,10 @@ export default function NotificationSettingsPage() {
           <button
             onClick={handleEnablePush}
             className="w-full rounded-2xl p-4 mb-3 text-left"
-            style={{ background: "rgba(0,255,135,0.08)", border: "1px solid rgba(0,255,135,0.2)" }}
+            style={{ background: "var(--status-success-soft)", border: "1px solid var(--status-success)" }}
           >
-            <p className="text-sm font-bold" style={{ color: "#00FF87" }}>🔔 Washa Push Notifications</p>
-            <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <p className="text-sm font-bold" style={{ color: "var(--status-success)" }}>🔔 Washa Push Notifications</p>
+            <p className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
               Pokea taarifa hata app ikiwa imefungwa
             </p>
           </button>
@@ -81,8 +81,8 @@ export default function NotificationSettingsPage() {
           [1, 2].map((i) => <CardSkeleton key={i} />)
         ) : (
           TOGGLES.map((t) => (
-            <div key={t.key} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
-              <span className="text-sm font-bold text-white">{t.label}</span>
+            <div key={t.key} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
+              <span className="text-sm font-bold text-[var(--text-1)]">{t.label}</span>
               <Toggle active={prefs[t.key]} onClick={() => toggle(t.key)} />
             </div>
           ))

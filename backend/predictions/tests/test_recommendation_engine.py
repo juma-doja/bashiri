@@ -553,7 +553,7 @@ def test_build_match_analysis_includes_ai_recommendation_result():
         away_team=SimpleNamespace(name="CA Mineiro"),
     )
 
-    with patch("predictions.services.predict_fixture", return_value=prediction):
+    with patch("predictions.services.predict_match", return_value=prediction):
         analysis = build_match_analysis(match, viewer_is_subscriber=True)
 
     assert "ai_recommendation" in analysis
@@ -618,7 +618,7 @@ def test_locked_dashboard_pick_does_not_expose_selection():
     )
 
     with (
-        patch("predictions.services.predict_fixture", return_value=prediction),
+        patch("predictions.services.predict_match", return_value=prediction),
         patch("predictions.services.compute_global_top_pick", return_value=recommendation),
         patch("predictions.services.create_bashiri_pick_snapshot") as save_snapshot,
     ):
@@ -632,8 +632,10 @@ def test_locked_dashboard_pick_does_not_expose_selection():
     save_snapshot.assert_called_once_with(match, recommendation)
 
 
-def test_pick_snapshot_is_created_once_only_for_scheduled_matches():
-    match = SimpleNamespace(status="SCHEDULED")
+def test_pick_snapshot_follows_pick_until_kickoff_then_freezes():
+    from datetime import timedelta
+    from django.utils import timezone
+
     pick = {
         "market_key": "1X2",
         "market_label": "Matokeo ya Mechi",
@@ -642,31 +644,39 @@ def test_pick_snapshot_is_created_once_only_for_scheduled_matches():
         "confidence": 70.0,
         "status": "STRONG",
     }
+    expected_defaults = {
+        "market_key": "1X2",
+        "market_label": "Matokeo ya Mechi",
+        "option_key": "home_win",
+        "option_label": "Ushindi Nyumbani",
+        "confidence": 70.0,
+        "status": "PENDING",
+    }
 
+    # Before kickoff: snapshot tracks the pick users currently see.
+    upcoming = SimpleNamespace(status="SCHEDULED", kickoff_at=timezone.now() + timedelta(hours=2))
+    with patch(
+        "predictions.models.BashiriPickSnapshot.objects.update_or_create",
+        return_value=(object(), False),
+    ) as update_or_create:
+        assert create_bashiri_pick_snapshot(upcoming, pick) is not None
+    update_or_create.assert_called_once_with(match=upcoming, defaults=expected_defaults)
+
+    # At/after kickoff (still SCHEDULED in DB): existing pick is never replaced.
+    started = SimpleNamespace(status="SCHEDULED", kickoff_at=timezone.now() - timedelta(minutes=1))
     with patch(
         "predictions.models.BashiriPickSnapshot.objects.get_or_create",
         return_value=(object(), False),
     ) as get_or_create:
-        snapshot = create_bashiri_pick_snapshot(match, pick)
+        assert create_bashiri_pick_snapshot(started, pick) is not None
+    get_or_create.assert_called_once_with(match=started, defaults=expected_defaults)
 
-    assert snapshot is not None
-    get_or_create.assert_called_once_with(
-        match=match,
-        defaults={
-            "market_key": "1X2",
-            "market_label": "Matokeo ya Mechi",
-            "option_key": "home_win",
-            "option_label": "Ushindi Nyumbani",
-            "confidence": 70.0,
-            "status": "PENDING",
-        },
-    )
-
-    match.status = "FINISHED"
+    # Finished matches never create snapshots.
+    started.status = "FINISHED"
     with patch(
         "predictions.models.BashiriPickSnapshot.objects.get_or_create"
     ) as get_or_create:
-        assert create_bashiri_pick_snapshot(match, pick) is None
+        assert create_bashiri_pick_snapshot(started, pick) is None
     get_or_create.assert_not_called()
 
 

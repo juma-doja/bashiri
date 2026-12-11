@@ -115,25 +115,25 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
       icon: Target,
       label: 'Accuracy',
       value: `${stats.accuracy_percentage.toFixed(1)}%`,
-      color: 'text-blue-400',
+      color: 'text-[var(--brand-blue-strong)]',
     },
     {
       icon: TrendingUp,
       label: 'Total Tips',
       value: stats.total_tips,
-      color: 'text-purple-400',
+      color: 'text-[#6D28D9]',
     },
     {
       icon: Flame,
       label: 'Current Streak',
       value: stats.current_streak,
-      color: 'text-orange-400',
+      color: 'text-[var(--status-warning)]',
     },
     {
       icon: Trophy,
       label: 'Best Streak',
       value: stats.best_streak,
-      color: 'text-yellow-400',
+      color: 'text-[var(--status-warning)]',
     },
   ]
 
@@ -141,14 +141,14 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
     {
       label: 'Correct',
       value: stats.correct_tips,
-      color: 'text-green-400',
-      bg: 'bg-green-500/20',
+      color: 'text-[var(--status-success)]',
+      bg: 'bg-[var(--status-success-soft)]',
     },
     {
       label: 'Incorrect',
       value: stats.incorrect_tips,
-      color: 'text-red-400',
-      bg: 'bg-red-500/20',
+      color: 'text-[var(--status-danger)]',
+      bg: 'bg-[var(--status-danger-soft)]',
     },
     {
       label: 'Void',
@@ -195,13 +195,13 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
           return (
             <div
               key={stat.label}
-              className="bg-gradient-to-br from-white/10 to-white/5 rounded-lg p-4 border border-white/10"
+              className="bg-gradient-to-br from-white/10 to-white/5 rounded-lg p-4 border border-[var(--border-1)]"
             >
               <div className="flex items-center gap-2 mb-2">
                 <Icon size={16} className={stat.color} />
-                <p className="text-xs text-white/70">{stat.label}</p>
+                <p className="text-xs text-[var(--text-2)]">{stat.label}</p>
               </div>
-              <p className="text-2xl font-bold text-white">{stat.value}</p>
+              <p className="text-2xl font-bold text-[var(--text-1)]">{stat.value}</p>
             </div>
           )
         })}
@@ -210,13 +210,13 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
       {/* Result Breakdown */}
       <div>
         <div className="flex items-center gap-2 mb-3">
-          <Zap size={16} className="text-white/50" />
-          <p className="text-sm font-bold text-white">Performance Breakdown</p>
+          <Zap size={16} className="text-[var(--text-3)]" />
+          <p className="text-sm font-bold text-[var(--text-1)]">Performance Breakdown</p>
         </div>
         <div className="grid grid-cols-3 gap-2">
           {resultBreakdown.map((stat) => (
             <div key={stat.label} className={`${stat.bg} rounded-lg p-3 text-center`}>
-              <p className="text-2xl font-bold text-white">{stat.value}</p>
+              <p className="text-2xl font-bold text-[var(--text-1)]">{stat.value}</p>
               <p className={`text-xs ${stat.color}`}>{stat.label}</p>
             </div>
           ))}
@@ -227,13 +227,13 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
       {stats.recent_form_tips > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Clock size={16} className="text-white/50" />
-            <p className="text-sm font-bold text-white">Recent Form (Last 10)</p>
+            <Clock size={16} className="text-[var(--text-3)]" />
+            <p className="text-sm font-bold text-[var(--text-1)]">Recent Form (Last 10)</p>
           </div>
-          <div className="bg-white/5 rounded-lg p-4">
+          <div className="bg-[var(--surface-1)] rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs text-white/50">Recent Performance</span>
-              <span className="text-sm font-bold text-white">
+              <span className="text-xs text-[var(--text-3)]">Recent Performance</span>
+              <span className="text-sm font-bold text-[var(--text-1)]">
                 {stats.recent_form_correct}/{stats.recent_form_tips}
               </span>
             </div>
@@ -243,8 +243,8 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
                   key={i}
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border ${
                     i < stats.recent_form_correct
-                      ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                      : 'bg-red-500/20 text-red-400 border-red-500/30'
+                      ? 'bg-[var(--status-success-soft)] text-[var(--status-success)] border-[var(--status-success)]'
+                      : 'bg-[var(--status-danger-soft)] text-[var(--status-danger)] border-[var(--status-danger)]'
                   }`}
                 >
                   {i < stats.recent_form_correct ? '✓' : '✗'}
@@ -259,24 +259,24 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
       {marketStats.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Award size={16} className="text-white/50" />
-            <p className="text-sm font-bold text-white">Market Performance</p>
+            <Award size={16} className="text-[var(--text-3)]" />
+            <p className="text-sm font-bold text-[var(--text-1)]">Market Performance</p>
           </div>
           <div className="space-y-2">
             {marketStats.map((market) => (
-              <div key={market.label} className="bg-white/5 rounded-lg p-3">
+              <div key={market.label} className="bg-[var(--surface-1)] rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-white">{market.label}</span>
+                  <span className="text-sm text-[var(--text-1)]">{market.label}</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-blue-400">
+                    <span className="text-sm font-bold text-[var(--brand-blue-strong)]">
                       {market.accuracy.toFixed(1)}%
                     </span>
-                    <span className="text-xs text-white/50">
+                    <span className="text-xs text-[var(--text-3)]">
                       ({market.tips} tips)
                     </span>
                   </div>
                 </div>
-                <div className="w-full bg-white/10 rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-[var(--surface-2)] rounded-full h-2 overflow-hidden">
                   <div
                     className="bg-gradient-to-r from-blue-500 to-purple-500 h-full"
                     style={{ width: `${market.accuracy}%` }}
@@ -292,20 +292,20 @@ export function TipStats({ tip, performance, userTips }: TipStatsProps) {
       {stats.tipster_score > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <Trophy size={16} className="text-yellow-400" />
-            <p className="text-sm font-bold text-white">Tipster Score</p>
+            <Trophy size={16} className="text-[var(--status-warning)]" />
+            <p className="text-sm font-bold text-[var(--text-1)]">Tipster Score</p>
           </div>
-          <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-lg p-4 border border-yellow-500/30">
+          <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-lg p-4 border border-[var(--status-warning)]">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-3xl font-bold text-yellow-400">{stats.tipster_score}</p>
-                <p className="text-xs text-white/50 mt-1">
+                <p className="text-3xl font-bold text-[var(--status-warning)]">{stats.tipster_score}</p>
+                <p className="text-xs text-[var(--text-3)] mt-1">
                   Version: {stats.tipster_score_version}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-white/50">Calculated using</p>
-                <p className="text-xs text-white/70">Wilson interval</p>
+                <p className="text-xs text-[var(--text-3)]">Calculated using</p>
+                <p className="text-xs text-[var(--text-2)]">Wilson interval</p>
               </div>
             </div>
           </div>

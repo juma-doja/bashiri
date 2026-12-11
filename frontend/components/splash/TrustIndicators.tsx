@@ -24,10 +24,10 @@ export function TrustIndicators() {
       transition={{ delay: 1 }}
       className="mt-4 text-center space-y-1.5 sm:space-y-2"
     >
-      <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-        <span className="font-semibold text-white">{accuracy}%</span> Accuracy
+      <p className="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+        <span className="font-semibold text-[var(--text-1)]">{accuracy}%</span> Accuracy
       </p>
-      <p className="text-xs sm:text-sm text-yellow-400 leading-relaxed">⭐⭐⭐⭐⭐ {SPLASH_CONFIG.rating}</p>
+      <p className="text-xs sm:text-sm text-[var(--status-warning)] leading-relaxed">⭐⭐⭐⭐⭐ {SPLASH_CONFIG.rating}</p>
     </motion.div>
   );
 }

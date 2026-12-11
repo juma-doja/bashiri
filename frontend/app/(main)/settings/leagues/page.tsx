@@ -50,22 +50,22 @@ export default function FavoriteLeaguesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] px-4 pb-32 pt-safe text-white sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--surface-0)] px-4 pb-32 pt-safe text-[var(--text-1)] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl pb-20">
         <div className="flex items-center gap-3 pb-4 pt-10" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
-          <button onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] transition hover:bg-white/[0.06]">
-            <ArrowLeft size={20} className="text-white/70" />
+          <button onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] transition hover:bg-[var(--surface-1)]">
+            <ArrowLeft size={20} className="text-[var(--text-2)]" />
           </button>
           <div>
-            <h1 className="text-2xl font-black text-white">Ligi Ninazopenda</h1>
-            <p className="text-sm text-white/50">Chagua ligi zako zinazokupenda</p>
+            <h1 className="text-2xl font-black text-[var(--brand-blue-strong)]">Ligi Ninazopenda</h1>
+            <p className="text-sm text-[var(--text-3)]">Chagua ligi zako zinazokupenda</p>
           </div>
         </div>
 
-        <div className="rounded-[28px] border border-white/10 bg-[#111218]/80 p-4 shadow-[0_12px_30px_rgba(0,0,0,0.22)] sm:p-5">
+        <div className="rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)] sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/60">Available Leagues</p>
-            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/45">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[var(--text-2)]">Available Leagues</p>
+            <span className="rounded-full border border-[var(--border-1)] bg-[var(--surface-1)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-3)]">
               {leagues.length} items
             </span>
           </div>
@@ -79,12 +79,12 @@ export default function FavoriteLeaguesPage() {
                   onClick={() => toggle(league.id)}
                   className={`flex min-h-[72px] w-full items-center justify-between rounded-2xl border p-4 text-left transition-all ${
                     isSelected
-                      ? 'border-[#00FF87]/50 bg-[#00FF87]/10 shadow-[0_0_0_1px_rgba(0,255,135,0.18)]'
-                      : 'border-white/10 bg-[#0f1116] hover:border-white/20 hover:bg-white/[0.03]'
+                      ? 'border-[var(--status-success)]/50 bg-[var(--status-success-soft)] shadow-[0_0_0_1px_var(--status-success)]'
+                      : 'border-[var(--border-1)] bg-[var(--surface-1)] hover:border-[var(--border-1)] hover:bg-[var(--surface-1)]'
                   }`}
                 >
-                  <span className="text-sm font-bold text-white">{league.name}</span>
-                  {isSelected && <Check size={16} className="text-[#00FF87]" />}
+                  <span className="text-sm font-bold text-[var(--text-1)]">{league.name}</span>
+                  {isSelected && <Check size={16} className="text-[var(--status-success)]" />}
                 </button>
               );
             })}

@@ -95,11 +95,11 @@ export default function SavedMarketsPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-5" style={{ background: "#0a0a0a" }}>
+      <div className="min-h-screen flex items-center justify-center px-5" style={{ background: "var(--surface-1)" }}>
         <div className="text-center">
-          <Bookmark size={48} style={{ color: "#D4AF37", opacity: 0.5 }} className="mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">Tafadhali Jiunge Ndogo</h2>
-          <p className="text-sm text-white/50 mb-6">Unahitaji kuwa na akaunti ili kuona saved markets zako.</p>
+          <Bookmark size={48} style={{ color: "var(--brand-gold-text)", opacity: 0.5 }} className="mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">Tafadhali Jiunge Ndogo</h2>
+          <p className="text-sm text-[var(--text-3)] mb-6">Unahitaji kuwa na akaunti ili kuona saved markets zako.</p>
           <button type="button" onClick={() => router.push('/login')} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition">
             Ingia / Jisajili
           </button>
@@ -369,26 +369,26 @@ export default function SavedMarketsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#0a0a0a" }}>
-        <Spinner size={24} color="rgba(255,255,255,0.6)" />
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--surface-1)" }}>
+        <Spinner size={24} color="var(--text-2)" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen" style={{ background: "#0a0a0a" }}>
+    <div className="min-h-screen" style={{ background: "var(--surface-1)" }}>
       {/* Header */}
       <div className="px-5 pt-safe pt-10 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center gap-3 mb-6">
           <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(212, 175, 55, 0.2)" }}>
-            <Bookmark size={20} style={{ color: "#D4AF37" }} />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "var(--brand-highlight)" }}>
+            <Bookmark size={20} style={{ color: "var(--brand-gold-text)" }} />
           </div>
           <div>
-            <h1 className="text-xl font-black text-white">Saved Markets</h1>
-            <p className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <h1 className="text-xl font-black text-[var(--brand-blue-strong)]">Saved Markets</h1>
+            <p className="text-xs" style={{ color: "var(--text-3)" }}>
               {savedMarkets.length} market{savedMarkets.length !== 1 ? 's' : ''} saved
             </p>
           </div>
@@ -405,9 +405,9 @@ export default function SavedMarketsPage() {
               aria-selected={activeTab === tab.id}
               className="px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition-all"
               style={{
-                background: activeTab === tab.id ? "rgba(212, 175, 55, 0.2)" : "rgba(255,255,255,0.05)",
-                color: activeTab === tab.id ? "#D4AF37" : "rgba(255,255,255,0.6)",
-                border: activeTab === tab.id ? "1px solid #D4AF37" : "1px solid rgba(255,255,255,0.1)",
+                background: activeTab === tab.id ? "var(--brand-highlight)" : "var(--surface-2)",
+                color: activeTab === tab.id ? "var(--brand-gold-text)" : "var(--text-2)",
+                border: activeTab === tab.id ? "1px solid #D4AF37" : "1px solid var(--border-1)",
               }}
             >
               {tab.label}
@@ -416,28 +416,28 @@ export default function SavedMarketsPage() {
         </div>
 
         {/* Generate and Share Buttons */}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {isSelectMode ? (
             <>
               <button
                 onClick={selectAllMarkets}
-                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-white/10"
-                style={{ background: "rgba(0, 255, 135, 0.15)", color: "#00FF87", border: "1px solid rgba(0, 255, 135, 0.3)" }}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-[var(--surface-2)]"
+                style={{ background: "var(--status-success-soft)", color: "var(--status-success)", border: "1px solid var(--status-success)" }}
               >
                 Chagua Zote
               </button>
               <button
                 onClick={deselectAllMarkets}
-                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-white/10"
-                style={{ background: "rgba(255, 255, 255, 0.1)", color: "white", border: "1px solid rgba(255, 255, 255, 0.2)" }}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-[var(--surface-2)]"
+                style={{ background: "var(--surface-2)", color: "var(--text-1)", border: "1px solid var(--border-1)" }}
               >
                 Ghairi Zote
               </button>
               {selectedMarkets.size > 0 && (
                 <button
                   onClick={() => setShowMultiDeleteModal(true)}
-                  className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-white/10"
-                  style={{ background: "rgba(255, 100, 100, 0.15)", color: "#FF6464", border: "1px solid rgba(255, 100, 100, 0.3)" }}
+                  className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-[var(--surface-2)]"
+                  style={{ background: "var(--status-danger-soft)", color: "#FF6464", border: "1px solid var(--status-danger)" }}
                 >
                   <Trash2 size={14} />
                   Futa ({selectedMarkets.size})
@@ -445,8 +445,8 @@ export default function SavedMarketsPage() {
               )}
               <button
                 onClick={toggleSelectMode}
-                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-white/10"
-                style={{ background: "rgba(255, 255, 255, 0.1)", color: "white", border: "1px solid rgba(255, 255, 255, 0.2)" }}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-[var(--surface-2)]"
+                style={{ background: "var(--surface-2)", color: "var(--text-1)", border: "1px solid var(--border-1)" }}
               >
                 Katisha
               </button>
@@ -455,19 +455,19 @@ export default function SavedMarketsPage() {
             <>
               <button
                 onClick={toggleSelectMode}
-                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-white/10"
-                style={{ background: "rgba(255, 255, 255, 0.1)", color: "white", border: "1px solid rgba(255, 255, 255, 0.2)" }}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-[var(--surface-2)]"
+                style={{ background: "var(--surface-2)", color: "var(--text-1)", border: "1px solid var(--border-1)" }}
               >
                 Chagua
               </button>
               <button
                 onClick={handleGeneratePDF}
                 disabled={generatingPDF || currentMarkets.length === 0}
-                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: "rgba(212, 175, 55, 0.15)", color: "#D4AF37", border: "1px solid rgba(212, 175, 55, 0.3)" }}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-[var(--surface-2)] disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ background: "var(--brand-highlight)", color: "var(--brand-charcoal)", border: "1px solid var(--border-gold)" }}
               >
                 {generatingPDF ? (
-                  <div className="w-3 h-3 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                  <div className="w-3 h-3 rounded-full border-2 border-[var(--border-1)] border-t-white animate-spin" />
                 ) : (
                   <Download size={14} />
                 )}
@@ -476,16 +476,16 @@ export default function SavedMarketsPage() {
               <button
                 onClick={handleShare}
                 disabled={currentMarkets.length === 0}
-                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: "rgba(212, 175, 55, 0.15)", color: "#D4AF37", border: "1px solid rgba(212, 175, 55, 0.3)" }}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-[var(--surface-2)] disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ background: "var(--brand-highlight)", color: "var(--brand-charcoal)", border: "1px solid var(--border-gold)" }}
               >
                 <Share2 size={14} />
                 Share
               </button>
               <button
                 onClick={() => router.push('/public-saved-markets')}
-                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-white/10"
-                style={{ background: "rgba(0, 200, 120, 0.15)", color: "#00C878", border: "1px solid rgba(0, 200, 120, 0.3)" }}
+                className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-bold transition-all hover:bg-[var(--surface-2)]"
+                style={{ background: "var(--status-success-soft)", color: "var(--status-success)", border: "1px solid var(--status-success)" }}
               >
                 <Globe size={14} />
                 Public
@@ -499,7 +499,7 @@ export default function SavedMarketsPage() {
       <div className="px-5 pb-8">
         {loadError ? (
           <div className="py-12 text-center">
-            <p className="text-sm font-semibold text-red-300">{loadError}</p>
+            <p className="text-sm font-semibold text-[var(--status-danger)]">{loadError}</p>
             <button
               type="button"
               onClick={() => setRetryKey((value) => value + 1)}
@@ -511,8 +511,8 @@ export default function SavedMarketsPage() {
           </div>
         ) : currentMarkets.length === 0 ? (
           <div className="text-center py-12">
-            <Bookmark size={48} style={{ color: "rgba(255,255,255,0.2)" }} />
-            <p className="text-sm mt-4" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <Bookmark size={48} style={{ color: "var(--text-3)" }} />
+            <p className="text-sm mt-4" style={{ color: "var(--text-3)" }}>
               No saved markets in this category
             </p>
           </div>
@@ -522,16 +522,16 @@ export default function SavedMarketsPage() {
               <div
                 key={match.id}
                 className="rounded-2xl p-4 transition-all"
-                style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.08)" }}
+                style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+                      <span className="text-xs" style={{ color: "var(--text-3)" }}>
                         {match.league.name}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-white">
+                    <h3 className="text-base font-bold text-[var(--brand-blue-strong)]">
                       {match.home_team.name} vs {match.away_team.name}
                     </h3>
                   </div>
@@ -542,8 +542,8 @@ export default function SavedMarketsPage() {
                   {markets.map((market) => (
                     <div
                       key={market.id}
-                      className={`flex items-center justify-between p-2 rounded-lg transition-all ${isSelectMode ? 'cursor-pointer hover:bg-white/5' : ''}`}
-                      style={{ background: isSelectMode && selectedMarkets.has(market.id) ? "rgba(212, 175, 55, 0.1)" : "rgba(255,255,255,0.03)" }}
+                      className={`flex items-center justify-between p-2 rounded-lg transition-all ${isSelectMode ? 'cursor-pointer hover:bg-[var(--surface-2)]' : ''}`}
+                      style={{ background: isSelectMode && selectedMarkets.has(market.id) ? "var(--brand-highlight)" : "var(--surface-2)" }}
                       onClick={() => isSelectMode && toggleMarketSelection(market.id)}
                     >
                       <div className="flex items-center gap-2">
@@ -554,11 +554,11 @@ export default function SavedMarketsPage() {
                             )}
                           </div>
                         )}
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(212, 175, 55, 0.2)", color: "#D4AF37" }}>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "var(--brand-highlight)", color: "var(--brand-charcoal)" }}>
                           {getMarketLabel(market.market_key)}
                         </span>
                         {market.ai_pick && (
-                          <span className="text-xs font-bold" style={{ color: "#00FF87" }}>
+                          <span className="text-xs font-bold" style={{ color: "var(--status-success)" }}>
                             AI: {market.ai_pick} {market.ai_confidence && `(${market.ai_confidence}%)`}
                           </span>
                         )}
@@ -570,13 +570,13 @@ export default function SavedMarketsPage() {
                               e.stopPropagation();
                               handleTogglePublic(market.id);
                             }}
-                            className="w-9 h-9 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
+                            className="w-9 h-9 rounded-lg flex items-center justify-center transition-all hover:bg-[var(--surface-2)]"
                             title={market.is_public ? "Make Private" : "Make Public"}
                           >
                             {market.is_public ? (
-                              <EyeOff size={16} style={{ color: "#D4AF37" }} />
+                              <EyeOff size={16} style={{ color: "var(--brand-gold-text)" }} />
                             ) : (
-                              <Globe size={16} style={{ color: "rgba(255,255,255,0.4)" }} />
+                              <Globe size={16} style={{ color: "var(--text-3)" }} />
                             )}
                           </button>
                           <button
@@ -585,12 +585,12 @@ export default function SavedMarketsPage() {
                               handleDelete(market.id, market.match.id, market.market_key);
                             }}
                             disabled={deletingId === market.id}
-                            className="w-9 h-9 rounded-lg flex items-center justify-center transition-all hover:bg-red-500/20 disabled:opacity-50"
+                            className="w-9 h-9 rounded-lg flex items-center justify-center transition-all hover:bg-[var(--status-danger-soft)] disabled:opacity-50"
                           >
                             {deletingId === market.id ? (
-                              <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                              <div className="w-4 h-4 rounded-full border-2 border-[var(--border-1)] border-t-white animate-spin" />
                             ) : (
-                              <Trash2 size={16} style={{ color: "rgba(255,255,255,0.4)" }} />
+                              <Trash2 size={16} style={{ color: "var(--text-3)" }} />
                             )}
                           </button>
                         </div>
@@ -599,7 +599,7 @@ export default function SavedMarketsPage() {
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+                <div className="flex items-center justify-between text-xs" style={{ color: "var(--text-3)" }}>
                   <span>
                     {new Date(match.kickoff_at).toLocaleDateString('en-US', {
                       weekday: 'short',
@@ -628,20 +628,20 @@ export default function SavedMarketsPage() {
         >
           <div 
             className="rounded-2xl p-6 max-w-sm w-full mx-4"
-            style={{ background: "#111111", border: "1px solid rgba(212, 175, 55, 0.3)" }}
+            style={{ background: "var(--surface-1)", border: "1px solid var(--border-gold)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center text-center">
               <div 
                 className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-                style={{ background: "rgba(0, 255, 135, 0.2)" }}
+                style={{ background: "var(--status-success-soft)" }}
               >
-                <CheckCircle size={32} style={{ color: "#00FF87" }} />
+                <CheckCircle size={32} style={{ color: "var(--status-success)" }} />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">
+              <h3 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">
                 PDF Imeshapakuliwa!
               </h3>
-              <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+              <p className="text-sm mb-6" style={{ color: "var(--text-2)" }}>
                 Faili lako la PDF limehifadhiwa kwenye kifaa chako.
               </p>
               <button
@@ -665,27 +665,27 @@ export default function SavedMarketsPage() {
         >
           <div 
             className="rounded-2xl p-6 max-w-sm w-full mx-4"
-            style={{ background: "#111111", border: "1px solid rgba(255, 100, 100, 0.3)" }}
+            style={{ background: "var(--surface-1)", border: "1px solid var(--status-danger)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center text-center">
               <div 
                 className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-                style={{ background: "rgba(255, 100, 100, 0.2)" }}
+                style={{ background: "var(--status-danger-soft)" }}
               >
                 <Trash2 size={32} style={{ color: "#FF6464" }} />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">
+              <h3 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">
                 Futa Soko?
               </h3>
-              <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+              <p className="text-sm mb-6" style={{ color: "var(--text-2)" }}>
                 Unahitaji kufuta soko hili kutoka kwenye orodha yako ya saved markets?
               </p>
               <div className="flex gap-3 w-full">
                 <button
                   onClick={() => setShowDeleteModal(false)}
                   className="flex-1 py-3 rounded-xl font-bold transition-all"
-                  style={{ background: "rgba(255,255,255,0.1)", color: "white" }}
+                  style={{ background: "var(--surface-2)", color: "var(--text-1)" }}
                 >
                   Hapana
                 </button>
@@ -711,19 +711,19 @@ export default function SavedMarketsPage() {
         >
           <div 
             className="rounded-2xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col"
-            style={{ background: "#111111", border: "1px solid rgba(212, 175, 55, 0.3)" }}
+            style={{ background: "var(--surface-1)", border: "1px solid var(--border-gold)" }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-4 border-b" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
+            <div className="p-4 border-b" style={{ borderColor: "var(--border-1)" }}>
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-[var(--brand-blue-strong)]">
                   {isMobile ? "PDF Options" : "PDF Preview"}
                 </h3>
                 <button
                   onClick={() => setShowPDFPreview(false)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-[var(--surface-2)]"
                 >
-                  <Trash2 size={18} style={{ color: "rgba(255,255,255,0.6)" }} />
+                  <Trash2 size={18} style={{ color: "var(--text-2)" }} />
                 </button>
               </div>
             </div>
@@ -733,11 +733,11 @@ export default function SavedMarketsPage() {
               <div className="flex-1 p-6 flex flex-col items-center justify-center">
                 <div 
                   className="w-20 h-20 rounded-full flex items-center justify-center mb-4"
-                  style={{ background: "rgba(212, 175, 55, 0.2)" }}
+                  style={{ background: "var(--brand-highlight)" }}
                 >
-                  <Download size={40} style={{ color: "#D4AF37" }} />
+                  <Download size={40} style={{ color: "var(--brand-gold-text)" }} />
                 </div>
-                <p className="text-center mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+                <p className="text-center mb-6" style={{ color: "var(--text-2)" }}>
                   Chagua jinsi unavyotaka kutumia PDF hii
                 </p>
               </div>
@@ -752,11 +752,11 @@ export default function SavedMarketsPage() {
               </div>
             )}
             
-            <div className="p-4 border-t flex gap-3" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
+            <div className="p-4 border-t flex gap-3" style={{ borderColor: "var(--border-1)" }}>
               <button
                 onClick={handleShare}
                 className="flex-1 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2"
-                style={{ background: "rgba(212, 175, 55, 0.2)", color: "#D4AF37", border: "1px solid rgba(212, 175, 55, 0.3)" }}
+                style={{ background: "var(--brand-highlight)", color: "var(--brand-charcoal)", border: "1px solid var(--border-gold)" }}
               >
                 <Share2 size={16} />
                 Share
@@ -764,7 +764,7 @@ export default function SavedMarketsPage() {
               <button
                 onClick={() => setShowPDFPreview(false)}
                 className="flex-1 py-3 rounded-xl font-bold transition-all"
-                style={{ background: "rgba(255,255,255,0.1)", color: "white" }}
+                style={{ background: "var(--surface-2)", color: "var(--text-1)" }}
               >
                 Funga
               </button>
@@ -790,20 +790,20 @@ export default function SavedMarketsPage() {
         >
           <div 
             className="rounded-2xl p-6 max-w-sm w-full mx-4"
-            style={{ background: "#111111", border: "1px solid rgba(212, 175, 55, 0.3)" }}
+            style={{ background: "var(--surface-1)", border: "1px solid var(--border-gold)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center text-center">
               <div 
                 className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-                style={{ background: "rgba(212, 175, 55, 0.2)" }}
+                style={{ background: "var(--brand-highlight)" }}
               >
-                <Share2 size={32} style={{ color: "#D4AF37" }} />
+                <Share2 size={32} style={{ color: "var(--brand-gold-text)" }} />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">
+              <h3 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">
                 Share Saved Markets
               </h3>
-              <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+              <p className="text-sm mb-6" style={{ color: "var(--text-2)" }}>
                 Chagua jinsi unavyotaka kushare saved markets zako
               </p>
               
@@ -811,7 +811,7 @@ export default function SavedMarketsPage() {
                 <button
                   onClick={handleCopyLink}
                   className="w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-3"
-                  style={{ background: "rgba(255,255,255,0.1)", color: "white" }}
+                  style={{ background: "var(--surface-2)", color: "var(--text-1)" }}
                 >
                   <Copy size={18} />
                   Copy Link
@@ -827,7 +827,7 @@ export default function SavedMarketsPage() {
                 <button
                   onClick={handleShareTelegram}
                   className="w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-3"
-                  style={{ background: "#0088cc", color: "#000" }}
+                  style={{ background: "#0088cc", color: "#FFFFFF" }}
                 >
                   <Send size={18} />
                   Telegram
@@ -837,7 +837,7 @@ export default function SavedMarketsPage() {
               <button
                 onClick={() => setShowShareModal(false)}
                 className="w-full py-3 rounded-xl font-bold transition-all mt-4"
-                style={{ background: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.6)" }}
+                style={{ background: "var(--surface-1)", color: "var(--text-2)" }}
               >
                 Ghairi
               </button>
@@ -855,27 +855,27 @@ export default function SavedMarketsPage() {
         >
           <div 
             className="rounded-2xl p-6 max-w-sm w-full mx-4"
-            style={{ background: "#111111", border: "1px solid rgba(255, 100, 100, 0.3)" }}
+            style={{ background: "var(--surface-1)", border: "1px solid var(--status-danger)" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center text-center">
               <div 
                 className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-                style={{ background: "rgba(255, 100, 100, 0.2)" }}
+                style={{ background: "var(--status-danger-soft)" }}
               >
                 <Trash2 size={32} style={{ color: "#FF6464" }} />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">
+              <h3 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">
                 Futa Masoko?
               </h3>
-              <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+              <p className="text-sm mb-6" style={{ color: "var(--text-2)" }}>
                 Unahitaji kufuta {selectedMarkets.size} masoko kutoka kwenye orodha yako ya saved markets?
               </p>
               <div className="flex gap-3 w-full">
                 <button
                   onClick={() => setShowMultiDeleteModal(false)}
                   className="flex-1 py-3 rounded-xl font-bold transition-all"
-                  style={{ background: "rgba(255,255,255,0.1)", color: "white" }}
+                  style={{ background: "var(--surface-2)", color: "var(--text-1)" }}
                 >
                   Hapana
                 </button>

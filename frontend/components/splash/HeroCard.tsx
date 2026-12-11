@@ -29,7 +29,7 @@ export function HeroCard() {
         className="absolute inset-0 rounded-2xl"
         style={{
           border: "2px solid rgba(212, 175, 55, 0.3)",
-          background: "rgba(212, 175, 55, 0.05)",
+          background: "var(--brand-highlight)",
           boxShadow: prefersReducedMotion ? "none" : "0 0 30px rgba(212, 175, 55, 0.15)",
         }}
         animate={!prefersReducedMotion ? {

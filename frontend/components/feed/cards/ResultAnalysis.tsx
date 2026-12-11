@@ -45,26 +45,26 @@ export function ResultAnalysis({ data }: ResultAnalysisProps) {
   const displayAnalysis = analysis || defaultAnalysis;
 
   return (
-    <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
+    <div className="bg-[var(--surface-1)] rounded-2xl p-4 border border-[var(--border-1)]">
       <div className="flex items-center gap-2 mb-3">
         {was_correct ? (
-          <CheckCircle size={18} className="text-green-400" />
+          <CheckCircle size={18} className="text-[var(--status-success)]" />
         ) : (
-          <XCircle size={18} className="text-red-400" />
+          <XCircle size={18} className="text-[var(--status-danger)]" />
         )}
-        <h3 className="text-sm font-bold text-white">
+        <h3 className="text-sm font-bold text-[var(--brand-blue-strong)]">
           {was_correct ? "AI Ilikuwa Sahihi ✅" : "AI Haikufanikiwa ❌"}
         </h3>
       </div>
 
       {/* Key Factors */}
       <div className="space-y-2 mb-3">
-        <div className="flex items-center gap-2 text-xs text-white/60">
+        <div className="flex items-center gap-2 text-xs text-[var(--text-2)]">
           <Info size={12} className="text-[var(--brand-primary)]" />
           <span className="font-semibold">Vilivyoathiri Prediction:</span>
         </div>
         {displayAnalysis.key_factors.map((factor, index) => (
-          <div key={index} className="text-xs text-white/70 pl-4">
+          <div key={index} className="text-xs text-[var(--text-2)] pl-4">
             • {factor}
           </div>
         ))}
@@ -73,12 +73,12 @@ export function ResultAnalysis({ data }: ResultAnalysisProps) {
       {/* What went right/wrong */}
       {was_correct && displayAnalysis.what_went_right && (
         <div className="space-y-2 mb-3">
-          <div className="flex items-center gap-2 text-xs text-white/60">
-            <TrendingUp size={12} className="text-green-400" />
+          <div className="flex items-center gap-2 text-xs text-[var(--text-2)]">
+            <TrendingUp size={12} className="text-[var(--status-success)]" />
             <span className="font-semibold">Vilivyofanya Kazi:</span>
           </div>
           {displayAnalysis.what_went_right.map((item: string, index: number) => (
-            <div key={index} className="text-xs text-green-400/80 pl-4">
+            <div key={index} className="text-xs text-[var(--status-success)]/80 pl-4">
               ✓ {item}
             </div>
           ))}
@@ -87,12 +87,12 @@ export function ResultAnalysis({ data }: ResultAnalysisProps) {
 
       {!was_correct && displayAnalysis.what_went_wrong && (
         <div className="space-y-2 mb-3">
-          <div className="flex items-center gap-2 text-xs text-white/60">
-            <AlertCircle size={12} className="text-red-400" />
+          <div className="flex items-center gap-2 text-xs text-[var(--text-2)]">
+            <AlertCircle size={12} className="text-[var(--status-danger)]" />
             <span className="font-semibold">Vilivyoshindikana:</span>
           </div>
           {displayAnalysis.what_went_wrong.map((item: string, index: number) => (
-            <div key={index} className="text-xs text-red-400/80 pl-4">
+            <div key={index} className="text-xs text-[var(--status-danger)]/80 pl-4">
               ✗ {item}
             </div>
           ))}
@@ -100,25 +100,25 @@ export function ResultAnalysis({ data }: ResultAnalysisProps) {
       )}
 
       {/* Lesson */}
-      <div className="bg-[var(--brand-primary)]/5 rounded-xl p-3 border border-[var(--brand-primary)]/20">
-        <div className="flex items-center gap-2 text-xs text-white/60 mb-1">
+      <div className="bg-[var(--brand-primary)]/25 rounded-xl p-3 border border-[var(--brand-primary)]/40">
+        <div className="flex items-center gap-2 text-xs text-[var(--text-2)] mb-1">
           <Info size={12} className="text-[var(--brand-primary)]" />
           <span className="font-semibold">Somo:</span>
         </div>
-        <p className="text-xs text-white/80 leading-relaxed">
+        <p className="text-xs text-[var(--text-1)] leading-relaxed">
           {displayAnalysis.lesson}
         </p>
       </div>
 
       {/* Confidence Context */}
-      <div className="mt-3 pt-3 border-t border-white/10">
+      <div className="mt-3 pt-3 border-t border-[var(--border-1)]">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-white/50">Uhakika wa AI:</span>
-          <span className={`font-bold ${ai_confidence >= 70 ? 'text-[var(--brand-accent)]' : ai_confidence >= 55 ? 'text-[var(--warning)]' : 'text-[var(--danger)]'}`}>
+          <span className="text-[var(--text-3)]">Uhakika wa AI:</span>
+          <span className={`font-bold ${ai_confidence >= 70 ? 'text-[var(--brand-gold-text)]' : ai_confidence >= 55 ? 'text-[var(--warning)]' : 'text-[var(--danger)]'}`}>
             {ai_confidence}%
           </span>
         </div>
-        <p className="text-xs text-white/50 mt-1">
+        <p className="text-xs text-[var(--text-3)] mt-1">
           {ai_confidence >= 70 
             ? "Uhakika mkubwa - lakini bado si 100%" 
             : "Uhakika wa kati - mechi ilikuwa ngumu kutabiri"}

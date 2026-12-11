@@ -81,7 +81,7 @@ export function PollCard({ cardId, data, variant = "dark" }: PollCardProps) {
     return (
       <div
         role="alert"
-        className={`rounded-3xl border p-5 text-sm ${isBrand ? "border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)]" : "border-white/10 bg-[#1A1A24] text-white/70"}`}
+        className={`rounded-3xl border p-5 text-sm ${isBrand ? "border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)]" : "border-[var(--border-1)] bg-[var(--surface-1)] text-[var(--text-2)]"}`}
       >
         Taarifa za kura hazipatikani kwa sasa.
       </div>
@@ -95,7 +95,7 @@ export function PollCard({ cardId, data, variant = "dark" }: PollCardProps) {
       }`}
       style={isBrand ? undefined : {
         background: "linear-gradient(135deg, rgba(212,175,55,0.08), rgba(207,175,123,0.04))",
-        border: "1px solid rgba(212,175,55,0.15)",
+        border: "1px solid var(--border-gold)",
         boxShadow: "0 4px 24px rgba(0,0,0,0.12), 0 0 1px rgba(212,175,55,0.1)",
       }}
     >
@@ -113,7 +113,7 @@ export function PollCard({ cardId, data, variant = "dark" }: PollCardProps) {
         <p className="mb-3 text-xs" style={{ color: isBrand ? "var(--status-danger)" : "var(--danger)" }}>{error}</p>
       )}
       {isSubmitting && (
-        <p role="status" className={`mb-3 text-xs ${isBrand ? "text-[var(--text-2)]" : "text-white/60"}`}>
+        <p role="status" className={`mb-3 text-xs ${isBrand ? "text-[var(--text-2)]" : "text-[var(--text-2)]"}`}>
           Inatuma kura...
         </p>
       )}

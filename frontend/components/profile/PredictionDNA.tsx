@@ -58,7 +58,7 @@ export const PredictionDNA: React.FC<PredictionDNAProps> = ({ predictions }) => 
         ctx.beginPath();
         ctx.moveTo(x, y1);
         ctx.lineTo(x, y2);
-        ctx.strokeStyle = pred.correct ? 'rgba(212, 175, 55, 0.3)' : 'rgba(244, 67, 54, 0.3)';
+        ctx.strokeStyle = pred.correct ? 'rgba(21, 128, 61, 0.55)' : 'rgba(185, 28, 28, 0.55)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
@@ -66,11 +66,11 @@ export const PredictionDNA: React.FC<PredictionDNAProps> = ({ predictions }) => 
         const drawNode = (y: number, isTop: boolean) => {
           const gradient = ctx.createRadialGradient(x, y, 0, x, y, 8);
           if (pred.correct) {
-            gradient.addColorStop(0, '#D4AF37');
-            gradient.addColorStop(1, '#CFAF7B');
+            gradient.addColorStop(0, '#15803D');
+            gradient.addColorStop(1, '#22C55E');
           } else {
-            gradient.addColorStop(0, '#F44336');
-            gradient.addColorStop(1, '#EF5350');
+            gradient.addColorStop(0, '#B91C1C');
+            gradient.addColorStop(1, '#EF4444');
           }
 
           ctx.beginPath();
@@ -81,7 +81,7 @@ export const PredictionDNA: React.FC<PredictionDNAProps> = ({ predictions }) => 
           // Glow effect
           ctx.beginPath();
           ctx.arc(x, y, 10, 0, Math.PI * 2);
-          ctx.strokeStyle = pred.correct ? 'rgba(212, 175, 55, 0.3)' : 'rgba(244, 67, 54, 0.3)';
+          ctx.strokeStyle = pred.correct ? 'rgba(21, 128, 61, 0.55)' : 'rgba(185, 28, 28, 0.55)';
           ctx.lineWidth = 2;
           ctx.stroke();
         };
@@ -105,13 +105,13 @@ export const PredictionDNA: React.FC<PredictionDNAProps> = ({ predictions }) => 
         ref={canvasRef}
         className="w-full h-48 bg-gradient-to-br from-white/5 to-transparent rounded-2xl cursor-pointer"
       />
-      <div className="absolute bottom-2 left-4 right-4 flex justify-between text-xs text-white/40">
+      <div className="absolute bottom-2 left-4 right-4 flex justify-between text-xs text-[var(--text-3)]">
         <span>Prediction DNA</span>
         <span>{predictions.length} predictions</span>
       </div>
       
       {/* Info overlay */}
-      <div className="absolute top-4 left-4 right-4 flex justify-between text-[10px] text-white/30">
+      <div className="absolute top-4 left-4 right-4 flex justify-between text-[10px] text-[var(--text-3)]">
         <span>● Gold = Correct</span>
         <span>● Red = Incorrect</span>
       </div>

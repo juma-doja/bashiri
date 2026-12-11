@@ -11,7 +11,8 @@ from django.utils import timezone
 import requests
 
 from .historical_elo import build_pre_match_elo_features
-from .ml.poisson_model import load_models, predict_fixture
+from .match_prediction import predict_match
+from .ml.poisson_model import load_models
 from .models import Match, League, Team, TeamStanding, HeadToHead
 from .sync_service import STATUS_MAP
 
@@ -70,11 +71,8 @@ def generate_daily_picks():
             continue
 
         try:
-            prediction = predict_fixture(
-                match.league.poisson_key,
-                match.home_team.name,
-                match.away_team.name,
-                neutral_venue=match.neutral_venue,
+            prediction = predict_match(
+                match,
             )
         except ValueError as exc:
             logger.warning(f"Skipping AI pick kwa {match}: {exc}")
@@ -325,12 +323,9 @@ def generate_ai_track_record_snapshot():
 
     for match in finished_matches:
         try:
-            prediction = predict_fixture(
-                match.league.poisson_key,
-                match.home_team.name,
-                match.away_team.name,
+            prediction = predict_match(
+                match,
                 elo_scaled=pre_match_elo[match.pk],
-                neutral_venue=match.neutral_venue,
             )
         except ValueError:
             continue
@@ -434,59 +429,6 @@ def generate_ai_track_record_snapshot():
         AITrackRecordSnapshot.objects.filter(id__in=old_ids).delete()
 
     return f"AI Track Record snapshot: mechi {len(finished_matches)} zimechambuliwa"
-
-
-@shared_task
-def fetch_live_odds_task():
-    """
-    Fetch real odds for matches that are currently live.
-    Celery Beat: every 5 minutes.
-    """
-    from django.core.cache import cache
-    from .odds_service import update_all_live_odds
-    
-    try:
-        logger.info("Starting live odds API update")
-        total_updated = update_all_live_odds()
-        
-        cache.delete_pattern("odds_list_*")
-        
-        logger.info("Live odds update completed: %s entries updated", total_updated)
-        
-        cache.set("odds_last_updated", timezone.now().isoformat(), timeout=300)
-        
-        return f"fetch_live_odds_task: {total_updated} entries updated"
-        
-    except Exception as e:
-        logger.error("Live odds API update failed: %s", e)
-        raise
-
-
-@shared_task
-def fetch_upcoming_odds_task():
-    """
-    Fetch real upcoming odds for active leagues.
-    Celery Beat: every 15 minutes.
-    """
-    from django.core.cache import cache
-    from .odds_service import update_all_league_odds
-    
-    try:
-        logger.info("Starting upcoming odds API update")
-        updates_by_league = update_all_league_odds()
-        total_updated = sum(updates_by_league.values())
-        
-        cache.delete_pattern("odds_list_*")
-        
-        logger.info("Upcoming odds update completed: %s entries updated", total_updated)
-        
-        cache.set("odds_last_updated", timezone.now().isoformat(), timeout=900)
-        
-        return f"fetch_upcoming_odds_task: {total_updated} entries updated"
-        
-    except Exception as e:
-        logger.error("Upcoming odds API update failed: %s", e)
-        raise
 
 
 @shared_task
@@ -712,3 +654,27 @@ def calculate_form_rating(form_string: str) -> float:
         count += 1
     
     return (total / count) if count > 0 else 50.0
+
+@shared_task(
+    autoretry_for=(requests.RequestException,),
+    retry_backoff=60,
+    retry_kwargs={"max_retries": 3},
+)
+def sync_free_odds_task():
+    """
+    Free pre-match market odds from football-data.co.uk (no API key).
+    Celery Beat (setup_celery_schedules.py): 03:30, 05:30, 09:30, 12:30 (before Daily AI Picks at 13:00), 15:30, 21:30.
+    """
+    from .free_odds_service import sync_free_odds
+
+    summary = sync_free_odds()
+    logger.info(
+        "sync_free_odds_task: %s rows, %s matched (%s new, %s updated), %s unmatched",
+        summary["rows"], summary["matched"], summary["created"],
+        summary["updated"], len(summary["unmatched"]),
+    )
+    if summary["unmatched"]:
+        logger.info("Unmatched free-odds rows (first 20): %s", summary["unmatched"][:20])
+    return {k: v for k, v in summary.items() if k != "unmatched"} | {
+        "unmatched_count": len(summary["unmatched"])
+    }

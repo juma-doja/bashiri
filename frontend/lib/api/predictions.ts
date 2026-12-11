@@ -115,6 +115,13 @@ export interface TopPick {
   reason?: string;
 }
 
+export interface ProbabilitySource {
+  /** "market": de-vigged real bookmaker odds; "model": Poisson model only */
+  type: "market" | "model";
+  provider: string | null;
+  odds_updated_at: string | null;
+}
+
 export interface Dashboard {
   match_id: number;
   model_version: string;
@@ -122,6 +129,7 @@ export interface Dashboard {
   top_pick: TopPick;
   markets: Market[];
   match: Match;
+  probability_source?: ProbabilitySource;
 }
 
 export function getMatchDashboard(matchId: number) {

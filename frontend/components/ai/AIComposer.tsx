@@ -95,7 +95,7 @@ export function AIComposer({
           disabled={disabled}
           enterKeyHint="send"
           rows={1}
-          className="min-w-0 flex-1 resize-none overflow-x-hidden bg-transparent py-2 leading-6 outline-none placeholder:text-white/40"
+          className="min-w-0 flex-1 resize-none overflow-x-hidden bg-transparent py-2 leading-6 outline-none placeholder:text-[var(--text-3)]"
           style={{
             color: "var(--text-primary)",
             fontSize: "15px",

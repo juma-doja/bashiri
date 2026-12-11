@@ -114,12 +114,12 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
 
   if (isLocked) {
     return (
-      <div className="bg-white/5 rounded-lg p-6 border border-white/10">
+      <div className="bg-[var(--surface-1)] rounded-lg p-6 border border-[var(--border-1)]">
         <div className="flex items-center gap-3 mb-4">
-          <Lock className="text-yellow-400" size={24} />
+          <Lock className="text-[var(--status-warning)]" size={24} />
           <div>
-            <p className="text-lg font-bold text-white">Match Locked</p>
-            <p className="text-sm text-white/50">Tips cannot be created after match starts</p>
+            <p className="text-lg font-bold text-[var(--text-1)]">Match Locked</p>
+            <p className="text-sm text-[var(--text-3)]">Tips cannot be created after match starts</p>
           </div>
         </div>
       </div>
@@ -128,10 +128,10 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
 
   if (isLoadingMarkets) {
     return (
-      <div className="bg-white/5 rounded-lg p-6 border border-white/10">
+      <div className="bg-[var(--surface-1)] rounded-lg p-6 border border-[var(--border-1)]">
         <div className="flex items-center justify-center gap-3">
-          <Loader className="text-blue-400 animate-spin" size={24} />
-          <p className="text-sm text-white/50">Loading market options...</p>
+          <Loader className="text-[var(--brand-blue-strong)] animate-spin" size={24} />
+          <p className="text-sm text-[var(--text-3)]">Loading market options...</p>
         </div>
       </div>
     )
@@ -140,18 +140,18 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
       {/* Match Info with Enhanced Intelligence */}
-      <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl p-5 border border-white/10">
+      <div className="bg-gradient-to-br from-[var(--surface-1)] to-[var(--surface-1)] rounded-xl p-5 border border-[var(--border-1)]">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-xs text-white/50 mb-1">Match</p>
-            <p className="text-lg font-bold text-white">
+            <p className="text-xs text-[var(--text-3)] mb-1">Match</p>
+            <p className="text-lg font-bold text-[var(--text-1)]">
               {match.home_team_name} vs {match.away_team_name}
             </p>
-            <p className="text-xs text-white/50 mt-1">{match.league_name}</p>
+            <p className="text-xs text-[var(--text-3)] mt-1">{match.league_name}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-white/50 mb-1">Kickoff</p>
-            <p className="text-sm font-bold text-white">
+            <p className="text-xs text-[var(--text-3)] mb-1">Kickoff</p>
+            <p className="text-sm font-bold text-[var(--text-1)]">
               {new Date(match.kickoff_at).toLocaleString()}
             </p>
           </div>
@@ -161,50 +161,50 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
         {aiRecommendation && (
           <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-lg p-4 border border-purple-500/30">
             <div className="flex items-center gap-2 mb-3">
-              <Brain className="text-purple-400" size={20} />
-              <p className="text-sm font-bold text-white">BASHIRI AI Match Intelligence</p>
+              <Brain className="text-[#6D28D9]" size={20} />
+              <p className="text-sm font-bold text-[var(--text-1)]">BASHIRI AI Match Intelligence</p>
             </div>
             
             {/* Match Result Probabilities */}
             <div className="space-y-2 mb-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/70">Home Win</span>
+                <span className="text-xs text-[var(--text-2)]">Home Win</span>
                 <div className="flex items-center gap-2">
-                  <div className="w-24 bg-white/10 rounded-full h-2 overflow-hidden">
+                  <div className="w-24 bg-[var(--surface-2)] rounded-full h-2 overflow-hidden">
                     <div 
                       className="bg-blue-500 h-full" 
                       style={{ width: `${aiRecommendation.home_win_probability || 0}%` }}
                     />
                   </div>
-                  <span className="text-xs font-bold text-white w-12 text-right">
+                  <span className="text-xs font-bold text-[var(--text-1)] w-12 text-right">
                     {aiRecommendation.home_win_probability ? `${aiRecommendation.home_win_probability.toFixed(1)}%` : 'N/A'}
                   </span>
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/70">Draw</span>
+                <span className="text-xs text-[var(--text-2)]">Draw</span>
                 <div className="flex items-center gap-2">
-                  <div className="w-24 bg-white/10 rounded-full h-2 overflow-hidden">
+                  <div className="w-24 bg-[var(--surface-2)] rounded-full h-2 overflow-hidden">
                     <div 
                       className="bg-gray-500 h-full" 
                       style={{ width: `${aiRecommendation.draw_probability || 0}%` }}
                     />
                   </div>
-                  <span className="text-xs font-bold text-white w-12 text-right">
+                  <span className="text-xs font-bold text-[var(--text-1)] w-12 text-right">
                     {aiRecommendation.draw_probability ? `${aiRecommendation.draw_probability.toFixed(1)}%` : 'N/A'}
                   </span>
                 </div>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-white/70">Away Win</span>
+                <span className="text-xs text-[var(--text-2)]">Away Win</span>
                 <div className="flex items-center gap-2">
-                  <div className="w-24 bg-white/10 rounded-full h-2 overflow-hidden">
+                  <div className="w-24 bg-[var(--surface-2)] rounded-full h-2 overflow-hidden">
                     <div 
                       className="bg-red-500 h-full" 
                       style={{ width: `${aiRecommendation.away_win_probability || 0}%` }}
                     />
                   </div>
-                  <span className="text-xs font-bold text-white w-12 text-right">
+                  <span className="text-xs font-bold text-[var(--text-1)] w-12 text-right">
                     {aiRecommendation.away_win_probability ? `${aiRecommendation.away_win_probability.toFixed(1)}%` : 'N/A'}
                   </span>
                 </div>
@@ -214,15 +214,15 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
             {/* Additional Markets */}
             <div className="grid grid-cols-2 gap-2 text-xs">
               {aiRecommendation.btts_yes_probability !== null && aiRecommendation.btts_yes_probability !== undefined && (
-                <div className="bg-white/5 rounded p-2">
-                  <p className="text-white/50 mb-1">BTTS Yes</p>
-                  <p className="font-bold text-white">{aiRecommendation.btts_yes_probability.toFixed(1)}%</p>
+                <div className="bg-[var(--surface-1)] rounded p-2">
+                  <p className="text-[var(--text-3)] mb-1">BTTS Yes</p>
+                  <p className="font-bold text-[var(--text-1)]">{aiRecommendation.btts_yes_probability.toFixed(1)}%</p>
                 </div>
               )}
               {aiRecommendation.over_2_5_probability !== null && aiRecommendation.over_2_5_probability !== undefined && (
-                <div className="bg-white/5 rounded p-2">
-                  <p className="text-white/50 mb-1">Over 2.5</p>
-                  <p className="font-bold text-white">{aiRecommendation.over_2_5_probability.toFixed(1)}%</p>
+                <div className="bg-[var(--surface-1)] rounded p-2">
+                  <p className="text-[var(--text-3)] mb-1">Over 2.5</p>
+                  <p className="font-bold text-[var(--text-1)]">{aiRecommendation.over_2_5_probability.toFixed(1)}%</p>
                 </div>
               )}
             </div>
@@ -232,31 +232,31 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
 
       {/* Bashiri Pick Context */}
       {aiRecommendation && aiRecommendation.status === 'STRONG' && (
-        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-lg p-4 border border-blue-500/30">
+        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-lg p-4 border border-[var(--brand-blue)]">
           <div className="flex items-center gap-2 mb-3">
-            <Brain className="text-blue-400" size={20} />
-            <p className="text-sm font-bold text-white">Bashiri AI Strong Pick</p>
+            <Brain className="text-[var(--brand-blue-strong)]" size={20} />
+            <p className="text-sm font-bold text-[var(--text-1)]">Bashiri AI Strong Pick</p>
           </div>
           <div className="flex items-center justify-between mb-2">
             <div>
-              <p className="text-xs text-white/50">Recommended Pick</p>
-              <p className="text-sm font-bold text-white">
+              <p className="text-xs text-[var(--text-3)]">Recommended Pick</p>
+              <p className="text-sm font-bold text-[var(--text-1)]">
                 {aiRecommendation.selection_label || aiRecommendation.selection} 
-                <span className="text-white/50 ml-2">• {aiRecommendation.market_key}</span>
+                <span className="text-[var(--text-3)] ml-2">• {aiRecommendation.market_key}</span>
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-white/50">AI Confidence</p>
-              <p className="text-sm font-bold text-blue-400">{aiRecommendation.confidence.toFixed(1)}%</p>
+              <p className="text-xs text-[var(--text-3)]">AI Confidence</p>
+              <p className="text-sm font-bold text-[var(--brand-blue-strong)]">{aiRecommendation.confidence.toFixed(1)}%</p>
             </div>
           </div>
           {aiRecommendation.probability && (
             <div className="flex items-center justify-between mb-2">
-              <p className="text-xs text-white/50">Model Probability</p>
-              <p className="text-sm font-bold text-white">{(aiRecommendation.probability * 100).toFixed(1)}%</p>
+              <p className="text-xs text-[var(--text-3)]">Model Probability</p>
+              <p className="text-sm font-bold text-[var(--text-1)]">{(aiRecommendation.probability * 100).toFixed(1)}%</p>
             </div>
           )}
-          <p className="text-xs text-white/30 mt-2">
+          <p className="text-xs text-[var(--text-3)] mt-2">
             This is a high-confidence Bashiri Pick based on historical data and model analysis.
           </p>
         </div>
@@ -264,7 +264,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
 
       {/* Market Selection */}
       <div>
-        <label className="block text-sm font-bold text-white mb-3">
+        <label className="block text-sm font-bold text-[var(--text-1)] mb-3">
           Market *
         </label>
         <div className="grid grid-cols-2 gap-2">
@@ -282,7 +282,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
               className={`p-3 rounded-lg text-sm font-bold transition ${
                 selectedMarket === market.key
                   ? 'bg-blue-500 text-white'
-                  : 'bg-white/5 text-white/70 hover:bg-white/10'
+                  : 'bg-white/5 text-white/70 hover:bg-[var(--surface-2)]'
               } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {market.label}
@@ -293,7 +293,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
 
       {/* Selection */}
       <div>
-        <label className="block text-sm font-bold text-white mb-3">
+        <label className="block text-sm font-bold text-[var(--text-1)] mb-3">
           Selection *
         </label>
         <div className="grid grid-cols-2 gap-2">
@@ -306,28 +306,28 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
               className={`p-3 rounded-lg text-sm font-bold transition relative ${
                 selection === sel.key
                   ? 'bg-blue-500 text-white'
-                  : 'bg-white/5 text-white/70 hover:bg-white/10'
+                  : 'bg-white/5 text-white/70 hover:bg-[var(--surface-2)]'
               } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {sel.label}
               {aiRecommendation && aiRecommendation.selection === sel.key && aiRecommendation.market_key === selectedMarket && (
-                <Brain className="absolute top-1 right-1 text-green-400" size={14} />
+                <Brain className="absolute top-1 right-1 text-[var(--status-success)]" size={14} />
               )}
             </button>
           ))}
         </div>
         {errors.selection && (
-          <p className="text-xs text-red-400 mt-1">{errors.selection.message}</p>
+          <p className="text-xs text-[var(--status-danger)] mt-1">{errors.selection.message}</p>
         )}
       </div>
 
       {/* Confidence Slider - User Confidence vs AI Probability */}
       <div>
-        <label className="block text-sm font-bold text-white mb-3">
+        <label className="block text-sm font-bold text-[var(--text-1)] mb-3">
           <div className="flex items-center justify-between">
             <span>Your Confidence: {confidence}%</span>
             {aiRecommendation && aiRecommendation.probability && (
-              <span className="text-xs text-white/50">
+              <span className="text-xs text-[var(--text-3)]">
                 AI Probability: {(aiRecommendation.probability * 100).toFixed(1)}%
               </span>
             )}
@@ -342,11 +342,11 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
           disabled={isLocked}
           className="w-full disabled:opacity-50"
         />
-        <div className="flex justify-between text-xs text-white/50 mt-1">
+        <div className="flex justify-between text-xs text-[var(--text-3)] mt-1">
           <span>Unsure</span>
           <span>Very Confident</span>
         </div>
-        <p className="text-xs text-white/30 mt-2">
+        <p className="text-xs text-[var(--text-3)] mt-2">
           Note: Your confidence reflects your personal belief, not the AI model&apos;s probability
         </p>
       </div>
@@ -355,20 +355,20 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
       {aiRecommendation && aiRecommendation.status === 'STRONG' && (
         <div className={`p-4 rounded-lg border ${
           matchesAI 
-            ? 'bg-green-500/10 border-green-500/30' 
-            : 'bg-orange-500/10 border-orange-500/30'
+            ? 'bg-[var(--status-success-soft)] border-[var(--status-success)]' 
+            : 'bg-[var(--status-warning-soft)] border-[var(--status-warning)]'
         }`}>
           <div className="flex items-center gap-2 mb-2">
             {matchesAI ? (
-              <Brain className="text-green-400" size={18} />
+              <Brain className="text-[var(--status-success)]" size={18} />
             ) : (
-              <AlertTriangle className="text-orange-400" size={18} />
+              <AlertTriangle className="text-[var(--status-warning)]" size={18} />
             )}
-            <p className="text-sm font-bold text-white">
+            <p className="text-sm font-bold text-[var(--text-1)]">
               {matchesAI ? '🧠 AI ALIGNED' : '⚡ CONTRARIAN PICK'}
             </p>
           </div>
-          <p className="text-xs text-white/50">
+          <p className="text-xs text-[var(--text-3)]">
             {matchesAI 
               ? 'Your selection matches the Bashiri Pick. The model has identified this as a strong pick.'
               : 'Your selection differs from the Bashiri Pick. This may represent a contrarian opportunity or higher risk.'}
@@ -378,24 +378,24 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
 
       {/* Reasoning */}
       <div>
-        <label className="block text-sm font-bold text-white mb-2">
+        <label className="block text-sm font-bold text-[var(--text-1)] mb-2">
           Analysis (Optional)
         </label>
         <textarea
           {...register('reasoning')}
           placeholder="Share your analysis or reasoning..."
           disabled={isLocked}
-          className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-white placeholder:text-white/30 text-sm resize-none focus:border-blue-500 focus:outline-none disabled:opacity-50"
+          className="w-full bg-[var(--surface-1)] border border-[var(--border-1)] rounded-lg p-3 text-[var(--text-1)] placeholder:text-[var(--text-3)] text-sm resize-none focus:border-blue-500 focus:outline-none disabled:opacity-50"
           rows={3}
         />
         {errors.reasoning && (
-          <p className="text-xs text-red-400 mt-1">{errors.reasoning.message}</p>
+          <p className="text-xs text-[var(--status-danger)] mt-1">{errors.reasoning.message}</p>
         )}
       </div>
 
       {/* Visibility */}
       <div>
-        <label className="block text-sm font-bold text-white mb-3">
+        <label className="block text-sm font-bold text-[var(--text-1)] mb-3">
           Visibility
         </label>
         <div className="space-y-2">
@@ -408,7 +408,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
                 disabled={isLocked}
                 className="w-4 h-4 disabled:opacity-50"
               />
-              <span className="text-sm text-white">
+              <span className="text-sm text-[var(--text-1)]">
                 {visibility === 'PUBLIC' && 'Everyone can see'}
                 {visibility === 'FOLLOWERS' && 'Only followers can see'}
                 {visibility === 'PRIVATE' && 'Only me can see'}

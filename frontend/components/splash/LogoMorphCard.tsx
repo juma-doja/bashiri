@@ -47,10 +47,10 @@ export function LogoMorphCard({ isTransitioning }: LogoMorphCardProps) {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5, duration: 0.5 }}
         >
-          <div className="text-white text-sm font-semibold text-center leading-tight">
+          <div className="text-[var(--text-1)] text-sm font-semibold text-center leading-tight">
             Your Journey
           </div>
-          <div className="text-yellow-400 text-sm font-bold text-center leading-tight">
+          <div className="text-[var(--status-warning)] text-sm font-bold text-center leading-tight">
             Starts
           </div>
         </motion.div>

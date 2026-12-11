@@ -106,7 +106,7 @@ export default function CreateTipPage() {
     return (
       <div className="min-h-dvh px-5 pt-safe pb-24 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-white/50 mb-4">Please sign in to create tips</p>
+          <p className="text-[var(--text-3)] mb-4">Please sign in to create tips</p>
           <button
             onClick={() => router.push('/auth/login')}
             className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg"
@@ -123,7 +123,7 @@ export default function CreateTipPage() {
       <div className="min-h-dvh px-5 pt-safe pb-24 flex items-center justify-center">
         <div className="text-center">
           <Loader size={48} className="text-blue-500 animate-spin mx-auto mb-4" />
-          <p className="text-white/50">Loading match information...</p>
+          <p className="text-[var(--text-3)]">Loading match information...</p>
         </div>
       </div>
     )
@@ -133,7 +133,7 @@ export default function CreateTipPage() {
     return (
       <div className="min-h-dvh px-5 pt-safe pb-24 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-white/50 mb-4">{matchError || 'Match not found'}</p>
+          <p className="text-[var(--text-3)] mb-4">{matchError || 'Match not found'}</p>
           <Link
             href="/tips"
             className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg"
@@ -161,23 +161,23 @@ export default function CreateTipPage() {
       <div className="mb-6 flex items-center gap-4">
         <Link
           href="/tips"
-          className="p-2 hover:bg-white/10 rounded-lg transition"
+          className="p-2 hover:bg-[var(--surface-2)] rounded-lg transition"
         >
-          <ArrowLeft size={20} className="text-white" />
+          <ArrowLeft size={20} className="text-[var(--text-1)]" />
         </Link>
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Create Tip</h1>
-          <p className="text-white/50">Share your prediction with the community</p>
+          <h1 className="text-3xl font-bold text-[var(--brand-blue-strong)] mb-2">Create Tip</h1>
+          <p className="text-[var(--text-3)]">Share your prediction with the community</p>
         </div>
       </div>
 
       {error && (
-        <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 mb-6 text-sm text-red-200">
+        <div className="bg-[var(--status-danger-soft)] border border-[var(--status-danger)] rounded-lg p-4 mb-6 text-sm text-[var(--status-danger)]">
           {error}
         </div>
       )}
 
-      <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl p-6 border border-white/10">
+      <div className="bg-gradient-to-br from-[var(--surface-1)] to-[var(--surface-1)] rounded-xl p-6 border border-[var(--border-1)]">
         <TipForm
           match={matchData}
           onSubmit={handleSubmit}

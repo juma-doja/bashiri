@@ -30,7 +30,7 @@ export default function ReviewPage() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "#0a0a0a" }}>
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "var(--surface-1)" }}>
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -38,14 +38,14 @@ export default function ReviewPage() {
         >
           <div 
             className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
-            style={{ background: "rgba(0, 255, 135, 0.2)" }}
+            style={{ background: "var(--status-success-soft)" }}
           >
-            <CheckCircle size={40} style={{ color: "#00FF87" }} />
+            <CheckCircle size={40} style={{ color: "var(--status-success)" }} />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-3">
+          <h2 className="text-2xl font-bold text-[var(--brand-blue-strong)] mb-3">
             Asante Sana!
           </h2>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+          <p className="text-sm mb-6" style={{ color: "var(--text-2)" }}>
             Review yako imewasilishwa kwa mafanikio. Tunashukuru kwa mchango wako!
           </p>
           <button
@@ -61,14 +61,14 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: "#0a0a0a" }}>
+    <div className="min-h-screen" style={{ background: "var(--surface-1)" }}>
       {/* Header */}
       <div className="px-5 pt-safe pt-10 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center gap-3 mb-6">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
-          <h1 className="text-xl font-bold text-white">Andika Review</h1>
+          <h1 className="text-xl font-bold text-[var(--brand-blue-strong)]">Andika Review</h1>
         </div>
       </div>
 
@@ -78,12 +78,12 @@ export default function ReviewPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="rounded-2xl p-6 mb-6"
-          style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.08)" }}
+          style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}
         >
-          <h2 className="text-lg font-bold text-white mb-2">
+          <h2 className="text-lg font-bold text-[var(--brand-blue-strong)] mb-2">
             Je, unafurahia App Yetu?
           </h2>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+          <p className="text-sm mb-6" style={{ color: "var(--text-2)" }}>
             Tafadhali tathmini uzoefu wako unapotumia app ya Bashiri
           </p>
 
@@ -103,7 +103,7 @@ export default function ReviewPage() {
                   size={40}
                   fill={star <= (hoveredRating || rating) ? "#D4AF37" : "none"}
                   style={{
-                    color: star <= (hoveredRating || rating) ? "#D4AF37" : "rgba(255,255,255,0.3)"
+                    color: star <= (hoveredRating || rating) ? "var(--brand-gold-text)" : "var(--text-3)"
                   }}
                 />
               </motion.button>
@@ -112,22 +112,22 @@ export default function ReviewPage() {
 
           {/* Review Text */}
           <div className="mb-6">
-            <label className="block text-sm font-bold text-white mb-2">
+            <label className="block text-sm font-bold text-[var(--text-1)] mb-2">
               Review Yako
             </label>
             <textarea
               value={review}
               onChange={(e) => setReview(e.target.value)}
               placeholder="Andika uzoefu wako hapa... Umepata mechi gap? Je, tunaweza kuboresha nini?"
-              className="w-full px-4 py-3 rounded-xl text-white resize-none transition-all focus:outline-none focus:ring-2"
+              className="w-full px-4 py-3 rounded-xl text-[var(--text-1)] resize-none transition-all focus:outline-none focus:ring-2"
               style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                background: "var(--surface-1)",
+                border: "1px solid var(--border-1)",
                 minHeight: "150px"
               }}
               rows={6}
             />
-            <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <p className="text-xs mt-2" style={{ color: "var(--text-3)" }}>
               {review.length}/500 characters
             </p>
           </div>
@@ -156,9 +156,9 @@ export default function ReviewPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="rounded-2xl p-4"
-          style={{ background: "rgba(212, 175, 55, 0.1)", border: "1px solid rgba(212, 175, 55, 0.2)" }}
+          style={{ background: "var(--brand-highlight)", border: "1px solid var(--border-gold)" }}
         >
-          <p className="text-xs text-center" style={{ color: "rgba(255,255,255,0.6)" }}>
+          <p className="text-xs text-center" style={{ color: "var(--text-2)" }}>
             Review yako itatusaidia kuboresha app na kutoa mechi gap zaidi kwa watumiaji wote.
           </p>
         </motion.div>

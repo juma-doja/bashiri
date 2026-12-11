@@ -24,11 +24,13 @@ export default function MicHubPage() {
   }, []);
 
   return (
-    <div>
+    <div className="bashiri-light-page">
       <div className="flex items-center gap-3 px-5 pt-safe pt-10 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
-        <button onClick={() => router.back()}><ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} /></button>
-        <h1 className="text-xl font-black text-white flex items-center gap-2">
-          <Mic size={20} style={{ color: "#00FF87" }} /> Bashiri Mic
+        <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)]">
+          <ArrowLeft size={20} />
+        </button>
+        <h1 className="flex items-center gap-2 text-xl font-black text-[var(--brand-blue-strong)]">
+          <Mic size={20} className="text-[var(--brand-blue)]" /> Bashiri Mic
         </h1>
       </div>
 
@@ -36,17 +38,17 @@ export default function MicHubPage() {
         {loading ? (
           [1, 2].map((i) => <CardSkeleton key={i} />)
         ) : items.length === 0 ? (
-          <p className="text-center text-sm py-10" style={{ color: "rgba(255,255,255,0.4)" }}>Hakuna mechi zenye video sasa.</p>
+          <p className="py-10 text-center text-sm text-[var(--text-2)]">Hakuna mechi zenye video sasa.</p>
         ) : (
           items.map((item) => (
             <button
               key={item.match.id}
               onClick={() => router.push(`/match/${item.match.id}/mic`)}
-              className="w-full text-left rounded-2xl p-4 flex items-center justify-between"
-              style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}
+              type="button"
+              className="flex w-full items-center justify-between rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 text-left shadow-[var(--shadow-surface)] transition-colors hover:bg-[var(--surface-2)]"
             >
-              <p className="text-sm font-bold text-white">{item.match.home_team.name} vs {item.match.away_team.name}</p>
-              <span className="text-xs font-bold" style={{ color: "#00FF87" }}>{item.reaction_count} video</span>
+              <p className="text-sm font-bold text-[var(--text-1)]">{item.match.home_team.name} vs {item.match.away_team.name}</p>
+              <span className="text-xs font-bold text-[var(--text-2)]">{item.reaction_count} video</span>
             </button>
           ))
         )}

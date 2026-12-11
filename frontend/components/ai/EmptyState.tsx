@@ -34,7 +34,7 @@ const QUICK_ACTIONS: QuickActionCard[] = [
   {
     id: "track-record",
     title: "AI Track Record",
-    icon: <BarChart3 size={24} style={{ color: "var(--brand-accent)" }} />,
+    icon: <BarChart3 size={24} style={{ color: "var(--brand-gold-text)" }} />,
     route: "/track-record",
     description: "Angalia matokeo ya AI",
   },

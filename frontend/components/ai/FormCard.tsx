@@ -37,7 +37,7 @@ export function FormCard({ teamName, results }: FormCardProps) {
       <div className="flex items-center gap-2 mb-4">
         <Calendar size={18} className="text-[var(--brand-orange-strong)]" />
         <h3 
-          className="text-sm font-bold text-[var(--text-1)]"
+          className="text-sm font-bold text-[var(--brand-blue-strong)]"
         >
           Recent Form
         </h3>

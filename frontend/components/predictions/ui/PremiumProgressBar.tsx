@@ -35,7 +35,7 @@ export function PremiumProgressBar({
       className="w-full rounded-full overflow-hidden relative"
       style={{ 
         height, 
-        background: "rgba(255,255,255,0.08)" 
+        background: "var(--surface-1)" 
       }}
     >
       <div
@@ -43,7 +43,7 @@ export function PremiumProgressBar({
         style={{ 
           width: `${Math.min(100, Math.max(0, progress * 100))}%`,
           background: `linear-gradient(90deg, ${colors.start}, ${colors.end})`,
-          boxShadow: showGlow ? `0 0 12px ${colors.start}40` : 'none'
+          boxShadow: showGlow ? `0 0 12px color-mix(in srgb, ${colors.start} 25%, transparent)` : 'none'
         }}
       >
         <div 

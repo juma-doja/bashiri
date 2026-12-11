@@ -1,15 +1,17 @@
 :root {
   --brand-blue: #3043B8;
   --brand-blue-strong: #24358F;
-  --brand-blue-soft: #E8ECFF;
+  --brand-blue-soft: #C9D2FF;
   --brand-orange: var(--brand-blue);
   --brand-orange-strong: var(--brand-blue-strong);
   --brand-orange-soft: var(--brand-blue-soft);
   --brand-charcoal: #20211F;
   --brand-on-primary: #FFFFFF;
   --brand-highlight: #FFD400;
+  /* Gold that stays readable on cream/sand (AA on --surface-1) */
+  --brand-gold-text: #6B4E0A;
 
-  --surface-0: #E8F0F2;
+  --surface-0: #E9EDFA; /* page: our brand blue (#3043B8), very faint */
   --surface-1: #F3E9D2;
   --surface-cream: #F0E1BF;
   --surface-nav: rgba(251, 247, 235, 0.96);
@@ -18,22 +20,64 @@
 
   --text-1: #151713;
   --text-2: #454A41;
-  --text-3: #6B6E66;
+  --text-3: #5A5D55; /* AA (>=4.5) on surface-0/1/2 */
 
   --border-1: #D9CBAE;
   --border-2: #CCBEA3;
   --border-gold: #D9B85F;
 
-  --status-success: #15803D;
-  --status-success-soft: #DCFCE7;
-  --status-warning: #B45309;
-  --status-warning-soft: #FEF3C7;
+  --status-success: #166534; /* AA on cream/sand */
+  --status-success-soft: #BBF7D0;
+  --status-warning: #92400E; /* AA on cream/sand */
+  --status-warning-soft: #FDE68A; /* visible amber chip on cream */
   --status-danger: #B42318;
-  --status-danger-soft: #FEE2E2;
+  --status-danger-soft: #FECACA;
   --status-info: #1D5DB5;
-  --status-info-soft: #DBEAFE;
+  --status-info-soft: #BFDBFE;
 
   --shadow-surface: 0 12px 32px rgba(32, 33, 31, 0.08);
+}
+
+/*
+ * Form fields (BashiriInput, PhoneInput, BashiriDateInput) read --field-*.
+ * Components fall back to the legacy dark look when a variable is unset, so
+ * only surfaces that opt in with .bashiri-form-light change.
+ */
+:root,
+.bashiri-form-light {
+  --field-bg: #FFFDF6;
+  --field-text: var(--text-1);
+  --field-label: var(--text-2);
+  --field-hint: var(--text-3);
+  --field-icon: var(--text-3);
+  --field-icon-hover: var(--text-1);
+  --field-border: var(--border-gold);
+  --field-border-error: var(--status-danger);
+  --field-valid: var(--status-success);
+  --field-invalid: var(--status-danger);
+  --field-glow: none;
+  --field-focus: rgba(36, 53, 143, 0.28);
+  --field-popup-bg: #FFFDF6;
+  --field-popup-head: var(--surface-1);
+  --field-popup-text: var(--text-1);
+  --field-popup-muted: var(--text-3);
+  --field-popup-accent: var(--brand-blue-strong);
+  --field-popup-accent-text: var(--brand-on-primary);
+  --field-popup-range: var(--brand-blue-soft);
+  color-scheme: light;
+}
+
+/* Ivory card used by auth forms on top of the brand photo. */
+.bashiri-auth-card {
+  background: rgba(251, 247, 235, 0.97);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 24px 60px rgba(10, 22, 40, 0.35);
+  color: var(--text-1);
+}
+
+.bashiri-auth-card :focus-visible {
+  outline: 3px solid var(--brand-blue-strong);
+  outline-offset: 2px;
 }
 
 .create-page,
@@ -45,21 +89,32 @@
   color-scheme: light;
 }
 
+.bashiri-light-page {
+  min-height: 100dvh;
+  background: var(--surface-0);
+  color: var(--text-1);
+  color-scheme: light;
+}
+
 html:has(.create-page),
 html:has(.create-flow-page),
+html:has(.bashiri-light-page),
 body:has(.create-page),
-body:has(.create-flow-page) {
+body:has(.create-flow-page),
+body:has(.bashiri-light-page) {
   background: var(--surface-0);
   color-scheme: light;
 }
 
 body:has(.create-page),
-body:has(.create-flow-page) {
+body:has(.create-flow-page),
+body:has(.bashiri-light-page) {
   color: var(--text-1);
 }
 
 .bg-background:has(.create-page),
-.bg-background:has(.create-flow-page) {
+.bg-background:has(.create-flow-page),
+.bg-background:has(.bashiri-light-page) {
   background: var(--surface-0);
 }
 
@@ -433,7 +488,8 @@ body:has(.matches-page) {
 }
 
 .matches-card-tag {
-  color: var(--text-2);
+  background: var(--surface-3);
+  color: var(--text-1);
 }
 
 .matches-live-tag {
@@ -441,9 +497,10 @@ body:has(.matches-page) {
   color: var(--status-success);
 }
 
+/* Roadmap: compact context badges (REGULAR_SEASON) are solid navy + white */
 .matches-stage-tag {
-  background: var(--status-warning-soft);
-  color: var(--status-warning);
+  background: var(--brand-blue-strong);
+  color: var(--brand-on-primary);
 }
 
 .matches-tip-button {
@@ -609,4 +666,70 @@ body:has(.matches-page) {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Unified native selects (app + admin) ─────────────────────────────
+   Every standalone <select> gets the same clear look: white field, visible
+   border, navy value text and a navy chevron. Selects that live inside an
+   already-styled wrapper opt out with .bg-transparent or .border-0. */
+select:not(.bg-transparent):not(.border-0):not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  padding: 0 40px 0 14px;
+  border: 1.5px solid var(--border-2);
+  border-radius: 14px;
+  background-color: #FFFFFF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2324358F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  color: var(--brand-blue-strong);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(21, 23, 19, 0.06);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+select:not(.bg-transparent):not(.border-0):not([multiple]):hover {
+  border-color: var(--brand-blue);
+}
+
+select:not(.bg-transparent):not(.border-0):not([multiple]):focus,
+select:not(.bg-transparent):not(.border-0):not([multiple]):focus-visible {
+  outline: none;
+  border-color: var(--brand-blue-strong);
+  box-shadow: 0 0 0 3px var(--brand-blue-soft);
+}
+
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Selects embedded in a styled wrapper: keep them clean but readable. */
+select.bg-transparent,
+select.border-0 {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2324358F' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+  background-size: 14px;
+  cursor: pointer;
+}
+
+select option {
+  background: #FFFFFF;
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+/* The unified chevron above replaces per-component lucide chevrons. */
+select + svg.lucide-chevron-down,
+select + span > svg.lucide-chevron-down {
+  display: none;
 }

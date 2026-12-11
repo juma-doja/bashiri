@@ -45,14 +45,14 @@ export function FloatingReviewButton({ onClick }: FloatingReviewButtonProps) {
       <div
         className="relative flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-sm"
         style={{
-          background: "rgba(251, 247, 235, 0.96)",
-          border: "1px solid color-mix(in srgb, var(--brand-blue) 45%, transparent)",
+          background: "var(--brand-blue-strong)",
+          border: "2px solid #FFFFFF",
           boxShadow: isHovered
             ? "0 8px 24px color-mix(in srgb, var(--brand-blue) 24%, transparent)"
             : "0 4px 14px rgba(32, 33, 31, 0.12)",
         }}
       >
-        <MessageSquare size={16} style={{ color: "var(--brand-orange-strong)" }} />
+        <MessageSquare size={16} style={{ color: "#FFFFFF" }} />
       </div>
 
       {/* Tooltip */}

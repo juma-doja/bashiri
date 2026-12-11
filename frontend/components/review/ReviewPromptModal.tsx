@@ -51,15 +51,15 @@ export function ReviewPromptModal({ isOpen, onClose, onWriteReview }: ReviewProm
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="relative w-full max-w-md rounded-2xl p-6"
-            style={{ background: "#111111", border: "1px solid rgba(212, 175, 55, 0.3)" }}
+            style={{ background: "var(--surface-1)", border: "1px solid var(--border-gold)" }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <button
               onClick={handleDismiss}
-              className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-white/10"
+              className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-[var(--surface-2)]"
             >
-              <X size={18} style={{ color: "rgba(255,255,255,0.6)" }} />
+              <X size={18} style={{ color: "var(--text-2)" }} />
             </button>
 
             {/* Icon */}
@@ -69,15 +69,15 @@ export function ReviewPromptModal({ isOpen, onClose, onWriteReview }: ReviewProm
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.2, type: "spring", damping: 20 }}
                 className="w-20 h-20 rounded-full flex items-center justify-center mb-4"
-                style={{ background: "rgba(212, 175, 55, 0.2)" }}
+                style={{ background: "var(--brand-highlight)" }}
               >
-                <MessageSquare size={36} style={{ color: "#D4AF37" }} />
+                <MessageSquare size={36} style={{ color: "var(--brand-gold-text)" }} />
               </motion.div>
               
-              <h3 className="text-xl font-bold text-white mb-2">
+              <h3 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">
                 Je, unafurahia App Yetu?
               </h3>
-              <p className="text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
+              <p className="text-sm" style={{ color: "var(--text-2)" }}>
                 Tafadhali tathmini uzoefu wako unapotumia app ya Bashiri
               </p>
             </div>
@@ -101,7 +101,7 @@ export function ReviewPromptModal({ isOpen, onClose, onWriteReview }: ReviewProm
                     size={32}
                     fill={star <= (hoveredRating || rating) ? "#D4AF37" : "none"}
                     style={{
-                      color: star <= (hoveredRating || rating) ? "#D4AF37" : "rgba(255,255,255,0.3)"
+                      color: star <= (hoveredRating || rating) ? "var(--brand-gold-text)" : "var(--text-3)"
                     }}
                   />
                 </motion.button>
@@ -124,7 +124,7 @@ export function ReviewPromptModal({ isOpen, onClose, onWriteReview }: ReviewProm
               <button
                 onClick={handleDismiss}
                 className="w-full py-3 rounded-xl font-bold transition-all"
-                style={{ background: "rgba(255,255,255,0.05)", color: "rgba(255,255,255,0.6)" }}
+                style={{ background: "var(--surface-1)", color: "var(--text-2)" }}
               >
                 Baadaye
               </button>

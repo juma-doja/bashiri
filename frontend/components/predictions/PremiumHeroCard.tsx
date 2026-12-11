@@ -60,48 +60,48 @@ export function PremiumHeroCard({
           <div className="flex items-center gap-2 mb-3">
             <div className="text-xl sm:text-2xl">{icon}</div>
             <div>
-              <h3 className="text-[10px] sm:text-xs font-semibold text-white/70 uppercase tracking-wider">
+              <h3 className="text-[10px] sm:text-xs font-semibold text-[var(--text-2)] uppercase tracking-wider">
                 Bashiri Pick
               </h3>
-              <p className="text-sm sm:text-base font-bold text-white">{market.label}</p>
+              <p className="text-sm sm:text-base font-bold text-[var(--text-1)]">{market.label}</p>
             </div>
           </div>
 
           {/* Main Prediction */}
           <div className="mb-3">
             <div className="flex items-center gap-2 mb-1">
-              <TrendingUp size={14} className="text-[var(--brand-accent)]" />
-              <span className="text-[10px] font-semibold text-[var(--brand-accent)] uppercase tracking-wide">
+              <TrendingUp size={14} className="text-[var(--brand-gold-text)]" />
+              <span className="text-[10px] font-semibold text-[var(--brand-gold-text)] uppercase tracking-wide">
                 Prediction
               </span>
             </div>
-            <p className="text-lg sm:text-xl font-black text-white mb-0.5">
+            <p className="text-lg sm:text-xl font-black text-[var(--text-1)] mb-0.5">
               {aiPickOption?.label || "Analyzing..."}
             </p>
-            <p className="text-[10px] sm:text-xs text-white/50">{getConfidenceMicrocopy(confidence)}</p>
+            <p className="text-[10px] sm:text-xs text-[var(--text-3)]">{getConfidenceMicrocopy(confidence)}</p>
           </div>
 
           {/* Confidence Display */}
           <div className="mb-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-white/70">Confidence</span>
+              <span className="text-xs font-semibold text-[var(--text-2)]">Confidence</span>
               <ConfidenceBadge confidence={confidence} size="md" />
             </div>
           </div>
 
           {/* Expected Goals */}
-          <div className="pt-3 border-t border-white/10">
+          <div className="pt-3 border-t border-[var(--border-1)]">
             <div className="flex items-center justify-between">
               <div className="text-center flex-1">
-                <p className="text-[10px] text-white/50 mb-0.5 truncate px-1">{homeTeam}</p>
-                <p className="text-base sm:text-lg font-bold text-white">{expectedGoals.home_xg.toFixed(2)}</p>
+                <p className="text-[10px] text-[var(--text-3)] mb-0.5 truncate px-1">{homeTeam}</p>
+                <p className="text-base sm:text-lg font-bold text-[var(--text-1)]">{expectedGoals.home_xg.toFixed(2)}</p>
               </div>
               <div className="px-2 sm:px-3">
-                <p className="text-[10px] text-white/40 font-medium">xG</p>
+                <p className="text-[10px] text-[var(--text-3)] font-medium">xG</p>
               </div>
               <div className="text-center flex-1">
-                <p className="text-[10px] text-white/50 mb-0.5 truncate px-1">{awayTeam}</p>
-                <p className="text-base sm:text-lg font-bold text-white">{expectedGoals.away_xg.toFixed(2)}</p>
+                <p className="text-[10px] text-[var(--text-3)] mb-0.5 truncate px-1">{awayTeam}</p>
+                <p className="text-base sm:text-lg font-bold text-[var(--text-1)]">{expectedGoals.away_xg.toFixed(2)}</p>
               </div>
             </div>
           </div>

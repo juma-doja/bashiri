@@ -19,8 +19,8 @@ export function getVerifiedBadges(performance: TipPerformance): Badge[] {
     badges.push({
       icon: Shield,
       label: 'Verified Tipster',
-      color: 'text-blue-400',
-      bgColor: 'bg-blue-500/20',
+      color: 'text-[var(--brand-blue-strong)]',
+      bgColor: 'bg-[var(--brand-blue-soft)]',
       description: 'Consistent performance with proven track record',
     })
   }
@@ -32,8 +32,8 @@ export function getVerifiedBadges(performance: TipPerformance): Badge[] {
       badges.push({
         icon: Flame,
         label: 'Hot Form',
-        color: 'text-orange-400',
-        bgColor: 'bg-orange-500/20',
+        color: 'text-[var(--status-warning)]',
+        bgColor: 'bg-[var(--status-warning-soft)]',
         description: 'Strong recent performance',
       })
     }
@@ -44,7 +44,7 @@ export function getVerifiedBadges(performance: TipPerformance): Badge[] {
     badges.push({
       icon: Target,
       label: `${performance.market_specialization.market} Specialist`,
-      color: 'text-purple-400',
+      color: 'text-[#6D28D9]',
       bgColor: 'bg-purple-500/20',
       description: `${performance.market_specialization.accuracy}% accuracy in ${performance.market_specialization.market}`,
     })
@@ -55,8 +55,8 @@ export function getVerifiedBadges(performance: TipPerformance): Badge[] {
     badges.push({
       icon: Award,
       label: `${performance.league_specialization.league} Specialist`,
-      color: 'text-green-400',
-      bgColor: 'bg-green-500/20',
+      color: 'text-[var(--status-success)]',
+      bgColor: 'bg-[var(--status-success-soft)]',
       description: `${performance.league_specialization.accuracy}% accuracy in ${performance.league_specialization.league}`,
     })
   }
@@ -69,8 +69,8 @@ export function getVerifiedBadges(performance: TipPerformance): Badge[] {
     badges.push({
       icon: Trophy,
       label: 'Top Performer',
-      color: 'text-yellow-400',
-      bgColor: 'bg-yellow-500/20',
+      color: 'text-[var(--status-warning)]',
+      bgColor: 'bg-[var(--status-warning-soft)]',
       description: 'Exceptional tipster score',
     })
   }
@@ -80,8 +80,8 @@ export function getVerifiedBadges(performance: TipPerformance): Badge[] {
     badges.push({
       icon: Star,
       label: 'Rising Star',
-      color: 'text-yellow-300',
-      bgColor: 'bg-yellow-500/20',
+      color: 'text-[var(--brand-gold-text)]',
+      bgColor: 'bg-[var(--status-warning-soft)]',
       description: 'Strong performer with growing track record',
     })
   }
@@ -91,8 +91,8 @@ export function getVerifiedBadges(performance: TipPerformance): Badge[] {
     badges.push({
       icon: Zap,
       label: 'High Volume',
-      color: 'text-cyan-400',
-      bgColor: 'bg-cyan-500/20',
+      color: 'text-[var(--brand-blue-strong)]',
+      bgColor: 'bg-[var(--brand-blue-soft)]',
       description: 'Consistent tipster with high volume',
     })
   }
@@ -111,8 +111,8 @@ export function VerifiedBadges({ performance, maxBadges = 4 }: VerifiedBadgesPro
 
   if (displayBadges.length === 0) {
     return (
-      <div className="bg-white/5 rounded-lg p-4 text-center">
-        <p className="text-sm text-white/50">
+      <div className="bg-[var(--surface-1)] rounded-lg p-4 text-center">
+        <p className="text-sm text-[var(--text-3)]">
           Earn badges by posting verified tips and building your track record
         </p>
       </div>
@@ -126,20 +126,20 @@ export function VerifiedBadges({ performance, maxBadges = 4 }: VerifiedBadgesPro
         return (
           <div
             key={badge.label}
-            className={`${badge.bgColor} rounded-lg p-3 border border-white/10`}
+            className={`${badge.bgColor} rounded-lg p-3 border border-[var(--border-1)]`}
           >
             <div className="flex items-center gap-2">
               <Icon size={16} className={badge.color} />
               <div className="flex-1">
-                <p className="text-sm font-bold text-white">{badge.label}</p>
-                <p className="text-xs text-white/50">{badge.description}</p>
+                <p className="text-sm font-bold text-[var(--text-1)]">{badge.label}</p>
+                <p className="text-xs text-[var(--text-3)]">{badge.description}</p>
               </div>
             </div>
           </div>
         )
       })}
       {badges.length > maxBadges && (
-        <p className="text-xs text-white/50 text-center">
+        <p className="text-xs text-[var(--text-3)] text-center">
           +{badges.length - maxBadges} more badges
         </p>
       )}

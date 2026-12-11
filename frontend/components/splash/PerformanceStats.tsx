@@ -41,8 +41,8 @@ export function PerformanceStats() {
           <div
             className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{
-              background: "rgba(212, 175, 55, 0.1)",
-              border: "1px solid rgba(212, 175, 55, 0.2)",
+              background: "var(--brand-highlight)",
+              border: "1px solid var(--border-gold)",
             }}
           >
             <Target size={18} style={{ color: SPLASH_CONFIG.primaryGold }} />

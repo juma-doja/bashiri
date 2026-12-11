@@ -6,7 +6,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div 
       className={clsx(
-        "relative overflow-hidden rounded-2xl bg-white/5",
+        "relative overflow-hidden rounded-2xl bg-[var(--surface-1)]",
         "after:absolute after:inset-0 after:-translate-x-full",
         "after:animate-[shimmer_1.5s_infinite]",
         "after:bg-gradient-to-r after:from-transparent after:via-white/10 after:to-transparent",
@@ -20,7 +20,7 @@ export function CardSkeleton() {
   return (
     <div className="rounded-3xl p-5 space-y-4 transition-all duration-300" style={{ 
       background: "linear-gradient(135deg, rgba(212,175,55,0.08), rgba(207,175,123,0.04), var(--surface))", 
-      border: "1px solid rgba(212,175,55,0.15)",
+      border: "1px solid var(--border-gold)",
       boxShadow: "0 4px 24px rgba(0,0,0,0.12), 0 0 1px rgba(212,175,55,0.1)"
     }}>
       <div className="flex items-center gap-3">
@@ -189,7 +189,7 @@ export function FootballFieldLoader({ size = 96, showText = true }: { size?: num
       <div className="relative flex items-center justify-center" style={{ width: containerSize, height: containerSize }}>
         {/* Outer orbit line (clockwise) - partial circle - blue (like button) */}
         <motion.div
-          className="absolute inset-0 rounded-full border-2 border-[#38BDF8]/40 border-t-transparent border-r-transparent border-b-transparent"
+          className="absolute inset-0 rounded-full border-2 border-[#0369A1]/40 border-t-transparent border-r-transparent border-b-transparent"
           animate={{
             rotate: [0, 360]
           }}
@@ -202,7 +202,7 @@ export function FootballFieldLoader({ size = 96, showText = true }: { size?: num
         
         {/* Middle orbit line (counter-clockwise) - partial circle - white */}
         <motion.div
-          className="absolute inset-1 rounded-full border-2 border-white/30 border-b-transparent border-l-transparent border-r-transparent"
+          className="absolute inset-1 rounded-full border-2 border-[var(--border-1)] border-b-transparent border-l-transparent border-r-transparent"
           animate={{
             rotate: [360, 0]
           }}
@@ -215,7 +215,7 @@ export function FootballFieldLoader({ size = 96, showText = true }: { size?: num
         
         {/* Inner orbit line (clockwise) - partial circle - white */}
         <motion.div
-          className="absolute inset-2 rounded-full border-2 border-white/25 border-t-transparent border-l-transparent border-b-transparent"
+          className="absolute inset-2 rounded-full border-2 border-[var(--border-1)] border-t-transparent border-l-transparent border-b-transparent"
           animate={{
             rotate: [0, 360]
           }}
@@ -227,7 +227,7 @@ export function FootballFieldLoader({ size = 96, showText = true }: { size?: num
         />
         
         {/* Center logo - static (no rotation) */}
-        <div className="rounded-full border-2 border-[#D4AF37]/40 flex items-center justify-center" style={{ width: centerSize, height: centerSize }}>
+        <div className="rounded-full border-2 border-[var(--border-gold)] flex items-center justify-center" style={{ width: centerSize, height: centerSize }}>
           <motion.div
             className="flex items-center justify-center"
             style={{ width: logoSize, height: logoSize }}

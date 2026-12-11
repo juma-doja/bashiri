@@ -138,7 +138,9 @@ export function updateMatch(id: number, payload: { status?: string; home_score?:
 }
 
 export function getTransactions(params: { status?: string; offset?: number } = {}) {
-  const query = new URLSearchParams(params as Record<string, string>);
+  const query = new URLSearchParams();
+  if (params.status) query.set("status", params.status);
+  if (params.offset) query.set("offset", String(params.offset));
   return adminFetch(`/dashboard/transactions/?${query.toString()}`);
 }
 export function manualActivateSubscription(payload: { user_id: number; plan: string; reason: string }) {
@@ -322,7 +324,22 @@ export function getHeroImageUploadSignature() {
   return adminFetch<HeroUploadSignature>("/dashboard/hero-slides/upload-signature/");
 }
 
+const HERO_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const HERO_IMAGE_MAX_BYTES = 10 * 1024 * 1024; // Cloudinary free-plan image limit
+
+export function validateHeroImageFile(file: File): string | null {
+  if (!HERO_IMAGE_TYPES.includes(file.type)) {
+    return `Aina ya picha "${file.type || file.name}" haikubaliki. Tumia JPG, PNG au WebP (sio HEIC/GIF).`;
+  }
+  if (file.size > HERO_IMAGE_MAX_BYTES) {
+    return `Picha ni kubwa mno (${(file.size / 1024 / 1024).toFixed(1)}MB). Kikomo ni 10MB.`;
+  }
+  return null;
+}
+
 export async function uploadHeroImageToCloudinary(file: File, sig: HeroUploadSignature): Promise<string> {
+  const invalid = validateHeroImageFile(file);
+  if (invalid) throw new Error(invalid);
   const formData = new FormData();
   formData.append("file", file);
   formData.append("api_key", sig.api_key);
@@ -338,6 +355,7 @@ export async function uploadHeroImageToCloudinary(file: File, sig: HeroUploadSig
   if (!res.ok) {
     throw new Error(data?.error?.message || data?.detail || `Imeshindwa kupakia picha (${res.status}).`);
   }
+  if (!data?.secure_url) throw new Error("Cloudinary haikurudisha URL ya picha.");
   return data.secure_url as string;
 }
 

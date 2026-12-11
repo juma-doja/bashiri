@@ -15,7 +15,7 @@ from datetime import timedelta
 
 from .models import AIPick, Match
 from .settlement_engine import settle_ai_pick
-from .ml.poisson_model import predict_fixture
+from .match_prediction import predict_match
 
 
 @shared_task
@@ -62,11 +62,8 @@ def generate_ai_picks(feed_type="STANDARD"):
 
         try:
             # Get prediction from Poisson model
-            prediction = predict_fixture(
-                match.league.poisson_key,
-                match.home_team.name,
-                match.away_team.name,
-                neutral_venue=match.neutral_venue,
+            prediction = predict_match(
+                match,
             )
 
             # Use the same logic as dashboard for consistency

@@ -87,11 +87,11 @@ export default function AITrackRecordPage() {
       <div className="px-5 pt-safe pt-10 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center gap-3 mb-1">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
-          <h1 className="text-2xl font-black text-white">Bashiri Track Record</h1>
+          <h1 className="text-2xl font-black text-[var(--brand-blue-strong)]">Bashiri Track Record</h1>
         </div>
-        <p className="text-xs mb-4" style={{ color: "rgba(255,255,255,0.5)" }}>
+        <p className="text-xs mb-4" style={{ color: "var(--text-3)" }}>
           Uwazi kamili — jinsi AI yetu ilivyofanya kwa mechi zote zilizopita.
         </p>
         <div className="flex gap-2 overflow-x-auto">
@@ -100,7 +100,7 @@ export default function AITrackRecordPage() {
               key={l.key}
               onClick={() => setLeague(l.key)}
               className="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap"
-              style={{ background: league === l.key ? "var(--brand-accent)" : "rgba(255,255,255,0.06)", color: league === l.key ? "#000" : "rgba(255,255,255,0.5)" }}
+              style={{ background: league === l.key ? "var(--brand-accent)" : "var(--surface-2)", color: league === l.key ? "#000" : "var(--text-3)" }}
             >
               {l.label}
             </button>
@@ -111,19 +111,19 @@ export default function AITrackRecordPage() {
       {loading ? (
         <div className="px-4"><CardSkeleton /></div>
       ) : notReady || !data ? (
-        <p className="text-center text-sm py-10 px-5" style={{ color: "rgba(255,255,255,0.4)" }}>
+        <p className="text-center text-sm py-10 px-5" style={{ color: "var(--text-3)" }}>
           Takwimu bado hazijatengenezwa. Rudi baadaye leo au kesho.
         </p>
       ) : (
         <div className="px-5 space-y-6 pb-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.5)" }}>Usahihi kwa Kila Soko</p>
+            <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>Usahihi kwa Kila Soko</p>
             <div className="space-y-2">
               {Object.entries(data.markets).map(([key, stat]) => (
-                <div key={key} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
+                <div key={key} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
                   <div>
-                    <p className="text-sm font-bold text-white">{MARKET_LABELS[key] || key}</p>
-                    <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.4)" }}>{stat.correct}/{stat.total} mechi</p>
+                    <p className="text-sm font-bold text-[var(--text-1)]">{MARKET_LABELS[key] || key}</p>
+                    <p className="text-[10px]" style={{ color: "var(--text-3)" }}>{stat.correct}/{stat.total} mechi</p>
                   </div>
                   <span className="text-lg font-black" style={{ color: stat.accuracy_percentage >= 50 ? "var(--success)" : "var(--warning)" }}>
                     {stat.accuracy_percentage}%
@@ -137,7 +137,7 @@ export default function AITrackRecordPage() {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <TrendingUp size={16} style={{ color: "var(--brand-primary)" }} />
-                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.5)" }}>Mwelekeo wa Wiki 8 za Mwisho (1X2)</p>
+                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-3)" }}>Mwelekeo wa Wiki 8 za Mwisho (1X2)</p>
               </div>
               <div
                 className="rounded-2xl p-4 cursor-pointer relative chart-glass"
@@ -158,27 +158,27 @@ export default function AITrackRecordPage() {
                       strokeDasharray="3 3"
                       vertical={true}
                       horizontal={true}
-                      stroke="rgba(255,255,255,0.05)"
+                      stroke="rgba(32,33,31,0.12)"
                     />
                     <XAxis
                       dataKey="week_start"
-                      tick={{ fontSize: 10, fill: "rgba(255,255,255,0.4)" }}
+                      tick={{ fontSize: 10, fill: "var(--text-3)" }}
                       tickFormatter={(value) => new Date(value).toLocaleDateString('sw-TZ', { day: 'numeric', month: 'short' })}
                     />
                     <YAxis
                       domain={[0, 100]}
-                      tick={{ fontSize: 10, fill: "rgba(255,255,255,0.4)" }}
+                      tick={{ fontSize: 10, fill: "var(--text-3)" }}
                       tickFormatter={(value) => `${value}%`}
                     />
                     <Tooltip
                       contentStyle={{
-                        background: "rgba(17, 17, 17, 0.95)",
-                        border: "1px solid rgba(212, 175, 55, 0.2)",
+                        background: "var(--surface-1)",
+                        border: "1px solid var(--border-gold)",
                         borderRadius: "8px",
                         padding: "12px",
                         fontSize: "12px"
                       }}
-                      labelStyle={{ color: "rgba(255,255,255,0.7)" }}
+                      labelStyle={{ color: "var(--text-2)" }}
                       formatter={(value: any) => [`${value.toFixed(1)}%`, 'Usahihi']}
                       labelFormatter={(value) => new Date(value).toLocaleDateString('sw-TZ', { weekday: 'long', day: 'numeric', month: 'short' })}
                     />
@@ -189,7 +189,7 @@ export default function AITrackRecordPage() {
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#accuracyGradient)"
-                      dot={{ fill: "var(--brand-primary)", r: 4, strokeWidth: 2, stroke: "#111111" }}
+                      dot={{ fill: "var(--brand-primary)", r: 4, strokeWidth: 2, stroke: "var(--surface-1)" }}
                       activeDot={{ r: 6, stroke: "var(--brand-accent)", strokeWidth: 2 }}
                       isAnimationActive={!shouldReduceMotion()}
                       animationDuration={getAnimationDuration(800)}
@@ -202,7 +202,7 @@ export default function AITrackRecordPage() {
                 {/* Mobile Tooltip */}
                 {tooltip.visible && (
                   <div
-                    className="fixed bg-black/80 backdrop-blur-sm text-white px-3 py-2 rounded-lg text-sm z-50 pointer-events-none border border-white/10"
+                    className="fixed bg-black/80 backdrop-blur-sm text-white px-3 py-2 rounded-lg text-sm z-50 pointer-events-none border border-[var(--border-1)]"
                     style={{
                       left: `${tooltip.x}px`,
                       top: `${tooltip.y - 40}px`,
@@ -218,18 +218,18 @@ export default function AITrackRecordPage() {
 
           {data.boldest_calls.length > 0 && (
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.5)" }}>🔥 Chaguo za Ujasiri Zilizotokea</p>
+              <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>🔥 Chaguo za Ujasiri Zilizotokea</p>
               <div className="space-y-2">
                 {data.boldest_calls.map((b, i) => (
                   <button
                     key={i}
                     onClick={() => router.push(`/match/${b.match_id}/track-record`)}
                     className="w-full text-left rounded-2xl p-4"
-                    style={{ background: "#111111", border: "1px solid rgba(34,197,94,0.15)" }}
+                    style={{ background: "var(--surface-1)", border: "1px solid var(--status-success)" }}
                   >
-                    <p className="text-sm font-bold text-white">{b.home_team} vs {b.away_team}</p>
-                    <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.4)" }}>
-                      AI ilipiga <span style={{ color: "var(--brand-accent)" }}>{b.ai_predicted}</span> ikiwa na uhakika {b.ai_confidence}% pelee — na ikatokea kweli!
+                    <p className="text-sm font-bold text-[var(--text-1)]">{b.home_team} vs {b.away_team}</p>
+                    <p className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
+                      AI ilipiga <span style={{ color: "var(--brand-gold-text)" }}>{b.ai_predicted}</span> ikiwa na uhakika {b.ai_confidence}% pelee — na ikatokea kweli!
                     </p>
                   </button>
                 ))}
@@ -243,20 +243,20 @@ export default function AITrackRecordPage() {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Sparkles size={16} style={{ color: "var(--brand-primary)" }} />
-                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.5)" }}>Bashiri Pick Live Accuracy</p>
+                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-3)" }}>Bashiri Pick Live Accuracy</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setFeedType("STANDARD")}
                     className="px-3 py-1.5 rounded-full text-xs font-bold"
-                    style={{ background: feedType === "STANDARD" ? "var(--brand-accent)" : "rgba(255,255,255,0.06)", color: feedType === "STANDARD" ? "#000" : "rgba(255,255,255,0.5)" }}
+                    style={{ background: feedType === "STANDARD" ? "var(--brand-accent)" : "var(--surface-2)", color: feedType === "STANDARD" ? "#000" : "var(--text-3)" }}
                   >
                     Standard
                   </button>
                   <button
                     onClick={() => setFeedType("PREMIUM")}
                     className="px-3 py-1.5 rounded-full text-xs font-bold"
-                    style={{ background: feedType === "PREMIUM" ? "var(--brand-accent)" : "rgba(255,255,255,0.06)", color: feedType === "PREMIUM" ? "#000" : "rgba(255,255,255,0.5)" }}
+                    style={{ background: feedType === "PREMIUM" ? "var(--brand-accent)" : "var(--surface-2)", color: feedType === "PREMIUM" ? "#000" : "var(--text-3)" }}
                   >
                     Premium
                   </button>
@@ -265,26 +265,26 @@ export default function AITrackRecordPage() {
 
               {/* Summary Stats */}
               <div className="grid grid-cols-2 gap-3 mb-4">
-                <div className="rounded-2xl p-4" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
-                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Total Picks</p>
-                  <p className="text-2xl font-black text-white">{aiAnalytics.total_picks}</p>
+                <div className="rounded-2xl p-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
+                  <p className="text-xs" style={{ color: "var(--text-3)" }}>Total Picks</p>
+                  <p className="text-2xl font-black text-[var(--text-1)]">{aiAnalytics.total_picks}</p>
                 </div>
-                <div className="rounded-2xl p-4" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
-                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Settled</p>
-                  <p className="text-2xl font-black text-white">{aiAnalytics.total_picks - (aiAnalytics.market_breakdown?.reduce((acc, m) => acc + (m.picks - m.won - m.lost), 0) || 0)}</p>
+                <div className="rounded-2xl p-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
+                  <p className="text-xs" style={{ color: "var(--text-3)" }}>Settled</p>
+                  <p className="text-2xl font-black text-[var(--text-1)]">{aiAnalytics.total_picks - (aiAnalytics.market_breakdown?.reduce((acc, m) => acc + (m.picks - m.won - m.lost), 0) || 0)}</p>
                 </div>
               </div>
 
               {/* Tier Breakdown */}
               {aiAnalytics.tier_breakdown && aiAnalytics.tier_breakdown.length > 0 && (
                 <div className="mb-4">
-                  <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.5)" }}>Accuracy by Tier</p>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>Accuracy by Tier</p>
                   <div className="space-y-2">
                     {aiAnalytics.tier_breakdown.map((tier) => (
-                      <div key={tier.tier} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
+                      <div key={tier.tier} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
                         <div>
-                          <p className="text-sm font-bold text-white">{tier.tier}</p>
-                          <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.4)" }}>{tier.won}/{tier.picks} picks</p>
+                          <p className="text-sm font-bold text-[var(--text-1)]">{tier.tier}</p>
+                          <p className="text-[10px]" style={{ color: "var(--text-3)" }}>{tier.won}/{tier.picks} picks</p>
                         </div>
                         <span className="text-lg font-black" style={{ color: tier.hit_rate >= 70 ? "var(--success)" : tier.hit_rate >= 50 ? "var(--warning)" : "var(--danger)" }}>
                           {tier.hit_rate}%
@@ -298,13 +298,13 @@ export default function AITrackRecordPage() {
               {/* Market Breakdown */}
               {aiAnalytics.market_breakdown && aiAnalytics.market_breakdown.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "rgba(255,255,255,0.5)" }}>Accuracy by Market</p>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>Accuracy by Market</p>
                   <div className="space-y-2">
                     {aiAnalytics.market_breakdown.map((market) => (
-                      <div key={market.market} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
+                      <div key={market.market} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
                         <div>
-                          <p className="text-sm font-bold text-white">{market.market_label}</p>
-                          <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.4)" }}>{market.won}/{market.picks} picks</p>
+                          <p className="text-sm font-bold text-[var(--text-1)]">{market.market_label}</p>
+                          <p className="text-[10px]" style={{ color: "var(--text-3)" }}>{market.won}/{market.picks} picks</p>
                         </div>
                         <span className="text-lg font-black" style={{ color: market.hit_rate >= 70 ? "var(--success)" : market.hit_rate >= 50 ? "var(--warning)" : "var(--danger)" }}>
                           {market.hit_rate}%
@@ -317,7 +317,7 @@ export default function AITrackRecordPage() {
             </div>
           )}
 
-          <p className="text-center text-[10px]" style={{ color: "rgba(255,255,255,0.25)" }}>
+          <p className="text-center text-[10px]" style={{ color: "var(--text-3)" }}>
             Imetengenezwa: {data ? new Date(data.generated_at).toLocaleString("sw-TZ") : "N/A"}
           </p>
         </div>

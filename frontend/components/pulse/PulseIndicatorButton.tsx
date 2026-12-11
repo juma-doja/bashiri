@@ -9,7 +9,7 @@ export function PulseIndicatorButton() {
     <button
       onClick={() => router.push("/pulse")}
       className="relative grid place-items-center rounded-2xl p-4 transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--success)] focus:ring-offset-2 focus:ring-offset-[var(--background)]"
-      style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.08), rgba(207,175,123,0.04))", border: "1px solid rgba(212,175,55,0.15)" }}
+      style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.08), rgba(207,175,123,0.04))", border: "1px solid var(--border-gold)" }}
     >
       <Radar size={24} style={{ color: "var(--text-primary)" }} />
       <motion.div

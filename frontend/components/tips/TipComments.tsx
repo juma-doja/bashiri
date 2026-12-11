@@ -48,27 +48,27 @@ export function TipComments({ tip }: TipCommentsProps) {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-bold text-white">Comments ({tip.comments_count})</h3>
+      <h3 className="text-lg font-bold text-[var(--brand-blue-strong)]">Comments ({tip.comments_count})</h3>
 
       {/* Comment Form */}
       {user ? (
         <div className="flex gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
-            <span className="text-xs font-bold text-white">{user.username?.[0]?.toUpperCase() || 'U'}</span>
+            <span className="text-xs font-bold text-[var(--text-1)]">{user.username?.[0]?.toUpperCase() || 'U'}</span>
           </div>
           <div className="flex-1">
             <textarea
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder="Add a comment..."
-              className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-sm text-white placeholder:text-white/30 focus:border-blue-500 focus:outline-none resize-none"
+              className="w-full bg-[var(--surface-1)] border border-[var(--border-1)] rounded-lg p-3 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] focus:border-blue-500 focus:outline-none resize-none"
               rows={2}
             />
             <div className="flex justify-end mt-2">
               <PremiumButton
                 onClick={handleSubmitComment}
                 disabled={isLoading || !newComment.trim()}
-                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                className="flex items-center gap-2 font-bold"
               >
                 <Send size={14} />
                 Post
@@ -77,8 +77,8 @@ export function TipComments({ tip }: TipCommentsProps) {
           </div>
         </div>
       ) : (
-        <div className="text-center py-6 bg-white/5 rounded-lg">
-          <p className="text-sm text-white/50 mb-3">Tafadhali Jiunge Ndogo kuweka comment</p>
+        <div className="text-center py-6 bg-[var(--surface-1)] rounded-lg">
+          <p className="text-sm text-[var(--text-3)] mb-3">Tafadhali Jiunge Ndogo kuweka comment</p>
           <a
             href="/auth/login"
             className="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition text-sm"
@@ -91,7 +91,7 @@ export function TipComments({ tip }: TipCommentsProps) {
       {/* Comments List */}
       <div className="space-y-4">
         {comments.map((comment) => (
-          <div key={comment.id} className="flex gap-3 p-3 bg-white/5 rounded-lg">
+          <div key={comment.id} className="flex gap-3 p-3 bg-[var(--surface-1)] rounded-lg">
             <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center flex-shrink-0">
               {comment.user.avatar_url ? (
                 <img
@@ -100,21 +100,21 @@ export function TipComments({ tip }: TipCommentsProps) {
                   className="w-full h-full rounded-full object-cover"
                 />
               ) : (
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-bold text-[var(--text-1)]">
                   {comment.user.username?.[0]?.toUpperCase() || 'U'}
                 </span>
               )}
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-sm font-bold text-white">@{comment.user.username}</p>
-                <p className="text-xs text-white/50">
+                <p className="text-sm font-bold text-[var(--text-1)]">@{comment.user.username}</p>
+                <p className="text-xs text-[var(--text-3)]">
                   {formatDistanceToNow(new Date(comment.created_at), {
                     addSuffix: true,
                   })}
                 </p>
               </div>
-              <p className="text-sm text-white/80">{comment.content}</p>
+              <p className="text-sm text-[var(--text-1)]">{comment.content}</p>
             </div>
           </div>
         ))}

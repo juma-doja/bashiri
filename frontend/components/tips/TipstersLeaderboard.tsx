@@ -52,38 +52,38 @@ export function TipstersLeaderboard() {
   const getRankIcon = (rank: number) => {
     switch (rank) {
       case 1:
-        return <Crown size={20} className="text-yellow-400" />
+        return <Crown size={20} className="text-[var(--status-warning)]" />
       case 2:
-        return <Medal size={20} className="text-gray-300" />
+        return <Medal size={20} className="text-[var(--text-2)]" />
       case 3:
         return <Medal size={20} className="text-amber-600" />
       default:
-        return <span className="text-sm font-bold text-white/60">#{rank}</span>
+        return <span className="text-sm font-bold text-[var(--text-2)]">#{rank}</span>
     }
   }
 
   const getRankBadge = (rank: number) => {
     switch (rank) {
       case 1:
-        return 'bg-[#15130e] border-[#D4AF37]/35 shadow-lg shadow-[#D4AF37]/10'
+        return 'bg-[var(--surface-1)] border-[#D4AF37]/35 shadow-lg shadow-[#D4AF37]/10'
       case 2:
-        return 'bg-[#121315] border-white/20 shadow-lg shadow-white/5'
+        return 'bg-[var(--surface-1)] border-[var(--border-1)] shadow-lg shadow-white/5'
       case 3:
-        return 'bg-[#15120f] border-amber-500/30 shadow-lg shadow-amber-600/10'
+        return 'bg-[var(--surface-1)] border-[var(--status-warning)] shadow-lg shadow-amber-600/10'
       case 4:
-        return 'bg-[#10151b] border-blue-400/25 shadow-md shadow-blue-500/10'
+        return 'bg-[var(--surface-1)] border-blue-400/25 shadow-md shadow-blue-500/10'
       case 5:
-        return 'bg-[#14121b] border-purple-400/25 shadow-md shadow-purple-500/10'
+        return 'bg-[var(--surface-1)] border-purple-400/25 shadow-md shadow-purple-500/10'
       default:
-        return 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+        return 'bg-[var(--surface-1)] border-[var(--border-1)] hover:bg-[var(--surface-1)]'
     }
   }
 
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <div className="w-12 h-12 border-4 border-[#D4AF37] border-t-transparent rounded-full animate-spin mb-4"></div>
-        <p className="text-white/50">Loading top tipsters...</p>
+        <div className="w-12 h-12 border-4 border-[var(--border-gold)] border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p className="text-[var(--text-3)]">Loading top tipsters...</p>
       </div>
     )
   }
@@ -93,10 +93,10 @@ export function TipstersLeaderboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-2 sm:gap-3">
-          <Trophy size={20} className="text-[#D4AF37] sm:size-24" />
+          <Trophy size={20} className="text-[var(--brand-gold-text)] sm:size-24" />
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-white">Top Tipsters</h2>
-            <p className="text-xs sm:text-sm text-white/50">Best performers based on accuracy, tips count & streak</p>
+            <h2 className="text-lg sm:text-xl font-bold text-[var(--brand-blue-strong)]">Top Tipsters</h2>
+            <p className="text-xs sm:text-sm text-[var(--text-3)]">Best performers based on accuracy, tips count & streak</p>
           </div>
         </div>
         
@@ -109,7 +109,7 @@ export function TipstersLeaderboard() {
               className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${
                 period === p
                   ? 'bg-gradient-to-r from-[#D4AF37] to-[#CFAF7B] text-black'
-                  : 'bg-white/5 text-white/70 hover:bg-white/10'
+                  : 'bg-white/5 text-white/70 hover:bg-[var(--surface-2)]'
               }`}
             >
               {p.charAt(0).toUpperCase() + p.slice(1)}
@@ -156,24 +156,24 @@ export function TipstersLeaderboard() {
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm sm:text-sm font-bold text-white truncate">@{tipster.user.username}</p>
+                  <p className="text-sm sm:text-sm font-bold text-[var(--text-1)] truncate">@{tipster.user.username}</p>
                   <div className="flex items-center gap-1.5 sm:gap-2 mt-1 flex-wrap">
                     {tipster.user.tipster_score && tipster.user.tipster_score >= 90 && (
-                      <div className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 bg-[#D4AF37]/20 rounded-full border border-[#D4AF37]/30">
-                        <Star size={6} className="text-[#D4AF37] sm:size-8" />
-                        <span className="text-[10px] sm:text-[10px] font-bold text-[#D4AF37]">{tipster.user.tipster_score}</span>
+                      <div className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 bg-[var(--surface-cream)] rounded-full border border-[var(--border-gold)]">
+                        <Star size={6} className="text-[var(--brand-gold-text)] sm:size-8" />
+                        <span className="text-[10px] sm:text-[10px] font-bold text-[var(--brand-gold-text)]">{tipster.user.tipster_score}</span>
                       </div>
                     )}
                     {tipster.current_streak >= 3 && (
-                      <div className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 bg-orange-500/20 rounded-full border border-orange-500/30">
-                        <Flame size={6} className="text-orange-400 sm:size-8" />
-                        <span className="text-[10px] sm:text-[10px] font-bold text-orange-400">{tipster.current_streak} streak</span>
+                      <div className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 bg-[var(--status-warning-soft)] rounded-full border border-[var(--status-warning)]">
+                        <Flame size={6} className="text-[var(--status-warning)] sm:size-8" />
+                        <span className="text-[10px] sm:text-[10px] font-bold text-[var(--status-warning)]">{tipster.current_streak} streak</span>
                       </div>
                     )}
                     {tipster.level !== undefined && (
                       <div className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 bg-purple-500/20 rounded-full border border-purple-500/30">
-                        <Zap size={6} className="text-purple-400 sm:size-8" />
-                        <span className="text-[10px] sm:text-[10px] font-bold text-purple-400">Lvl {tipster.level}</span>
+                        <Zap size={6} className="text-[#6D28D9] sm:size-8" />
+                        <span className="text-[10px] sm:text-[10px] font-bold text-[#6D28D9]">Lvl {tipster.level}</span>
                       </div>
                     )}
                   </div>
@@ -184,28 +184,28 @@ export function TipstersLeaderboard() {
             {/* Stats - Full width on mobile, row on desktop */}
             <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 w-full sm:w-auto">
               <div className="flex-1 sm:flex-none">
-                <p className="text-[11px] sm:text-xs font-semibold text-[#D4AF37]">Accuracy</p>
-                <p className="text-lg sm:text-xl font-black text-white">{tipster.accuracy_percentage}%</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-[var(--brand-gold-text)]">Accuracy</p>
+                <p className="text-lg sm:text-xl font-black text-[var(--text-1)]">{tipster.accuracy_percentage}%</p>
               </div>
               <div className="flex-1 sm:flex-none">
-                <p className="text-[11px] sm:text-xs font-semibold text-white/50">Tips</p>
-                <p className="text-lg sm:text-xl font-black text-white">{tipster.total_tips}</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-[var(--text-3)]">Tips</p>
+                <p className="text-lg sm:text-xl font-black text-[var(--text-1)]">{tipster.total_tips}</p>
               </div>
               <div className="flex-1 sm:flex-none">
-                <p className="text-[11px] sm:text-xs font-semibold text-white/50">Best Streak</p>
-                <p className="text-lg sm:text-xl font-black text-white">{tipster.best_streak}</p>
+                <p className="text-[11px] sm:text-xs font-semibold text-[var(--text-3)]">Best Streak</p>
+                <p className="text-lg sm:text-xl font-black text-[var(--text-1)]">{tipster.best_streak}</p>
               </div>
               {/* Gamification Stats */}
               {tipster.level !== undefined && (
                 <>
                   <div className="flex-1 sm:flex-none hidden sm:block">
-                    <p className="text-[11px] sm:text-xs font-semibold text-purple-400">Level</p>
-                    <p className="text-lg sm:text-xl font-black text-white">{tipster.level}</p>
+                    <p className="text-[11px] sm:text-xs font-semibold text-[#6D28D9]">Level</p>
+                    <p className="text-lg sm:text-xl font-black text-[var(--text-1)]">{tipster.level}</p>
                   </div>
                   {tipster.achievement_count !== undefined && tipster.achievement_count > 0 && (
                     <div className="flex-1 sm:flex-none hidden sm:block">
-                      <p className="text-[11px] sm:text-xs font-semibold text-yellow-400">Badges</p>
-                      <p className="text-lg sm:text-xl font-black text-white">{tipster.achievement_count}</p>
+                      <p className="text-[11px] sm:text-xs font-semibold text-[var(--status-warning)]">Badges</p>
+                      <p className="text-lg sm:text-xl font-black text-[var(--text-1)]">{tipster.achievement_count}</p>
                     </div>
                   )}
                 </>
@@ -217,9 +217,9 @@ export function TipstersLeaderboard() {
 
       {/* Empty State */}
       {tipsters.length === 0 && (
-        <div className="text-center py-12 rounded-xl bg-gray-900/20 border border-gray-700/20">
-          <Trophy size={48} className="text-white/20 mx-auto mb-4" />
-          <p className="text-sm text-white/50">No tipsters found</p>
+        <div className="text-center py-12 rounded-xl bg-[var(--surface-1)] border border-[var(--border-1)]">
+          <Trophy size={48} className="text-[var(--text-3)] mx-auto mb-4" />
+          <p className="text-sm text-[var(--text-3)]">No tipsters found</p>
         </div>
       )}
     </div>

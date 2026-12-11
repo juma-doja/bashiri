@@ -205,11 +205,11 @@ export function VideoTrimmer({
       >
         <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-blue-soft)] text-[var(--brand-blue)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-blue-strong)] text-white">
               <Scissors size={18} />
             </div>
             <div>
-              <h2 id="video-trimmer-title" className="text-base font-black text-[var(--text-1)] sm:text-lg">Kata video</h2>
+              <h2 id="video-trimmer-title" className="text-base font-black text-[var(--brand-blue-strong)] sm:text-lg">Kata video</h2>
               <p className="text-xs text-[var(--text-2)]">Chagua sehemu ya sekunde {maxDuration}</p>
             </div>
           </div>

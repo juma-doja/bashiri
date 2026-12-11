@@ -70,7 +70,7 @@ export function PWAInstallCard() {
             className="rounded-2xl p-4 relative overflow-hidden"
             style={{
               background: "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05))",
-              border: "1px solid rgba(212,175,55,0.3)",
+              border: "1px solid var(--border-gold)",
               backdropFilter: "blur(10px)"
             }}
           >
@@ -83,8 +83,8 @@ export function PWAInstallCard() {
 
               {/* Text */}
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-bold text-white mb-1">Install Bashiri</h3>
-                <p className="text-xs text-white/60 leading-tight">
+                <h3 className="text-sm font-bold text-[var(--brand-blue-strong)] mb-1">Install Bashiri</h3>
+                <p className="text-xs text-[var(--text-2)] leading-tight">
                   Keep your predictions one tap away
                 </p>
               </div>
@@ -107,8 +107,8 @@ export function PWAInstallCard() {
                 onClick={handleDismiss}
                 className="rounded-xl py-2 px-4 flex items-center justify-center text-xs font-bold transition-all hover:scale-105"
                 style={{
-                  background: "rgba(255,255,255,0.1)",
-                  color: "rgba(255,255,255,0.6)"
+                  background: "var(--surface-2)",
+                  color: "var(--text-2)"
                 }}
               >
                 Dismiss

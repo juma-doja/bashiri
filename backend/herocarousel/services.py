@@ -12,32 +12,18 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
-from core.cloudinary_utils import cloudinary_url
-
-# Fallback images kama admin hajaweka custom images
-HERO_IMAGES_FALLBACK = {
-    "top_pick": "bashiri/hero/today-match",
-    "derby": "bashiri/hero/derby",
-    "track_record": "bashiri/hero/track-record",
-    "pro": "bashiri/hero/pro",
-    "mic": "bashiri/hero/mic",
-    "did_you_know": "bashiri/hero/didyouknow",
-}
-
 
 def get_hero_image(slide_type: str) -> str:
-    """Pata image URL kutoka HeroImageConfig au fallback."""
+    """Pata image URL kutoka HeroImageConfig.
+
+    Kama admin hajaweka picha, tunarudisha "" na frontend inatumia picha yake
+    ya ndani (bundled). Zamani tulirudisha njia za Cloudinary
+    (bashiri/hero/...) ambazo hazipo — zilitoa 404 na slide ikawa tupu.
+    """
     from .models import HeroImageConfig
 
-    try:
-        config = HeroImageConfig.objects.get(slide_type=slide_type)
-        if config.image_url:
-            return config.image_url
-    except HeroImageConfig.DoesNotExist:
-        pass
-
-    # Fallback kwa hardcoded Cloudinary path
-    return cloudinary_url(HERO_IMAGES_FALLBACK.get(slide_type, ""))
+    config = HeroImageConfig.objects.filter(slide_type=slide_type).only("image_url").first()
+    return (config.image_url or "").strip() if config else ""
 
 
 def get_today_accuracy() -> float | None:

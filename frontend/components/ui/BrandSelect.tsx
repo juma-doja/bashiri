@@ -57,7 +57,7 @@ export function BrandSelect({ label, value, options, onChange, compact = false }
   return (
     <div
       ref={rootRef}
-      className={compact ? "relative w-16 shrink-0" : "relative w-full"}
+      className={compact ? "relative w-auto min-w-[4.75rem] shrink-0" : "relative w-full"}
       onBlur={(event) => {
         const nextTarget = event.relatedTarget;
         if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
@@ -80,11 +80,11 @@ export function BrandSelect({ label, value, options, onChange, compact = false }
           }
         }}
         className={`flex w-full items-center justify-between border border-[var(--border-2)] bg-[var(--surface-1)] text-left font-semibold text-[var(--text-1)] shadow-[var(--shadow-surface)] transition-colors hover:border-[var(--border-gold)] focus-visible:border-[var(--brand-orange)] focus-visible:outline-none ${
-          compact ? "min-h-10 rounded-lg px-3 text-xs" : "min-h-[52px] rounded-xl px-4 text-sm"
+          compact ? "min-h-10 gap-1.5 rounded-lg px-3 text-sm tabular-nums" : "min-h-[52px] rounded-xl px-4 text-sm"
         }`}
       >
-        <span className="truncate">{selectedOption?.label ?? value}</span>
-        <ChevronDown size={18} className={`ml-3 shrink-0 text-[var(--text-3)] transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <span className={compact ? "whitespace-nowrap" : "truncate"}>{selectedOption?.label ?? value}</span>
+        <ChevronDown size={compact ? 16 : 18} className={`${compact ? "ml-1" : "ml-3"} shrink-0 text-[var(--text-3)] transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
       {isOpen && options.length > 0 && (
         <div

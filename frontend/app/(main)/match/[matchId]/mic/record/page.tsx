@@ -194,7 +194,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
         </div>
         <div className="min-w-0">
           <p className="text-[10px] font-black uppercase tracking-widest text-[var(--brand-blue)]">Bashiri Mic</p>
-          <h1 className="truncate text-lg font-black text-[var(--text-1)] sm:text-xl">
+          <h1 className="truncate text-lg font-black text-[var(--brand-blue-strong)] sm:text-xl">
             {!mood ? "Chagua mood yako" : teamSide ? "Shiriki video ya mechi" : "Chagua upande wako"}
           </h1>
         </div>
@@ -204,7 +204,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
         <section className="mx-auto w-full max-w-4xl px-4 sm:px-5">
           <div className="mb-5 rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6">
             <p className="mb-2 text-xs font-bold text-[var(--brand-blue)]">HATUA YA 1 KATI YA 3</p>
-            <h2 className="text-xl font-black text-[var(--text-1)] sm:text-2xl">Chagua Mood Yako</h2>
+            <h2 className="text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">Chagua Mood Yako</h2>
             <p className="mt-2 text-sm leading-6 text-[var(--text-2)]">
               Kabla ya kuongeza video, tuambie unahisije kuhusu mechi hii.
             </p>
@@ -237,7 +237,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
             <section className="mx-auto w-full max-w-4xl px-4 pb-8 sm:px-5">
               <div className="mb-4 rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)] sm:p-6">
                 <p className="mb-2 text-xs font-bold text-[var(--brand-blue)]">HATUA YA 2 KATI YA 3</p>
-                <h2 className="text-xl font-black text-[var(--text-1)] sm:text-2xl">Unaunga mkono upande gani?</h2>
+                <h2 className="text-xl font-black text-[var(--brand-blue-strong)] sm:text-2xl">Unaunga mkono upande gani?</h2>
                 <p className="mt-2 text-sm leading-6 text-[var(--text-2)]">
                   Chaguo hili huweka video yako kwenye kichujio sahihi cha Bashiri Mic.
                 </p>
@@ -335,7 +335,7 @@ function MicRecordFlow({ initialTeamSide }: { initialTeamSide: MicTeamSide | nul
                 </button>
               </div>
               <div className="mb-6 flex flex-col items-center text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--status-warning-soft)] text-[var(--status-warning)]">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#D97706] text-white">
                   <span className="text-2xl" aria-hidden="true">⚠️</span>
                 </div>
                 <p role="alert" className="text-sm leading-6 text-[var(--text-2)]">{trimError}</p>

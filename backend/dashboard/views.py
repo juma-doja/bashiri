@@ -913,6 +913,18 @@ class AdminHeroImageConfigListView(APIView):
         return Response(AdminHeroImageConfigSerializer(configs, many=True).data)
 
 
+def _get_or_create_hero_config(slide_type):
+    """Config inaundwa ikikosekana — zamani PATCH ilirudisha 404 kwa slide mpya."""
+    from django.http import Http404
+    from herocarousel.models import HeroImageConfig
+
+    valid = {choice for choice, _ in HeroImageConfig._meta.get_field("slide_type").choices}
+    if slide_type not in valid:
+        raise Http404("Aina ya slide haijulikani.")
+    config, _ = HeroImageConfig.objects.get_or_create(slide_type=slide_type)
+    return config
+
+
 class AdminHeroImageConfigDetailView(APIView):
     """GET/PUT/PATCH /api/dashboard/hero-images/{slide_type}/"""
     permission_classes = [IsBashiriAdmin]
@@ -928,7 +940,7 @@ class AdminHeroImageConfigDetailView(APIView):
         from herocarousel.models import HeroImageConfig
         from .serializers import AdminHeroImageConfigSerializer
 
-        config = get_object_or_404(HeroImageConfig, slide_type=slide_type)
+        config = _get_or_create_hero_config(slide_type)
         serializer = AdminHeroImageConfigSerializer(config, data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -939,7 +951,7 @@ class AdminHeroImageConfigDetailView(APIView):
         from herocarousel.models import HeroImageConfig
         from .serializers import AdminHeroImageConfigSerializer
 
-        config = get_object_or_404(HeroImageConfig, slide_type=slide_type)
+        config = _get_or_create_hero_config(slide_type)
         serializer = AdminHeroImageConfigSerializer(config, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()

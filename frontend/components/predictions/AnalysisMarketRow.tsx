@@ -112,7 +112,7 @@ export function AnalysisMarketRow({ market, onLockedClick }: { market: MarketAna
               key={opt.key} 
               className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-all"
               style={{ 
-                background: isActualOutcome ? `color-mix(in srgb, ${colorForOption} 12%, transparent)` : "transparent",
+                background: isActualOutcome ? `color-mix(in srgb, ${colorForOption} 22%, transparent)` : "transparent",
                 border: isActualOutcome ? `1px solid color-mix(in srgb, ${colorForOption} 25%, transparent)` : "none"
               }}
               initial={{ opacity: 0, x: -10 }}

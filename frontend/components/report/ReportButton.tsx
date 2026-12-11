@@ -73,14 +73,14 @@ function ReportModal({ contentType, objectId, isOpen, onClose }: ReportModalProp
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="w-full max-w-md bg-[#111] rounded-3xl p-6 border border-white/10"
+          className="w-full max-w-md bg-[var(--surface-1)] rounded-3xl p-6 border border-[var(--border-1)]"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-white">Ripoti Maudhui</h2>
+            <h2 className="text-xl font-bold text-[var(--brand-blue-strong)]">Ripoti Maudhui</h2>
             <button
               onClick={handleClose}
-              className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--text-1)] hover:bg-[var(--surface-2)] transition-colors"
             >
               <X size={18} />
             </button>
@@ -98,16 +98,16 @@ function ReportModal({ contentType, objectId, isOpen, onClose }: ReportModalProp
                   onClick={() => setReason(r.key)}
                   className="w-full text-left rounded-xl px-4 py-3 text-sm"
                   style={{
-                    background: reason === r.key ? "rgba(239,68,68,0.12)" : "#151515",
-                    border: reason === r.key ? "1px solid var(--danger)" : "1px solid rgba(255,255,255,0.08)",
-                    color: "#fff",
+                    background: reason === r.key ? "var(--status-danger-soft)" : "var(--surface-2)",
+                    border: reason === r.key ? "1px solid var(--danger)" : "1px solid var(--border-1)",
+                    color: "var(--text-1)",
                   }}
                 >
                   {r.label}
                 </button>
               ))}
               <textarea
-                className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+                className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
                 placeholder="Maelezo ya ziada (hiari)"
                 rows={2}
                 value={note}
@@ -150,7 +150,7 @@ export function ReportButton({ contentType, objectId, trigger = "flag" }: Report
         className={`flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm hover:bg-black/70 transition-all ${
           trigger === "flag" ? "w-8 h-8" : "w-10 h-10"
         }`}
-        style={{ color: "rgba(255,255,255,0.8)" }}
+        style={{ color: "var(--text-1)" }}
         aria-label="Ripoti"
       >
         {trigger === "flag" ? <Flag size={14} /> : <MoreVertical size={18} />}

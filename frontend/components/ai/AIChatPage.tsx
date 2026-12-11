@@ -214,9 +214,9 @@ export function AIChatPage() {
           paddingRight: '16px',
         }}
       >
-        {historyError && <p role="status" className="mx-auto mb-4 max-w-3xl rounded-xl border border-amber-300/15 bg-amber-300/[0.05] px-4 py-3 text-xs text-amber-100/70">{historyError}</p>}
+        {historyError && <p role="status" className="mx-auto mb-4 max-w-3xl rounded-xl border border-amber-300/15 bg-amber-300/[0.05] px-4 py-3 text-xs text-[var(--brand-gold-text)]/70">{historyError}</p>}
         {!historyReady ? (
-          <p role="status" className="py-8 text-center text-xs text-white/45">Inapakia mazungumzo yako…</p>
+          <p role="status" className="py-8 text-center text-xs text-[var(--text-3)]">Inapakia mazungumzo yako…</p>
         ) : messages.length === 0 ? (
           <EmptyState onSuggestionClick={handleSuggestionClick} />
         ) : (

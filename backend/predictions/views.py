@@ -409,61 +409,9 @@ class SavedMarketsListView(APIView):
         saved = queryset.order_by("-created_at")
         data = SavedMarketSerializer(saved, many=True).data
         
-        # Add AI pick data for each saved market
-        from .services import get_ai_recommended_option
-        
-        for item in data:
-            try:
-                match = Match.objects.get(id=item['match']['id'])
-                ai_option = get_ai_recommended_option(match, item['market_key'])
-                if ai_option:
-                    # Get the prediction to get confidence
-                    from .ml.poisson_model import predict_fixture
-                    prediction = predict_fixture(
-                        match.league.poisson_key,
-                        match.home_team.name,
-                        match.away_team.name,
-                        neutral_venue=match.neutral_venue,
-                    )
-                    
-                    # Get market definition
-                    from .services import MARKET_DEFINITIONS
-                    market_def = MARKET_DEFINITIONS.get(item['market_key'], {})
-                    source_data = prediction.get(market_def.get('source_key', ''), {})
-                    
-                    # Special handling for CORRECT_SCORE
-                    if item['market_key'] == 'CORRECT_SCORE':
-                        # ai_option is the score key (e.g., "2-0")
-                        option_label = ai_option  # Use the score as the label
-                        # Get probability from predictions list
-                        predictions = source_data.get('predictions', [])
-                        pred_data = next((p for p in predictions if p['score'] == ai_option), None)
-                        confidence = round(pred_data['probability_percent'], 1) if pred_data else None
-                    else:
-                        # Standard market handling
-                        option_def = next((opt for opt in market_def.get('options', []) if opt['key'] == ai_option), None)
-                        option_label = option_def['label'] if option_def else ai_option
-                        
-                        # Get confidence - check if it's already a percentage or probability
-                        raw_value = source_data.get(ai_option, 0) if source_data else 0
-                        if raw_value > 1:
-                            # Already a percentage (0-100), don't multiply
-                            confidence = round(raw_value, 1)
-                        else:
-                            # Probability (0-1), convert to percentage
-                            confidence = round(raw_value * 100, 1)
-                    
-                    # Ensure confidence is reasonable (0-100)
-                    if confidence is not None and (confidence < 0 or confidence > 100):
-                        confidence = None
-                    
-                    item['ai_pick'] = option_label
-                    item['ai_confidence'] = confidence
-            except Exception:
-                # If we can't get AI data, just leave fields empty
-                item['ai_pick'] = None
-                item['ai_confidence'] = None
-        
+        from .services import annotate_saved_markets_with_ai
+        annotate_saved_markets_with_ai(data)
+
         return Response(data)
 
 
@@ -489,48 +437,8 @@ class GenerateSavedMarketsPDFView(APIView):
         saved = queryset.order_by("-created_at")
         data = SavedMarketSerializer(saved, many=True).data
 
-        from .services import get_ai_recommended_option
-
-        for item in data:
-            try:
-                match = Match.objects.get(id=item['match']['id'])
-                ai_option = get_ai_recommended_option(match, item['market_key'])
-                if ai_option:
-                    from .ml.poisson_model import predict_fixture
-                    prediction = predict_fixture(
-                        match.league.poisson_key,
-                        match.home_team.name,
-                        match.away_team.name,
-                        neutral_venue=match.neutral_venue,
-                    )
-
-                    from .services import MARKET_DEFINITIONS
-                    market_def = MARKET_DEFINITIONS.get(item['market_key'], {})
-                    source_data = prediction.get(market_def.get('source_key', ''), {})
-
-                    if item['market_key'] == 'CORRECT_SCORE':
-                        option_label = ai_option
-                        predictions = source_data.get('predictions', [])
-                        pred_data = next((p for p in predictions if p['score'] == ai_option), None)
-                        confidence = round(pred_data['probability_percent'], 1) if pred_data else None
-                    else:
-                        option_def = next((opt for opt in market_def.get('options', []) if opt['key'] == ai_option), None)
-                        option_label = option_def['label'] if option_def else ai_option
-
-                        raw_value = source_data.get(ai_option, 0) if source_data else 0
-                        if raw_value > 1:
-                            confidence = round(raw_value, 1)
-                        else:
-                            confidence = round(raw_value * 100, 1)
-
-                    if confidence is not None and (confidence < 0 or confidence > 100):
-                        confidence = None
-
-                    item['ai_pick'] = option_label
-                    item['ai_confidence'] = confidence
-            except Exception:
-                item['ai_pick'] = None
-                item['ai_confidence'] = None
+        from .services import annotate_saved_markets_with_ai
+        annotate_saved_markets_with_ai(data)
 
         pdf_buffer = generate_saved_markets_pdf(data, tab_name)
 
@@ -610,52 +518,9 @@ class PublicSavedMarketsListView(APIView):
         public_markets = queryset[offset:offset + limit]
         data = SavedMarketSerializer(public_markets, many=True).data
         
-        # Add AI pick data for each saved market
-        from .services import get_ai_recommended_option
-        
-        for item in data:
-            try:
-                match = Match.objects.get(id=item['match']['id'])
-                ai_option = get_ai_recommended_option(match, item['market_key'])
-                if ai_option:
-                    # Get the prediction to get confidence
-                    from .ml.poisson_model import predict_fixture
-                    prediction = predict_fixture(
-                        match.league.poisson_key,
-                        match.home_team.name,
-                        match.away_team.name,
-                        neutral_venue=match.neutral_venue,
-                    )
-                    
-                    # Get market definition
-                    from .services import MARKET_DEFINITIONS
-                    market_def = MARKET_DEFINITIONS.get(item['market_key'], {})
-                    source_data = prediction.get(market_def.get('source_key', ''), {})
-                    
-                    # Special handling for CORRECT_SCORE
-                    if item['market_key'] == 'CORRECT_SCORE':
-                        option_label = ai_option
-                        predictions = source_data.get('predictions', [])
-                        pred_data = next((p for p in predictions if p['score'] == ai_option), None)
-                        confidence = round(pred_data['probability_percent'], 1) if pred_data else None
-                    else:
-                        option_def = next((opt for opt in market_def.get('options', []) if opt['key'] == ai_option), None)
-                        option_label = option_def['label'] if option_def else ai_option
-                        raw_value = source_data.get(ai_option, 0) if source_data else 0
-                        if raw_value > 1:
-                            confidence = round(raw_value, 1)
-                        else:
-                            confidence = round(raw_value * 100, 1)
-                    
-                    if confidence is not None and (confidence < 0 or confidence > 100):
-                        confidence = None
-                    
-                    item['ai_pick'] = option_label
-                    item['ai_confidence'] = confidence
-            except Exception:
-                item['ai_pick'] = None
-                item['ai_confidence'] = None
-        
+        from .services import annotate_saved_markets_with_ai
+        annotate_saved_markets_with_ai(data)
+
         return Response(data)
 
 
@@ -694,43 +559,9 @@ class ToggleSavedMarketPublicView(APIView):
         data = SavedMarketSerializer(saved, many=True).data
         
         # Add AI pick data
-        from .services import get_ai_recommended_option
-        
-        for item in data:
-            try:
-                match = Match.objects.get(id=item['match']['id'])
-                ai_option = get_ai_recommended_option(match, item['market_key'])
-                if ai_option:
-                    from .ml.poisson_model import predict_fixture
-                    prediction = predict_fixture(
-                        match.league.poisson_key,
-                        match.home_team.name,
-                        match.away_team.name,
-                        neutral_venue=match.neutral_venue,
-                    )
-                    
-                    from .services import MARKET_DEFINITIONS
-                    market_def = MARKET_DEFINITIONS.get(item['market_key'], {})
-                    source_data = prediction.get(market_def.get('source_key', ''), {})
-                    
-                    option_def = next((opt for opt in market_def.get('options', []) if opt['key'] == ai_option), None)
-                    option_label = option_def['label'] if option_def else ai_option
-                    
-                    raw_value = source_data.get(ai_option, 0) if source_data else 0
-                    if raw_value > 1:
-                        confidence = round(raw_value, 1)
-                    else:
-                        confidence = round(raw_value * 100, 1)
-                    
-                    if confidence is not None and (confidence < 0 or confidence > 100):
-                        confidence = None
-                    
-                    item['ai_pick'] = option_label
-                    item['ai_confidence'] = confidence
-            except Exception:
-                item['ai_pick'] = None
-                item['ai_confidence'] = None
-        
+        from .services import annotate_saved_markets_with_ai
+        annotate_saved_markets_with_ai(data)
+
         # Generate PDF
         pdf_buffer = generate_saved_markets_pdf(data, tab_name)
         

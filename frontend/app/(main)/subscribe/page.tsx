@@ -87,19 +87,19 @@ function SubscribeContent() {
     <div className="min-h-dvh flex flex-col items-center justify-center px-5 pt-safe pt-10 bg-background" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
       {stage === "confirm" && (
         <motion.div className="w-full max-w-sm text-center" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-black text-white mb-2">Thibitisha Malipo</h1>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>
-            {planInfo.label} — <span className="font-bold text-white">{planInfo.price}</span>
+          <h1 className="text-2xl font-black text-[var(--brand-blue-strong)] mb-2">Thibitisha Malipo</h1>
+          <p className="text-sm mb-6" style={{ color: "var(--text-3)" }}>
+            {planInfo.label} — <span className="font-bold text-[var(--text-1)]">{planInfo.price}</span>
           </p>
-          <div className="rounded-2xl p-4 mb-6" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.08)" }}>
-            <p className="text-xs mb-1" style={{ color: "rgba(255,255,255,0.4)" }}>Utatumiwa STK Push kwenye:</p>
-            <p className="text-lg font-black text-white">{user?.phone_number}</p>
+          <div className="rounded-2xl p-4 mb-6" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
+            <p className="text-xs mb-1" style={{ color: "var(--text-3)" }}>Utatumiwa STK Push kwenye:</p>
+            <p className="text-lg font-black text-[var(--text-1)]">{user?.phone_number}</p>
           </div>
           {error && <p className="text-xs text-bashiri-red mb-4">{error}</p>}
           <BashiriButton className="w-full" size="lg" onClick={handlePay}>
             Lipa Sasa →
           </BashiriButton>
-          <button className="text-xs mt-4" style={{ color: "rgba(255,255,255,0.35)" }} onClick={() => router.back()}>
+          <button className="text-xs mt-4" style={{ color: "var(--text-3)" }} onClick={() => router.back()}>
             Ghairi
           </button>
         </motion.div>
@@ -107,9 +107,9 @@ function SubscribeContent() {
 
       {stage === "waiting" && (
         <motion.div className="text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <Loader2 size={48} className="animate-spin mx-auto mb-4" style={{ color: "#00FF87" }} />
-          <h1 className="text-xl font-black text-white mb-2">Angalia Simo Yako</h1>
-          <p className="text-sm max-w-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+          <Loader2 size={48} className="animate-spin mx-auto mb-4" style={{ color: "var(--status-success)" }} />
+          <h1 className="text-xl font-black text-[var(--brand-blue-strong)] mb-2">Angalia Simo Yako</h1>
+          <p className="text-sm max-w-xs" style={{ color: "var(--text-3)" }}>
             Utapokea ujumbe wa M-Pesa STK Push. Weka PIN yako kukamilisha malipo.
           </p>
         </motion.div>
@@ -117,9 +117,9 @@ function SubscribeContent() {
 
       {stage === "success" && (
         <motion.div className="text-center" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-          <CheckCircle2 size={56} className="mx-auto mb-4" style={{ color: "#00FF87" }} />
-          <h1 className="text-2xl font-black text-white mb-2">Umefanikiwa! 🎉</h1>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>
+          <CheckCircle2 size={56} className="mx-auto mb-4" style={{ color: "var(--status-success)" }} />
+          <h1 className="text-2xl font-black text-[var(--brand-blue-strong)] mb-2">Umefanikiwa! 🎉</h1>
+          <p className="text-sm mb-6" style={{ color: "var(--text-3)" }}>
             Masoko yote yamefunguliwa. Karibu Bashiri PRO.
           </p>
           <BashiriButton className="w-full" onClick={() => router.push("/profile")}>
@@ -130,9 +130,9 @@ function SubscribeContent() {
 
       {stage === "failed" && (
         <motion.div className="text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <XCircle size={56} className="mx-auto mb-4" style={{ color: "#FF4757" }} />
-          <h1 className="text-xl font-black text-white mb-2">Malipo Hayajakamilika</h1>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>{error}</p>
+          <XCircle size={56} className="mx-auto mb-4" style={{ color: "var(--status-danger)" }} />
+          <h1 className="text-xl font-black text-[var(--brand-blue-strong)] mb-2">Malipo Hayajakamilika</h1>
+          <p className="text-sm mb-6" style={{ color: "var(--text-3)" }}>{error}</p>
           <BashiriButton className="w-full" onClick={() => setStage("confirm")}>
             Jaribu Tena
           </BashiriButton>
@@ -144,7 +144,7 @@ function SubscribeContent() {
 
 export default function SubscribePage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh flex items-center justify-center text-white">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-dvh flex items-center justify-center text-[var(--text-1)]">Loading...</div>}>
       <SubscribeContent />
     </Suspense>
   );

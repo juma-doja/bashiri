@@ -30,12 +30,12 @@ export function MoodSelector({ selected, onSelect }: { selected: string; onSelec
             <span
               aria-hidden="true"
               className="flex h-11 w-11 items-center justify-center rounded-full text-2xl"
-              style={{ background: isSelected ? "rgba(255,255,255,0.16)" : mood.softColor }}
+              style={{ background: isSelected ? "var(--surface-3)" : mood.softColor }}
             >
               {mood.emoji}
             </span>
             <span className="text-sm font-bold">{mood.label}</span>
-            <span className="text-[10px] font-semibold" style={{ color: isSelected ? "rgba(255,255,255,0.75)" : mood.color }}>
+            <span className="text-[10px] font-semibold" style={{ color: isSelected ? "var(--text-2)" : mood.color }}>
               {isSelected ? "Imechaguliwa" : "Chagua mood"}
             </span>
           </button>

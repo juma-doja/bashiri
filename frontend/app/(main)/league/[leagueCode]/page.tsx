@@ -26,31 +26,31 @@ export default function LeagueDetailPage() {
   }, [leagueCode]);
 
   if (loading) return <div className="px-4 pt-safe pt-6"><CardSkeleton /></div>;
-  if (!data) return <div className="px-4 pt-safe pt-6 text-center text-white/60">League not found</div>;
+  if (!data) return <div className="px-4 pt-safe pt-6 text-center text-[var(--text-2)]">League not found</div>;
 
   const { league, standings, upcoming_matches, finished_matches, teams } = data;
 
   return (
-    <div className="min-h-dvh bg-[#050508] pb-8">
+    <div className="min-h-dvh bg-[var(--surface-0)] pb-8">
       {/* Header */}
       <div className="max-w-2xl mx-auto px-4 sm:px-5 pt-safe pt-10 pb-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center gap-3 mb-4">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
         </div>
 
         {/* League Hero */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-6">
-          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-[#D4AF37]/10 flex items-center justify-center border-2 border-[#D4AF37]/30 overflow-hidden">
+          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-[var(--surface-cream)] flex items-center justify-center border-2 border-[var(--border-gold)] overflow-hidden">
             {league.logo_url ? (
               <img src={league.logo_url} alt={league.name} className="w-16 h-16 object-contain" />
             ) : (
-              <Trophy size={32} className="text-[#D4AF37]" />
+              <Trophy size={32} className="text-[var(--brand-gold-text)]" />
             )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">{league.name}</h1>
-          <div className="flex items-center justify-center gap-4 text-xs text-white/50">
+          <h1 className="text-2xl sm:text-3xl font-black text-[var(--brand-blue-strong)] mb-2">{league.name}</h1>
+          <div className="flex items-center justify-center gap-4 text-xs text-[var(--text-3)]">
             <div className="flex items-center gap-1">
               <Users size={12} />
               <span>{teams.length} Teams</span>
@@ -66,19 +66,19 @@ export default function LeagueDetailPage() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <div className="grid grid-cols-3 gap-3 mb-4">
             <GlassCard className="text-center p-3">
-              <Target size={16} className="mx-auto mb-2 text-[#00FF87]" />
-              <div className="text-lg font-bold text-white">{upcoming_matches.length}</div>
-              <div className="text-[10px] text-white/40">Upcoming</div>
+              <Target size={16} className="mx-auto mb-2 text-[var(--status-success)]" />
+              <div className="text-lg font-bold text-[var(--text-1)]">{upcoming_matches.length}</div>
+              <div className="text-[10px] text-[var(--text-3)]">Upcoming</div>
             </GlassCard>
             <GlassCard className="text-center p-3">
-              <Shield size={16} className="mx-auto mb-2 text-[#FF4757]" />
-              <div className="text-lg font-bold text-white">{finished_matches.length}</div>
-              <div className="text-[10px] text-white/40">Finished</div>
+              <Shield size={16} className="mx-auto mb-2 text-[var(--status-danger)]" />
+              <div className="text-lg font-bold text-[var(--text-1)]">{finished_matches.length}</div>
+              <div className="text-[10px] text-[var(--text-3)]">Finished</div>
             </GlassCard>
             <GlassCard className="text-center p-3">
-              <Trophy size={16} className="mx-auto mb-2 text-[#D4AF37]" />
-              <div className="text-lg font-bold text-white">{standings.length}</div>
-              <div className="text-[10px] text-white/40">Teams</div>
+              <Trophy size={16} className="mx-auto mb-2 text-[var(--brand-gold-text)]" />
+              <div className="text-lg font-bold text-[var(--text-1)]">{standings.length}</div>
+              <div className="text-[10px] text-[var(--text-3)]">Teams</div>
             </GlassCard>
           </div>
         </motion.div>
@@ -93,7 +93,7 @@ export default function LeagueDetailPage() {
                 className={`flex-none py-3 px-4 rounded-xl text-sm font-bold transition-all ${
                   activeTab === tab
                     ? "bg-[#D4AF37] text-black"
-                    : "bg-white/5 text-white/70 hover:bg-white/10"
+                    : "bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"
                 }`}
               >
                 {tab === "standings" ? "Standings" : tab === "fixtures" ? "Fixtures" : tab === "results" ? "Results" : "Teams"}
@@ -109,7 +109,7 @@ export default function LeagueDetailPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             {standings.length > 0 ? (
               <GlassCard texture className="overflow-hidden">
-                <div className="grid grid-cols-9 gap-2 px-3 py-2 bg-white/5 text-[10px] font-bold text-white/50 uppercase tracking-wider">
+                <div className="grid grid-cols-9 gap-2 px-3 py-2 bg-[var(--surface-1)] text-[10px] font-bold text-[var(--text-3)] uppercase tracking-wider">
                   <div className="col-span-1">#</div>
                   <div className="col-span-3">Team</div>
                   <div className="col-span-1 text-center">P</div>
@@ -121,26 +121,26 @@ export default function LeagueDetailPage() {
                 {standings.map((standing, index) => (
                   <div
                     key={standing.id}
-                    className="grid grid-cols-9 gap-2 px-3 py-3 border-b border-white/5 hover:bg-white/5 transition-all cursor-pointer"
+                    className="grid grid-cols-9 gap-2 px-3 py-3 border-b border-[var(--border-1)] hover:bg-[var(--surface-1)] transition-all cursor-pointer"
                     onClick={() => router.push(`/team/${standing.team.id}`)}
                   >
-                    <div className="col-span-1 text-sm font-bold text-white/60">{standing.position}</div>
+                    <div className="col-span-1 text-sm font-bold text-[var(--text-2)]">{standing.position}</div>
                     <div className="col-span-3 flex items-center gap-2">
                       {standing.team.crest_url && (
                         <img src={standing.team.crest_url} alt={standing.team.name} className="w-5 h-5 object-contain" />
                       )}
-                      <span className="text-sm font-bold text-white truncate">{standing.team.name}</span>
+                      <span className="text-sm font-bold text-[var(--text-1)] truncate">{standing.team.name}</span>
                     </div>
-                    <div className="col-span-1 text-center text-sm text-white/60">{standing.matches_played}</div>
-                    <div className="col-span-1 text-center text-sm text-[#00FF87]">{standing.won}</div>
-                    <div className="col-span-1 text-center text-sm text-[#FFD600]">{standing.draw}</div>
-                    <div className="col-span-1 text-center text-sm text-[#FF4757]">{standing.lost}</div>
-                    <div className="col-span-1 text-center text-sm font-bold text-[#D4AF37]">{standing.points}</div>
+                    <div className="col-span-1 text-center text-sm text-[var(--text-2)]">{standing.matches_played}</div>
+                    <div className="col-span-1 text-center text-sm text-[var(--status-success)]">{standing.won}</div>
+                    <div className="col-span-1 text-center text-sm text-[var(--status-warning)]">{standing.draw}</div>
+                    <div className="col-span-1 text-center text-sm text-[var(--status-danger)]">{standing.lost}</div>
+                    <div className="col-span-1 text-center text-sm font-bold text-[var(--brand-gold-text)]">{standing.points}</div>
                   </div>
                 ))}
               </GlassCard>
             ) : (
-              <div className="text-center py-8 text-white/40">Standings not available</div>
+              <div className="text-center py-8 text-[var(--text-3)]">Standings not available</div>
             )}
           </motion.div>
         )}
@@ -156,10 +156,10 @@ export default function LeagueDetailPage() {
                         {match.league.logo_url && (
                           <img src={match.league.logo_url} alt={match.league.name} className="w-4 h-4 object-contain" />
                         )}
-                        <Flag size={12} className="text-[#F5A623]" />
-                        <p className="text-xs font-semibold text-white/60">{match.league.name}</p>
+                        <Flag size={12} className="text-[var(--brand-gold-text)]" />
+                        <p className="text-xs font-semibold text-[var(--text-2)]">{match.league.name}</p>
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-white/40">
+                      <div className="flex items-center gap-1 text-xs text-[var(--text-3)]">
                         <Calendar size={10} />
                         <span>{format(new Date(match.kickoff_at), "MMM d, HH:mm")}</span>
                       </div>
@@ -170,15 +170,15 @@ export default function LeagueDetailPage() {
                           {match.home_team.crest_url && (
                             <img src={match.home_team.crest_url} alt={match.home_team.name} className="w-5 h-5 object-contain" />
                           )}
-                          <p className="text-sm font-bold text-white">{match.home_team.name}</p>
+                          <p className="text-sm font-bold text-[var(--text-1)]">{match.home_team.name}</p>
                         </div>
                       </div>
-                      <div className="px-3 py-1 rounded-lg bg-white/5 text-xs font-bold text-white/40">
+                      <div className="px-3 py-1 rounded-lg bg-[var(--surface-1)] text-xs font-bold text-[var(--text-3)]">
                         VS
                       </div>
                       <div className="flex-1 text-right">
                         <div className="flex items-center gap-2 justify-end">
-                          <p className="text-sm font-bold text-white">{match.away_team.name}</p>
+                          <p className="text-sm font-bold text-[var(--text-1)]">{match.away_team.name}</p>
                           {match.away_team.crest_url && (
                             <img src={match.away_team.crest_url} alt={match.away_team.name} className="w-5 h-5 object-contain" />
                           )}
@@ -187,7 +187,7 @@ export default function LeagueDetailPage() {
                     </div>
                     <button
                       onClick={() => router.push(`/create/${match.id}/overview`)}
-                      className="w-full mt-3 py-2 rounded-lg text-xs font-bold bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all"
+                      className="w-full mt-3 py-2 rounded-lg text-xs font-bold bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-blue-strong)] transition-all"
                     >
                       View Match
                     </button>
@@ -195,7 +195,7 @@ export default function LeagueDetailPage() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-white/40">No upcoming fixtures</div>
+              <div className="text-center py-8 text-[var(--text-3)]">No upcoming fixtures</div>
             )}
           </motion.div>
         )}
@@ -211,10 +211,10 @@ export default function LeagueDetailPage() {
                         {match.league.logo_url && (
                           <img src={match.league.logo_url} alt={match.league.name} className="w-4 h-4 object-contain" />
                         )}
-                        <Flag size={12} className="text-[#F5A623]" />
-                        <p className="text-xs font-semibold text-white/60">{match.league.name}</p>
+                        <Flag size={12} className="text-[var(--brand-gold-text)]" />
+                        <p className="text-xs font-semibold text-[var(--text-2)]">{match.league.name}</p>
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-white/40">
+                      <div className="flex items-center gap-1 text-xs text-[var(--text-3)]">
                         <Calendar size={10} />
                         <span>{format(new Date(match.kickoff_at), "MMM d, HH:mm")}</span>
                       </div>
@@ -225,15 +225,15 @@ export default function LeagueDetailPage() {
                           {match.home_team.crest_url && (
                             <img src={match.home_team.crest_url} alt={match.home_team.name} className="w-5 h-5 object-contain" />
                           )}
-                          <p className="text-sm font-bold text-white">{match.home_team.name}</p>
+                          <p className="text-sm font-bold text-[var(--text-1)]">{match.home_team.name}</p>
                         </div>
                       </div>
-                      <div className="px-3 py-1 rounded-lg bg-white/5 text-sm font-bold text-white">
+                      <div className="px-3 py-1 rounded-lg bg-[var(--surface-1)] text-sm font-bold text-[var(--text-1)]">
                         {match.home_score} - {match.away_score}
                       </div>
                       <div className="flex-1 text-right">
                         <div className="flex items-center gap-2 justify-end">
-                          <p className="text-sm font-bold text-white">{match.away_team.name}</p>
+                          <p className="text-sm font-bold text-[var(--text-1)]">{match.away_team.name}</p>
                           {match.away_team.crest_url && (
                             <img src={match.away_team.crest_url} alt={match.away_team.name} className="w-5 h-5 object-contain" />
                           )}
@@ -242,7 +242,7 @@ export default function LeagueDetailPage() {
                     </div>
                     <button
                       onClick={() => router.push(`/create/${match.id}/overview`)}
-                      className="w-full mt-3 py-2 rounded-lg text-xs font-bold bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all"
+                      className="w-full mt-3 py-2 rounded-lg text-xs font-bold bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-blue-strong)] transition-all"
                     >
                       View Match
                     </button>
@@ -250,7 +250,7 @@ export default function LeagueDetailPage() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-white/40">No recent results</div>
+              <div className="text-center py-8 text-[var(--text-3)]">No recent results</div>
             )}
           </motion.div>
         )}
@@ -273,13 +273,13 @@ export default function LeagueDetailPage() {
                       {team.crest_url && (
                         <img src={team.crest_url} alt={team.name} className="w-12 h-12 mx-auto mb-2 object-contain" />
                       )}
-                      <p className="text-sm font-bold text-white truncate">{team.name}</p>
+                      <p className="text-sm font-bold text-[var(--text-1)] truncate">{team.name}</p>
                     </GlassCard>
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-white/40">No teams available</div>
+              <div className="text-center py-8 text-[var(--text-3)]">No teams available</div>
             )}
           </motion.div>
         )}

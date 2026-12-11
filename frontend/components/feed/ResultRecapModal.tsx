@@ -44,17 +44,17 @@ export function ResultRecapModal({ isOpen, onClose, recentRecaps }: ResultRecapM
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="relative w-full max-w-2xl rounded-3xl p-6"
             style={{ 
-              background: "linear-gradient(135deg, rgba(17, 17, 17, 0.95), rgba(30, 30, 40, 0.95))",
-              border: "1px solid rgba(56, 189, 248, 0.3)"
+              background: "var(--surface-1)",
+              border: "1px solid var(--brand-blue)"
             }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <button
               onClick={handleDismiss}
-              className="absolute top-4 right-4 w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-white/10"
+              className="absolute top-4 right-4 w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-[var(--surface-2)]"
             >
-              <X size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+              <X size={20} style={{ color: "var(--text-2)" }} />
             </button>
 
             {/* Header */}
@@ -65,17 +65,17 @@ export function ResultRecapModal({ isOpen, onClose, recentRecaps }: ResultRecapM
                 transition={{ delay: 0.2, type: "spring", damping: 20 }}
                 className="w-24 h-24 rounded-full flex items-center justify-center mb-4"
                 style={{ 
-                  background: "linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(212, 175, 55, 0.2))",
-                  border: "2px solid rgba(56, 189, 248, 0.3)"
+                  background: "linear-gradient(135deg, var(--brand-blue), rgba(212, 175, 55, 0.2))",
+                  border: "2px solid var(--brand-blue)"
                 }}
               >
-                <Trophy size={40} style={{ color: "#38BDF8" }} />
+                <Trophy size={40} style={{ color: "var(--brand-blue-strong)" }} />
               </motion.div>
               
-              <h3 className="text-2xl font-bold text-white mb-2">
+              <h3 className="text-2xl font-bold text-[var(--brand-blue-strong)] mb-2">
                 Matokeo ya Hivi Karibuni
               </h3>
-              <p className="text-sm" style={{ color: "rgba(255,255,255,0.6)" }}>
+              <p className="text-sm" style={{ color: "var(--text-2)" }}>
                 Angalia performance ya Bashiri Pick kutoka mechi za hivi karibuni
               </p>
             </div>
@@ -90,14 +90,14 @@ export function ResultRecapModal({ isOpen, onClose, recentRecaps }: ResultRecapM
               <div 
                 className="px-6 py-3 rounded-2xl flex items-center gap-3"
                 style={{ 
-                  background: "linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(212, 175, 55, 0.15))",
-                  border: "1px solid rgba(56, 189, 248, 0.3)"
+                  background: "linear-gradient(135deg, var(--brand-blue-soft), rgba(212, 175, 55, 0.15))",
+                  border: "1px solid var(--brand-blue)"
                 }}
               >
-                <TrendingUp size={20} style={{ color: "#38BDF8" }} />
+                <TrendingUp size={20} style={{ color: "var(--brand-blue-strong)" }} />
                 <div className="text-center">
-                  <p className="text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>Accuracy ya Hivi Karibuni</p>
-                  <p className="text-2xl font-bold" style={{ color: "#38BDF8" }}>{accuracy}%</p>
+                  <p className="text-xs" style={{ color: "var(--text-2)" }}>Accuracy ya Hivi Karibuni</p>
+                  <p className="text-2xl font-bold" style={{ color: "var(--brand-blue-strong)" }}>{accuracy}%</p>
                 </div>
               </div>
             </motion.div>

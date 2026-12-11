@@ -12,6 +12,7 @@ const SETTINGS_ITEMS = [
     label: "Timu Ninazopenda", 
     href: "/settings/teams",
     icon: Star,
+    color: "#B45309",
     description: "Manage your favorite teams",
     adminOnly: false
   },
@@ -19,6 +20,7 @@ const SETTINGS_ITEMS = [
     label: "Ligi Ninazopenda", 
     href: "/settings/leagues",
     icon: Heart,
+    color: "#BE123C",
     description: "Select your preferred leagues",
     adminOnly: false
   },
@@ -26,6 +28,7 @@ const SETTINGS_ITEMS = [
     label: "Notifications", 
     href: "/settings/notifications",
     icon: Bell,
+    color: "#1D4ED8",
     description: "Configure notification settings",
     adminOnly: false
   },
@@ -33,6 +36,7 @@ const SETTINGS_ITEMS = [
     label: "Lugha (SW/EN)", 
     href: "/settings/language",
     icon: Globe,
+    color: "#0F766E",
     description: "Change app language",
     adminOnly: false
   },
@@ -40,6 +44,7 @@ const SETTINGS_ITEMS = [
     label: "Wasiliana Nasi", 
     href: "/contact",
     icon: Phone,
+    color: "#15803D",
     description: "Contact Bashiri team",
     adminOnly: false
   },
@@ -47,6 +52,7 @@ const SETTINGS_ITEMS = [
     label: "Msaada na Maoni", 
     href: "/settings/support",
     icon: HelpCircle,
+    color: "#6D28D9",
     description: "Get help or send feedback",
     adminOnly: false
   },
@@ -54,6 +60,7 @@ const SETTINGS_ITEMS = [
     label: "Admin Panel", 
     href: "/admin/login",
     icon: ShieldAlert,
+    color: "#24358F",
     description: "Access admin dashboard",
     adminOnly: true
   },
@@ -136,17 +143,17 @@ export default function SettingsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-[var(--surface-0)] text-[var(--text-1)]">
       <div className="mx-auto max-w-6xl px-4 pb-24 pt-safe pt-10 sm:px-6 lg:px-8" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="mb-6 flex items-center gap-3">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
+            <h1 className="text-2xl font-black tracking-tight text-[var(--brand-blue-strong)] sm:text-3xl">
               Settings
             </h1>
-            <p className="mt-1 text-sm text-white/50">Personalize your experience</p>
+            <p className="mt-1 text-sm text-[var(--text-3)]">Personalize your experience</p>
           </div>
         </div>
 
@@ -171,14 +178,14 @@ export default function SettingsPage() {
                 >
                   <div className="flex h-full flex-col gap-3">
                     <div className="flex items-start gap-3">
-                      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${item.adminOnly ? 'border-[#38BDF8]/30 bg-[#38BDF8]/10' : 'border-[#F5A623]/20 bg-[#F5A623]/10'}`}>
-                        <item.icon size={18} className={item.adminOnly ? 'text-[#38BDF8]' : 'text-[#F5A623]'} />
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-sm" style={{ background: item.color }}>
+                        <item.icon size={19} strokeWidth={2.4} className="text-white" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-white">{item.label}</span>
-                        <span className="mt-1 block text-xs text-white/50">{item.description}</span>
+                        <span className="block truncate text-sm font-bold text-[var(--text-1)]">{item.label}</span>
+                        <span className="mt-1 block text-xs text-[var(--text-3)]">{item.description}</span>
                       </div>
-                      <ChevronRight size={16} className="mt-1 shrink-0 text-white/35" />
+                      <ChevronRight size={16} className="mt-1 shrink-0 text-[var(--text-3)]" />
                     </div>
                   </div>
                 </button>
@@ -195,26 +202,26 @@ export default function SettingsPage() {
         >
           <GlassCard className="p-4 sm:p-5">
             <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--brand-accent)]/30 bg-[var(--brand-accent)]/10">
-                <Shield size={16} className="text-[var(--brand-accent)]" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--brand-blue-strong)] shadow-sm">
+                <Shield size={16} className="text-white" />
               </div>
-              <p className="text-sm font-bold text-white">Account Information</p>
+              <p className="text-sm font-bold text-[var(--text-1)]">Account Information</p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-white/45">Phone</p>
-                <p className="truncate text-sm font-bold text-white">{user?.phone_number || 'N/A'}</p>
+              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-3)]">Phone</p>
+                <p className="truncate text-sm font-bold text-[var(--text-1)]">{user?.phone_number || 'N/A'}</p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-white/45">Username</p>
-                <p className="truncate text-sm font-bold text-white">@{user?.username || 'User'}</p>
+              <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-3)]">Username</p>
+                <p className="truncate text-sm font-bold text-[var(--text-1)]">@{user?.username || 'User'}</p>
               </div>
 
-              <div className="rounded-2xl border border-green-500/30 bg-green-500/10 p-3 sm:col-span-2">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-white/45">Status</p>
-                <p className="text-sm font-bold text-green-400">✓ Active</p>
+              <div className="rounded-2xl border border-[var(--status-success)] bg-[var(--status-success-soft)] p-3 sm:col-span-2">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-3)]">Status</p>
+                <p className="text-sm font-bold text-[var(--status-success)]">✓ Active</p>
               </div>
             </div>
           </GlassCard>
@@ -242,7 +249,7 @@ export default function SettingsPage() {
                         delay: i * 0.3,
                         ease: "easeOut"
                       }}
-                      className="absolute inset-0 rounded-full border-2 border-red-500/50"
+                      className="absolute inset-0 rounded-full border-2 border-[var(--status-danger)]"
                       style={{ width: '100%', height: '100%' }}
                     />
                   ))}
@@ -267,7 +274,7 @@ export default function SettingsPage() {
                 width: '140px',
                 height: '140px',
                 borderRadius: '50%',
-                background: 'radial-gradient(circle at 30% 30%, #ef4444, #dc2626, #991b1b)',
+                background: 'radial-gradient(circle at 30% 30%, #dc2626, #b91c1c, #7f1d1d)',
                 border: '3px solid rgba(255, 255, 255, 0.3)',
                 boxShadow: '0 0 40px rgba(239, 68, 68, 0.6), inset 0 0 20px rgba(0, 0, 0, 0.3)',
               }}
@@ -279,7 +286,7 @@ export default function SettingsPage() {
                   cy="70"
                   r="65"
                   fill="none"
-                  stroke="rgba(255,255,255,0.15)"
+                  stroke="rgba(32,33,31,0.12)"
                   strokeWidth="3"
                 />
                 <motion.circle
@@ -287,7 +294,7 @@ export default function SettingsPage() {
                   cy="70"
                   r="65"
                   fill="none"
-                  stroke="rgba(255,255,255,0.9)"
+                  stroke="var(--text-3)"
                   strokeWidth="3"
                   strokeLinecap="round"
                   strokeDasharray="408"
@@ -370,13 +377,13 @@ export default function SettingsPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="text-center text-xs text-white/40"
+          className="text-center text-xs text-[var(--text-3)]"
         >
           Hold the LOGOUT button for 3 seconds to logout
         </motion.p>
       </div>
 
-      <p className="px-3 pb-8 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">
+      <p className="px-3 pb-8 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--text-3)]">
         Created by Lastmateru
       </p>
     </div>

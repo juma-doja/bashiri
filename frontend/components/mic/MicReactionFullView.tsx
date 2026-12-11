@@ -152,7 +152,7 @@ export function MicReactionFullView({ reaction, isInView, onInView }: Props) {
               width={40}
               height={40}
               unoptimized
-              className="h-10 w-10 rounded-full border-2 border-white/40 object-cover"
+              className="h-10 w-10 rounded-full border-2 border-[var(--border-1)] object-cover"
             />
           ) : (
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-blue)] text-sm font-bold text-white">
@@ -164,7 +164,7 @@ export function MicReactionFullView({ reaction, isInView, onInView }: Props) {
               <p className="truncate text-sm font-bold text-white drop-shadow">@{reaction.username}</p>
               <span className="text-2xl" aria-label={reaction.mood}>{MOOD_EMOJI[reaction.mood] ?? "🎥"}</span>
             </div>
-            <p className="text-xs font-semibold text-white/85">{voteCount} votes</p>
+            <p className="text-xs font-semibold text-white">{voteCount} votes</p>
           </div>
         </div>
         {(playbackError || voteError) && (

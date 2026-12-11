@@ -105,7 +105,7 @@ export function VideoUploader({
               />
               {!previewReady && !previewFailed && (
                 <div role="status" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="h-9 w-9 animate-spin rounded-full border-4 border-white/35 border-t-white" />
+                  <div className="h-9 w-9 animate-spin rounded-full border-4 border-[var(--border-1)] border-t-white" />
                 </div>
               )}
               {previewFailed && (
@@ -124,7 +124,7 @@ export function VideoUploader({
               disabled={inspecting}
               className="flex aspect-video w-full flex-col items-center justify-center bg-[var(--surface-1)] px-6 text-center transition-colors hover:bg-[var(--surface-2)]"
             >
-              <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-blue-soft)] text-[var(--brand-blue)]">
+              <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-blue-strong)] text-white">
                 <Upload size={28} />
               </span>
               <span className="text-base font-bold text-[var(--text-1)] sm:text-lg">Chagua video ya mechi</span>
@@ -146,7 +146,7 @@ export function VideoUploader({
 
           {selectedFile && (
             <div className="flex items-center gap-3 rounded-2xl bg-[var(--surface-2)] p-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-blue-soft)] text-[var(--brand-blue)]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-blue-strong)] text-white">
                 <Film size={19} />
               </span>
               <div className="min-w-0 flex-1">

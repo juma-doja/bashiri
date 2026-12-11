@@ -133,11 +133,11 @@ export default function PublicSavedMarketsPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-5" style={{ background: "#0a0a0a" }}>
+      <div className="min-h-screen flex items-center justify-center px-5" style={{ background: "var(--surface-1)" }}>
         <div className="text-center">
-          <Globe size={48} style={{ color: "#D4AF37", opacity: 0.5 }} className="mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">Tafadhali Jiunge Ndogo</h2>
-          <p className="text-sm text-white/50 mb-6">Unahitaji kuwa na akaunti ili kuona public saved markets.</p>
+          <Globe size={48} style={{ color: "var(--brand-gold-text)", opacity: 0.5 }} className="mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">Tafadhali Jiunge Ndogo</h2>
+          <p className="text-sm text-[var(--text-3)] mb-6">Unahitaji kuwa na akaunti ili kuona public saved markets.</p>
           <button 
             type="button" 
             onClick={() => router.push('/login')} 
@@ -151,19 +151,19 @@ export default function PublicSavedMarketsPage() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: "#0a0a0a" }}>
+    <div className="min-h-screen" style={{ background: "var(--surface-1)" }}>
       {/* Header */}
       <div className="px-5 pt-safe pt-10 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center gap-3 mb-6">
           <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "rgba(212, 175, 55, 0.2)" }}>
-            <Globe size={20} style={{ color: "#D4AF37" }} />
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "var(--brand-highlight)" }}>
+            <Globe size={20} style={{ color: "var(--brand-gold-text)" }} />
           </div>
           <div>
-            <h1 className="text-xl font-black text-white">Public Saved Markets</h1>
-            <p className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <h1 className="text-xl font-black text-[var(--brand-blue-strong)]">Public Saved Markets</h1>
+            <p className="text-xs" style={{ color: "var(--text-3)" }}>
               {publicMarkets.length} market{publicMarkets.length !== 1 ? 's' : ''} from other users
             </p>
           </div>
@@ -179,34 +179,34 @@ export default function PublicSavedMarketsPage() {
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
                 <div className="flex items-center justify-center gap-1">
-                  <Users size={16} style={{ color: "#D4AF37" }} />
-                  <span className="text-2xl font-bold" style={{ color: "#D4AF37" }}>
+                  <Users size={16} style={{ color: "var(--brand-gold-text)" }} />
+                  <span className="text-2xl font-bold" style={{ color: "var(--brand-gold-text)" }}>
                     {new Set(publicMarkets.map(m => m.user)).size}
                   </span>
                 </div>
-                <div className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+                <div className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
                   Active Users
                 </div>
               </div>
               <div className="text-center">
                 <div className="flex items-center justify-center gap-1">
-                  <Bookmark size={16} style={{ color: "#00C878" }} />
-                  <span className="text-2xl font-bold" style={{ color: "#00C878" }}>
+                  <Bookmark size={16} style={{ color: "var(--status-success)" }} />
+                  <span className="text-2xl font-bold" style={{ color: "var(--status-success)" }}>
                     {publicMarkets.length}
                   </span>
                 </div>
-                <div className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+                <div className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
                   Total Markets
                 </div>
               </div>
               <div className="text-center">
                 <div className="flex items-center justify-center gap-1">
-                  <TrendingUp size={16} style={{ color: "var(--brand-accent)" }} />
-                  <span className="text-2xl font-bold" style={{ color: "var(--brand-accent)" }}>
+                  <TrendingUp size={16} style={{ color: "var(--brand-gold-text)" }} />
+                  <span className="text-2xl font-bold" style={{ color: "var(--brand-gold-text)" }}>
                     {publicMarkets.filter(m => m.ai_confidence && m.ai_confidence >= 80).length}
                   </span>
                 </div>
-                <div className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+                <div className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
                   High Confidence
                 </div>
               </div>
@@ -218,14 +218,14 @@ export default function PublicSavedMarketsPage() {
       <section className="px-5 pb-0 pt-2">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/35">Your visibility</p>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--text-3)]">Your visibility</p>
             <h2 className="mt-1 text-2xl font-black">My public markets</h2>
           </div>
         </div>
 
         {myMarkets.length === 0 ? (
           <GlassCard className="p-4">
-            <p className="text-sm text-white/50">Huna markets yoyote iliyowekwa public bado.</p>
+            <p className="text-sm text-[var(--text-3)]">Huna markets yoyote iliyowekwa public bado.</p>
           </GlassCard>
         ) : (
           <div className="space-y-3">
@@ -233,10 +233,10 @@ export default function PublicSavedMarketsPage() {
               <GlassCard key={market.id} hover className="p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-base font-bold text-white">
+                    <h3 className="truncate text-base font-bold text-[var(--brand-blue-strong)]">
                       {market.match.home_team.name} vs {market.match.away_team.name}
                     </h3>
-                    <p className="mt-1 text-xs text-white/45">{getMarketLabel(market.market_key)}</p>
+                    <p className="mt-1 text-xs text-[var(--text-3)]">{getMarketLabel(market.market_key)}</p>
                   </div>
 
                   <button
@@ -244,8 +244,8 @@ export default function PublicSavedMarketsPage() {
                     onClick={() => void handleToggleMyMarketPublic(market.id)}
                     className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${
                       market.is_public
-                        ? "border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37]"
-                        : "border-white/10 bg-white/[0.04] text-white/70"
+                        ? "border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)]"
+                        : "border-[var(--border-1)] bg-[var(--surface-1)] text-[var(--text-2)]"
                     }`}
                   >
                     {market.is_public ? <EyeOff size={14} /> : <Globe size={14} />}
@@ -268,7 +268,7 @@ export default function PublicSavedMarketsPage() {
           </div>
         ) : error ? (
           <div className="py-12 text-center">
-            <p className="text-sm font-semibold text-red-300">{error}</p>
+            <p className="text-sm font-semibold text-[var(--status-danger)]">{error}</p>
             <button
               type="button"
               onClick={fetchPublicMarkets}
@@ -280,11 +280,11 @@ export default function PublicSavedMarketsPage() {
           </div>
         ) : publicMarkets.length === 0 ? (
           <div className="text-center py-12">
-            <Globe size={48} style={{ color: "rgba(255,255,255,0.2)" }} />
-            <p className="text-sm mt-4" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <Globe size={48} style={{ color: "var(--text-3)" }} />
+            <p className="text-sm mt-4" style={{ color: "var(--text-3)" }}>
               Hakuna public saved markets bado
             </p>
-            <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
+            <p className="text-xs mt-2" style={{ color: "var(--text-3)" }}>
               Kuwa wa kwanza kuweka saved markets zako kuwa public!
             </p>
           </div>
@@ -303,43 +303,43 @@ export default function PublicSavedMarketsPage() {
                       <div className="flex items-center gap-2 mb-1">
                         <button
                           onClick={() => handleViewUserProfile(market.user)}
-                          className="text-xs font-bold px-2 py-0.5 rounded-full hover:bg-white/10 transition-colors"
-                          style={{ background: "rgba(212, 175, 55, 0.2)", color: "#D4AF37" }}
+                          className="text-xs font-bold px-2 py-0.5 rounded-full hover:bg-[var(--surface-2)] transition-colors"
+                          style={{ background: "var(--brand-highlight)", color: "var(--brand-charcoal)" }}
                         >
                           @{market.username}
                         </button>
-                        <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+                        <span className="text-xs" style={{ color: "var(--text-3)" }}>
                           {market.match.league.name}
                         </span>
                       </div>
-                      <h3 className="text-base font-bold text-white">
+                      <h3 className="text-base font-bold text-[var(--brand-blue-strong)]">
                         {market.match.home_team.name} vs {market.match.away_team.name}
                       </h3>
                     </div>
                   </div>
                   
-                  <div className="flex items-center justify-between p-2 rounded-lg" style={{ background: "rgba(255,255,255,0.03)" }}>
+                  <div className="flex items-center justify-between p-2 rounded-lg" style={{ background: "var(--surface-1)" }}>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(212, 175, 55, 0.2)", color: "#D4AF37" }}>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "var(--brand-highlight)", color: "var(--brand-charcoal)" }}>
                         {getMarketLabel(market.market_key)}
                       </span>
                       {market.ai_pick && (
-                        <span className="text-xs font-bold" style={{ color: "#00FF87" }}>
+                        <span className="text-xs font-bold" style={{ color: "var(--status-success)" }}>
                           AI: {market.ai_pick} {market.ai_confidence && `(${market.ai_confidence}%)`}
                         </span>
                       )}
                     </div>
                     <button
                       onClick={() => handleCopyMarket(market)}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:bg-white/10"
-                      style={{ background: "rgba(0, 200, 120, 0.15)", color: "#00C878", border: "1px solid rgba(0, 200, 120, 0.3)" }}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all hover:bg-[var(--surface-2)]"
+                      style={{ background: "var(--status-success-soft)", color: "var(--status-success)", border: "1px solid var(--status-success)" }}
                     >
                       <Copy size={12} />
                       Copy
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs mt-2" style={{ color: "rgba(255,255,255,0.4)" }}>
+                  <div className="flex items-center justify-between text-xs mt-2" style={{ color: "var(--text-3)" }}>
                     <span>
                       {new Date(market.created_at).toLocaleDateString('en-US', {
                         weekday: 'short',

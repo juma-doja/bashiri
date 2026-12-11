@@ -31,7 +31,7 @@ export function MicWinnerCard({ cardId, data }: { cardId: number; data: any }) {
       className="rounded-3xl overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)] focus:ring-offset-2 focus:ring-offset-[var(--background)]"
       style={{ 
         background: "linear-gradient(135deg, rgba(212,175,55,0.08), rgba(207,175,123,0.04) 40%, var(--surface) 100%)",
-        border: "1px solid rgba(212,175,55,0.15)",
+        border: "1px solid var(--border-gold)",
         boxShadow: "0 4px 24px rgba(0,0,0,0.12), 0 0 1px rgba(212,175,55,0.1)"
       }}
     >
@@ -77,7 +77,7 @@ export function MicWinnerCard({ cardId, data }: { cardId: number; data: any }) {
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center" style={{ background: "linear-gradient(to-br, var(--surface), #000)" }}>
+          <div className="w-full h-full flex items-center justify-center" style={{ background: "var(--surface)" }}>
             <Play size={32} style={{ color: "var(--brand-primary)", opacity: 0.5 }} />
           </div>
         )}
@@ -86,7 +86,7 @@ export function MicWinnerCard({ cardId, data }: { cardId: number; data: any }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
         
         {/* Vote Badge */}
-        <div className="absolute top-3 right-3 px-3 py-1.5 rounded-full flex items-center gap-1.5 backdrop-blur-sm" style={{ background: "rgba(0,0,0,0.7)", border: "1px solid rgba(212,175,55,0.2)" }}>
+        <div className="absolute top-3 right-3 px-3 py-1.5 rounded-full flex items-center gap-1.5 backdrop-blur-sm" style={{ background: "rgba(0,0,0,0.7)", border: "1px solid var(--border-gold)" }}>
           <Flame size={12} style={{ color: "var(--warning)" }} />
           <span className="text-xs font-medium" style={{ color: "var(--text-primary)" }}>{winner.vote_count || 0}</span>
         </div>
@@ -94,13 +94,13 @@ export function MicWinnerCard({ cardId, data }: { cardId: number; data: any }) {
         {/* Play Button Overlay */}
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110" style={{ background: "var(--brand-primary)", boxShadow: "0 0 24px rgba(212,175,55,0.3)" }}>
-            <Play size={24} style={{ color: "var(--background)" }} fill="var(--background)" />
+            <Play size={24} style={{ color: "var(--brand-on-primary)" }} fill="var(--brand-on-primary)" />
           </div>
         </div>
 
         {/* Winner Badge */}
-        <div className="absolute bottom-3 left-3 px-3 py-1 rounded-lg" style={{ background: "linear-gradient(135deg, var(--brand-primary), var(--brand-accent))" }}>
-          <span className="text-xs font-medium" style={{ color: "var(--background)" }}>🏆 WINNER</span>
+        <div className="absolute bottom-3 left-3 px-3 py-1 rounded-lg" style={{ background: "var(--brand-blue-strong)" }}>
+          <span className="text-xs font-medium" style={{ color: "var(--brand-on-primary)" }}>🏆 WINNER</span>
         </div>
       </div>
 
@@ -122,7 +122,7 @@ export function MicWinnerCard({ cardId, data }: { cardId: number; data: any }) {
             {winner.user.avatar_url ? (
               <img src={winner.user.avatar_url} alt={winner.user.username} className="w-full h-full object-cover" loading="lazy" />
             ) : (
-              <span className="font-medium text-xl" style={{ color: "var(--background)" }}>{winner.user.username?.[0]?.toUpperCase() || "?"}</span>
+              <span className="font-medium text-xl" style={{ color: "var(--brand-on-primary)" }}>{winner.user.username?.[0]?.toUpperCase() || "?"}</span>
             )}
           </div>
           <div className="flex-1 min-w-0">

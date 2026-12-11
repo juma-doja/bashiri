@@ -22,7 +22,7 @@ const TYPE_CFG: Record<string, { emoji: string; color: string; getPath: (data: a
   MIC_WINNER:            { emoji:'🏆', color:'var(--warning)',  getPath: (data) => `/match/${data.match_id}/mic` },
   MORNING_PICKS:         { emoji:'☀️', color:'var(--brand-primary)',  getPath: () => '/high-confidence' },
   LIVE_MATCH_ALERT:      { emoji:'🔴', color:'var(--danger)',  getPath: (data) => `/match/${data.match_id}/overview` },
-  EVENING_RECAP:         { emoji:'🌙', color:'var(--brand-accent)',  getPath: () => '/evening-recap' },
+  EVENING_RECAP:         { emoji:'🌙', color:'var(--brand-gold-text)',  getPath: () => '/evening-recap' },
   WEEKLY_SUMMARY:        { emoji:'📈', color:'var(--success)',  getPath: () => '/weekly-summary' },
 }
 
@@ -35,7 +35,7 @@ function NotifCard({
 }) {
   const router = useRouter()
   const cfg    = TYPE_CFG[notif.type] || {
-    emoji: '🔔', color: '#8B8BA7', getPath: () => '/',
+    emoji: '🔔', color: 'var(--text-3)', getPath: () => '/',
   }
   const path   = cfg.getPath(notif.data || {})
 
@@ -55,11 +55,11 @@ function NotifCard({
           {/* Icon / Avatar */}
           <div className="relative flex-shrink-0">
             {notif.sender ? (
-              <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center overflow-hidden">
+              <div className="w-10 h-10 rounded-xl bg-[var(--surface-1)] flex items-center justify-center overflow-hidden">
                 {notif.sender.avatar ? (
                   <img src={notif.sender.avatar} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-sm font-semibold text-white/70">
+                  <span className="text-sm font-semibold text-[var(--text-2)]">
                     {notif.sender.username?.charAt(0).toUpperCase() || '?'}
                   </span>
                 )}
@@ -67,7 +67,7 @@ function NotifCard({
             ) : (
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center text-lg"
-                style={{ background: `${cfg.color}15` }}
+                style={{ background: `color-mix(in srgb, ${cfg.color} 22%, transparent)` }}
               >
                 {cfg.emoji}
               </div>
@@ -86,15 +86,15 @@ function NotifCard({
             <p
               className={clsx(
                 "text-sm leading-snug",
-                notif.is_read ? "font-normal text-white/50" : "font-semibold text-white/90"
+                notif.is_read ? "font-normal text-[var(--text-3)]" : "font-semibold text-[var(--text-1)]"
               )}
             >
               {notif.title}
             </p>
-            <p className="text-xs mt-1 line-clamp-2 text-white/40">
+            <p className="text-xs mt-1 line-clamp-2 text-[var(--text-3)]">
               {notif.body}
             </p>
-            <p className="text-[10px] mt-1.5 text-white/30">
+            <p className="text-[10px] mt-1.5 text-[var(--text-3)]">
               {timeAgo(notif.created_at)}
             </p>
           </div>
@@ -200,7 +200,7 @@ export default function NotificationsPage() {
   return (
     <div
       ref={scrollRef}
-      className="min-h-dvh bg-[#050508] overflow-y-auto"
+      className="min-h-dvh bg-[var(--surface-0)] overflow-y-auto"
     >
       {/* Header */}
       <div
@@ -211,33 +211,33 @@ export default function NotificationsPage() {
       >
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Bell size={20} style={{ color: '#38BDF8' }} />
+            <Bell size={20} style={{ color: 'var(--brand-blue-strong)' }} />
             {unread > 0 && (
-              <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold" style={{ background: '#38BDF8', color: '#06131a' }}>
+              <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold" style={{ background: 'var(--brand-blue-strong)', color: 'var(--brand-on-primary)' }}>
                 {unread > 9 ? '9+' : unread}
               </div>
             )}
           </div>
-          <h1 className="text-xl font-semibold text-white">Arifa</h1>
+          <h1 className="text-xl font-semibold text-[var(--brand-blue-strong)]">Arifa</h1>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="p-2 rounded-xl hover:bg-white/5 transition-colors disabled:opacity-50"
+            className="p-2 rounded-xl hover:bg-[var(--surface-1)] transition-colors disabled:opacity-50"
           >
-            <RefreshCw size={14} className="text-white/70" style={{ animation: isRefreshing ? 'spin 1s linear infinite' : 'none' }} />
+            <RefreshCw size={14} className="text-[var(--text-2)]" style={{ animation: isRefreshing ? 'spin 1s linear infinite' : 'none' }} />
           </button>
           <button
             onClick={() => setShowFilter(!showFilter)}
-            className="p-2 rounded-xl hover:bg-white/5 transition-colors"
+            className="p-2 rounded-xl hover:bg-[var(--surface-1)] transition-colors"
           >
-            <Filter size={14} className="text-white/70" />
+            <Filter size={14} className="text-[var(--text-2)]" />
           </button>
           {unread > 0 && (
             <button
               onClick={handleReadAll}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium text-white/70 hover:bg-white/5 transition-colors"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium text-[var(--text-2)] hover:bg-[var(--surface-1)] transition-colors"
             >
               <CheckCheck size={14} />
               Soma Zote
@@ -254,15 +254,15 @@ export default function NotificationsPage() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden border-b"
-            style={{ borderColor: 'rgba(255,255,255,0.1)' }}
+            style={{ borderColor: 'var(--border-1)' }}
           >
             <div className="px-5 py-3 flex gap-2 overflow-x-auto">
               <button
                 onClick={() => setFilterType(null)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                   filterType === null
-                    ? 'bg-[#38BDF8] text-[#06131a]'
-                    : 'bg-[#1A1A24] text-white/70 hover:bg-white/5'
+                    ? 'bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)]'
+                    : 'bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]'
                 }`}
               >
                 Zote
@@ -273,8 +273,8 @@ export default function NotificationsPage() {
                   onClick={() => setFilterType(type)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                     filterType === type
-                      ? 'bg-[#38BDF8] text-[#06131a]'
-                      : 'bg-[#1A1A24] text-white/70 hover:bg-white/5'
+                      ? 'bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)]'
+                      : 'bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]'
                   }`}
                 >
                   {TYPE_CFG[type]?.emoji || '🔔'} {type}
@@ -293,13 +293,13 @@ export default function NotificationsPage() {
         </div>
       ) : filteredNotifications.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-full text-center px-4 py-20">
-          <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
-            <Sparkles size={24} className="text-white/30" />
+          <div className="w-16 h-16 rounded-full bg-[var(--surface-1)] flex items-center justify-center mb-4">
+            <Sparkles size={24} className="text-[var(--text-3)]" />
           </div>
-          <h2 className="text-lg font-semibold text-white mb-2">
+          <h2 className="text-lg font-semibold text-[var(--brand-blue-strong)] mb-2">
             {filterType ? `Hakuna arifa za ${filterType}` : 'Hakuna arifa bado'}
           </h2>
-          <p className="text-sm text-white/50">
+          <p className="text-sm text-[var(--text-3)]">
             {filterType ? 'Badili filter kuona arifa nyingine' : 'Arifa zitaonekana hapa ukifanya shughuli'}
           </p>
         </div>
@@ -308,7 +308,7 @@ export default function NotificationsPage() {
           {Object.entries(groupedNotifications).map(([date, notifs]) => (
             <div key={date} className="mb-4">
               <div className="px-2 py-2 mb-2">
-                <p className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                <p className="text-xs font-medium text-[var(--text-3)] uppercase tracking-wider">
                   {date === new Date().toDateString() ? 'Leo' : date}
                 </p>
               </div>

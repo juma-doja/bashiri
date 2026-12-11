@@ -96,6 +96,9 @@ def remove_legacy_periodic_tasks():
         "create-best-streak-card",
         "generate-daily-picks",
         "Generate Daily Picks",
+        # Paid odds API polling: produced no data; replaced by Sync Free Market Odds.
+        "Fetch Live Odds",
+        "Fetch Upcoming Odds",
         # Remove the previous one-off historical import schedule before replacing it.
         "Historical Sync 2023-2027",
     ]
@@ -147,11 +150,13 @@ make_interval_task("Settle Bashiri Pick Snapshots", "predictions.tasks.settle_ba
 # Generate AI Track Record — kila dakika 3 (synchronized with AI Picks)
 make_interval_task("Generate AI Track Record", "predictions.tasks.generate_ai_track_record_snapshot", 3)
 
-# Odds API tasks - Live odds every 5 minutes
-make_interval_task("Fetch Live Odds", "predictions.tasks.fetch_live_odds_task", 5)
+# Paid odds API tasks (Fetch Live/Upcoming Odds) were removed: they produced
+# no data since 2026-12-08 and the DB only held mock odds. Real odds come from
+# the free source below. They are also listed in remove_legacy_periodic_tasks().
 
-# Odds API tasks - Upcoming odds every 15 minutes
-make_interval_task("Fetch Upcoming Odds", "predictions.tasks.fetch_upcoming_odds_task", 15)
+# Free market odds (football-data.co.uk, no key). Predictions use ONLY these
+# odds (market-anchored xG); publisher updates ~Tue/Fri, so poll a few times a day.
+make_task("Sync Free Market Odds", "predictions.tasks.sync_free_odds_task", {"minute": "30", "hour": "3,5,9,12,15,21"})
 
 # Feed tasks
 make_interval_task("Generate Result Recaps", "feed.tasks.generate_result_recaps", 10)

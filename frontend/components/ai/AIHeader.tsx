@@ -75,8 +75,8 @@ export function AIHeader({ remaining }: AIHeaderProps) {
         <div 
           className="px-3 py-1.5 rounded-xl flex-shrink-0"
           style={{
-            background: "rgba(212, 175, 55, 0.08)",
-            border: "1px solid rgba(212, 175, 55, 0.2)",
+            background: "var(--brand-highlight)",
+            border: "1px solid var(--border-gold)",
             backdropFilter: "blur(10px)",
           }}
         >

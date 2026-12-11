@@ -30,7 +30,7 @@ export function TopPickCard({ topPick, onLockedClick }: { topPick: TopPick; onLo
         <div
           className="absolute inset-0"
           style={{
-            background: "radial-gradient(circle at center, color-mix(in srgb, var(--brand-highlight) 14%, transparent) 0%, transparent 70%)",
+            background: "radial-gradient(circle at center, color-mix(in srgb, var(--brand-highlight) 22%, transparent) 0%, transparent 70%)",
             animation: 'glow 2s ease-in-out infinite',
           }}
         />

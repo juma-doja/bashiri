@@ -56,7 +56,7 @@ export function BookButton({
         style={{
           transformStyle: "preserve-3d",
           background: "linear-gradient(135deg, var(--brand-blue-strong) 0%, var(--brand-blue) 100%)",
-          boxShadow: "0 10px 32px color-mix(in srgb, var(--brand-blue) 22%, transparent), 0 0 48px color-mix(in srgb, var(--brand-highlight) 12%, transparent)",
+          boxShadow: "0 10px 32px color-mix(in srgb, var(--brand-blue) 22%, transparent), 0 0 48px color-mix(in srgb, var(--brand-highlight) 22%, transparent)",
           opacity: disabled ? 0.5 : 1,
         }}
       >

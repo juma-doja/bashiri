@@ -15,19 +15,19 @@ interface TipCardProps {
 const statusConfig = {
   PENDING: {
     label: 'Pending',
-    color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+    color: 'bg-[var(--status-warning-soft)] text-[var(--status-warning)] border-[var(--status-warning)]',
     icon: Clock,
     bgGradient: 'from-yellow-500/10 to-orange-500/10',
   },
   CORRECT: {
     label: '✅ Won',
-    color: 'bg-green-500/20 text-green-400 border-green-500/30',
+    color: 'bg-[var(--status-success-soft)] text-[var(--status-success)] border-[var(--status-success)]',
     icon: CheckCircle,
     bgGradient: 'from-green-500/10 to-emerald-500/10',
   },
   INCORRECT: {
     label: '❌ Lost',
-    color: 'bg-red-500/20 text-red-400 border-red-500/30',
+    color: 'bg-[var(--status-danger-soft)] text-[var(--status-danger)] border-[var(--status-danger)]',
     icon: XCircle,
     bgGradient: 'from-red-500/10 to-rose-500/10',
   },
@@ -62,7 +62,7 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
       whileHover={{ scale: 1.01 }}
       whileTap={{ scale: 0.99 }}
       onClick={onClick}
-      className="bg-[#111111] rounded-2xl p-5 border border-white/10 cursor-pointer hover:border-orange-500/30 hover:shadow-lg hover:shadow-orange-500/10 transition-all relative overflow-hidden"
+      className="bg-[var(--surface-1)] rounded-2xl p-5 border border-[var(--border-1)] cursor-pointer hover:border-[var(--status-warning)] hover:shadow-lg hover:shadow-orange-500/10 transition-all relative overflow-hidden"
     >
       {/* Top tipster badge */}
       {isTopTipster && (
@@ -88,7 +88,7 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
                   className="w-full h-full rounded-full object-cover"
                 />
               ) : (
-                <span className="text-base font-bold text-white">
+                <span className="text-base font-bold text-[var(--text-1)]">
                   {tip.user.username?.[0]?.toUpperCase() || 'U'}
                 </span>
               )}
@@ -96,33 +96,33 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
             {/* Hot form indicator */}
             {isHotForm && (
               <div className="absolute -top-1 -right-1 bg-gradient-to-r from-orange-500 to-red-500 rounded-full p-1.5 shadow-lg">
-                <Flame size={10} className="text-white" />
+                <Flame size={10} className="text-[var(--text-1)]" />
               </div>
             )}
             {/* Verified badge */}
             {tip.user.verified_tipster && (
               <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1 shadow-lg">
-                <Shield size={10} className="text-white" />
+                <Shield size={10} className="text-[var(--text-1)]" />
               </div>
             )}
           </div>
           <div>
-            <p className="text-[15px] font-bold text-white group-hover:text-orange-400 transition flex items-center gap-2">
+            <p className="text-[15px] font-bold text-[var(--text-1)] group-hover:text-[var(--status-warning)] transition flex items-center gap-2">
               @{tip.user.username}
               {tip.user.tipster_score > 0 && (
-                <div className="flex items-center gap-1 px-1.5 py-0.5 bg-yellow-500/20 rounded-full border border-yellow-500/30">
-                  <Star size={8} className="text-yellow-400" />
-                  <span className="text-[11px] font-bold text-yellow-400">{tip.user.tipster_score}</span>
+                <div className="flex items-center gap-1 px-1.5 py-0.5 bg-[var(--status-warning-soft)] rounded-full border border-[var(--status-warning)]">
+                  <Star size={8} className="text-[var(--status-warning)]" />
+                  <span className="text-[11px] font-bold text-[var(--status-warning)]">{tip.user.tipster_score}</span>
                 </div>
               )}
             </p>
             <div className="flex items-center gap-2 mt-1">
               {tip.user.verified_tipster && (
-                <span className="text-[12px] text-blue-400 flex items-center gap-1 font-medium">
+                <span className="text-[12px] text-[var(--brand-blue-strong)] flex items-center gap-1 font-medium">
                   <Target size={10} /> Verified
                 </span>
               )}
-              <span className="text-[12px] text-white/50 font-medium">
+              <span className="text-[12px] text-[var(--text-3)] font-medium">
                 {tip.user.tip_accuracy.toFixed(1)}% • {tip.user.total_tips} tips
               </span>
             </div>
@@ -138,15 +138,15 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
       {/* Match Section */}
       {showTeams && (
         <div className="mb-5">
-          <p className="text-[12px] text-white/50 mb-2 flex items-center gap-1.5 font-medium uppercase tracking-wider">
+          <p className="text-[12px] text-[var(--text-3)] mb-2 flex items-center gap-1.5 font-medium uppercase tracking-wider">
             <Target size={10} />
             {tip.league_name}
           </p>
-          <p className="text-[17px] font-bold text-white leading-tight mb-2">
+          <p className="text-[17px] font-bold text-[var(--text-1)] leading-tight mb-2">
             {tip.home_team} vs {tip.away_team}
           </p>
           {tip.kickoff_at && (
-            <p className="text-[12px] text-white/40 flex items-center gap-1">
+            <p className="text-[12px] text-[var(--text-3)] flex items-center gap-1">
               <Clock size={10} />
               {new Date(tip.kickoff_at).toLocaleString('en-US', { 
                 month: 'short', 
@@ -162,21 +162,21 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
       {/* Prediction Section */}
       <div className="mb-5">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[12px] text-white/50 uppercase tracking-wider font-bold">Prediction</p>
+          <p className="text-[12px] text-[var(--text-3)] uppercase tracking-wider font-bold">Prediction</p>
           <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${
-            tip.confidence >= 80 ? 'bg-green-500/20 text-green-400 border border-green-500/30' :
-            tip.confidence >= 60 ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
-            tip.confidence >= 40 ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' :
-            'bg-red-500/20 text-red-400 border border-red-500/30'
+            tip.confidence >= 80 ? 'bg-[var(--status-success-soft)] text-[var(--status-success)] border border-[var(--status-success)]' :
+            tip.confidence >= 60 ? 'bg-[var(--brand-blue-soft)] text-[var(--brand-blue-strong)] border border-[var(--brand-blue)]' :
+            tip.confidence >= 40 ? 'bg-[var(--status-warning-soft)] text-[var(--status-warning)] border border-[var(--status-warning)]' :
+            'bg-[var(--status-danger-soft)] text-[var(--status-danger)] border border-[var(--status-danger)]'
           }`}>
             <TrendingUp size={12} />
             <span className="text-[12px] font-bold">{tip.confidence}%</span>
           </div>
         </div>
-        <p className="text-[19px] font-bold text-white leading-tight">
-          <span className="text-orange-400">{tip.selection_label}</span>
-          <span className="text-white/50 mx-2">•</span>
-          <span className="text-white/70">{tip.market_label}</span>
+        <p className="text-[19px] font-bold text-[var(--text-1)] leading-tight">
+          <span className="text-[var(--status-warning)]">{tip.selection_label}</span>
+          <span className="text-[var(--text-3)] mx-2">•</span>
+          <span className="text-[var(--text-2)]">{tip.market_label}</span>
         </p>
       </div>
 
@@ -184,38 +184,38 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
       {tip.ai_agrees !== null && (
         <div className={`mb-5 flex items-center gap-2 px-4 py-2.5 rounded-lg border ${
           tip.ai_agrees 
-            ? 'bg-green-500/10 border-green-500/30' 
-            : 'bg-orange-500/10 border-orange-500/30'
+            ? 'bg-[var(--status-success-soft)] border-[var(--status-success)]' 
+            : 'bg-[var(--status-warning-soft)] border-[var(--status-warning)]'
         }`}>
           {tip.ai_agrees ? (
-            <Brain className="text-green-400" size={16} />
+            <Brain className="text-[var(--status-success)]" size={16} />
           ) : (
-            <Zap className="text-orange-400" size={16} />
+            <Zap className="text-[var(--status-warning)]" size={16} />
           )}
-          <span className="text-[13px] font-bold text-white">
+          <span className="text-[13px] font-bold text-[var(--text-1)]">
             {tip.ai_agrees ? 'AI AGREES' : 'CONTRARIAN'}
           </span>
         </div>
       )}
 
       {/* Footer */}
-      <div className="flex items-center gap-4 text-[12px] text-white/50 pt-4 border-t border-white/10">
-        <div className="flex items-center gap-1.5 hover:text-white/70 transition cursor-pointer group">
-          <Eye size={14} className="group-hover:text-blue-400 transition" />
+      <div className="flex items-center gap-4 text-[12px] text-[var(--text-3)] pt-4 border-t border-[var(--border-1)]">
+        <div className="flex items-center gap-1.5 hover:text-[var(--text-2)] transition cursor-pointer group">
+          <Eye size={14} className="group-hover:text-[var(--brand-blue-strong)] transition" />
           <span className="font-medium">{tip.views_count}</span>
         </div>
-        <div className={`flex items-center gap-1.5 hover:text-white/70 transition cursor-pointer group ${
-          engagementLevel === 'high' ? 'text-green-400' :
-          engagementLevel === 'medium' ? 'text-blue-400' : ''
+        <div className={`flex items-center gap-1.5 hover:text-[var(--text-2)] transition cursor-pointer group ${
+          engagementLevel === 'high' ? 'text-[var(--status-success)]' :
+          engagementLevel === 'medium' ? 'text-[var(--brand-blue-strong)]' : ''
         }`}>
-          <ThumbsUp size={14} className="group-hover:text-green-400 transition" />
+          <ThumbsUp size={14} className="group-hover:text-[var(--status-success)] transition" />
           <span className="font-medium">{tip.upvotes_count}</span>
         </div>
-        <div className="flex items-center gap-1.5 hover:text-white/70 transition cursor-pointer group">
-          <MessageCircle size={14} className="group-hover:text-purple-400 transition" />
+        <div className="flex items-center gap-1.5 hover:text-[var(--text-2)] transition cursor-pointer group">
+          <MessageCircle size={14} className="group-hover:text-[#6D28D9] transition" />
           <span className="font-medium">{tip.comments_count}</span>
         </div>
-        <div className="ml-auto text-[12px] text-white/40 flex items-center gap-1.5">
+        <div className="ml-auto text-[12px] text-[var(--text-3)] flex items-center gap-1.5">
           <Clock size={12} />
           <span className="font-medium">{formatDistanceToNow(new Date(tip.created_at), {
             addSuffix: true,

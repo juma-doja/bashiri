@@ -177,7 +177,7 @@ export default function LiveOddsPage() {
   };
 
   return (
-    <div className="min-h-screen text-white" style={{ background: "linear-gradient(135deg, #0A0A0A 0%, #1a1510 100%)" }}>
+    <div className="min-h-screen text-[var(--text-1)]" style={{ background: "var(--surface-0)" }}>
       {/* Header */}
       <div className="px-5 pt-safe pt-10 pb-4 max-w-7xl mx-auto" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center justify-between mb-6">
@@ -185,13 +185,13 @@ export default function LiveOddsPage() {
             <button 
               onClick={handleBack} 
               aria-label="Go back"
-              className="p-2 rounded-full transition-all hover:bg-white/10"
+              className="p-2 rounded-full transition-all hover:bg-[var(--surface-2)]"
             >
-              <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+              <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
             </button>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-black">Live Odds</h1>
-              <div className="px-2 py-1 rounded-full text-xs font-bold" style={{ background: "rgba(212,175,55,0.15)", color: "var(--brand-primary)" }}>
+              <div className="px-2 py-1 rounded-full text-xs font-bold" style={{ background: "var(--brand-highlight)", color: "var(--brand-primary)" }}>
                 LIVE
               </div>
             </div>
@@ -200,12 +200,12 @@ export default function LiveOddsPage() {
             <button
               onClick={handleRefresh}
               className="p-2 rounded-full transition-all hover:scale-105"
-              style={{ background: "rgba(255,255,255,0.05)" }}
+              style={{ background: "var(--surface-1)" }}
               aria-label="Refresh odds"
             >
-              <RefreshCw size={16} style={{ color: "rgba(255,255,255,0.8)" }} />
+              <RefreshCw size={16} style={{ color: "var(--text-1)" }} />
             </button>
-            <div className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }} suppressHydrationWarning>
+            <div className="text-xs" style={{ color: "var(--text-3)" }} suppressHydrationWarning>
               {lastRefresh.toLocaleTimeString()}
             </div>
           </div>
@@ -217,12 +217,12 @@ export default function LiveOddsPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className="p-3 rounded-2xl text-center"
-            style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.05)" }}
+            style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}
           >
             <div className="text-2xl font-black" style={{ color: "var(--brand-primary)" }}>
               {groupedMatches.length || 0}
             </div>
-            <div className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <div className="text-xs" style={{ color: "var(--text-3)" }}>
               {language === "en" ? "Matches" : "Mechi"}
             </div>
           </motion.div>
@@ -231,12 +231,12 @@ export default function LiveOddsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
             className="p-3 rounded-2xl text-center"
-            style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
+            style={{ background: "var(--brand-highlight)", border: "1px solid var(--border-gold)" }}
           >
             <div className="text-2xl font-black" style={{ color: "var(--brand-primary)" }}>
               {groupedMatches.filter(m => m.isLive).length || 0}
             </div>
-            <div className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <div className="text-xs" style={{ color: "var(--text-3)" }}>
               {language === "en" ? "Live" : "Inayoendelea"}
             </div>
           </motion.div>
@@ -245,12 +245,12 @@ export default function LiveOddsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
             className="p-3 rounded-2xl text-center"
-            style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
+            style={{ background: "var(--brand-highlight)", border: "1px solid var(--border-gold)" }}
           >
             <div className="text-2xl font-black" style={{ color: "var(--brand-primary)" }}>
               {leagues?.length || 0}
             </div>
-            <div className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <div className="text-xs" style={{ color: "var(--text-3)" }}>
               {language === "en" ? "Leagues" : "Ligi"}
             </div>
           </motion.div>
@@ -265,7 +265,7 @@ export default function LiveOddsPage() {
               className={`flex-1 sm:flex-none sm:w-40 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 language === "en"
                   ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-lg shadow-[var(--brand-primary)]/20"
-                  : "bg-white/5 text-white/70 hover:bg-white/10"
+                  : "bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"
               }`}
             >
               English
@@ -275,7 +275,7 @@ export default function LiveOddsPage() {
               className={`flex-1 sm:flex-none sm:w-40 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 language === "sw"
                   ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-lg shadow-[var(--brand-primary)]/20"
-                  : "bg-white/5 text-white/70 hover:bg-white/10"
+                  : "bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"
               }`}
             >
               Kiswahili
@@ -287,17 +287,17 @@ export default function LiveOddsPage() {
             <button
               onClick={() => setShowLeagueDropdown(!showLeagueDropdown)}
               className="w-full flex items-center justify-between px-4 py-3 rounded-2xl transition-all"
-              style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
+              style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}
             >
               <div className="flex items-center gap-2">
-                <TrendingUp size={16} style={{ color: "rgba(255,255,255,0.5)" }} />
-                <span className="text-sm font-bold text-white">
+                <TrendingUp size={16} style={{ color: "var(--text-3)" }} />
+                <span className="text-sm font-bold text-[var(--text-1)]">
                   {selectedLeague ? leagues?.find(l => l.code === selectedLeague)?.name : "All Leagues"}
                 </span>
               </div>
               <ChevronDown 
                 size={16} 
-                style={{ color: "rgba(255,255,255,0.4)" }}
+                style={{ color: "var(--text-3)" }}
                 className={`transition-transform ${showLeagueDropdown ? 'rotate-180' : ''}`}
               />
             </button>
@@ -309,11 +309,11 @@ export default function LiveOddsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   className="absolute top-full left-0 right-0 mt-2 p-2 rounded-2xl z-50 max-h-60 overflow-y-auto"
-                  style={{ background: "rgba(20,20,20,0.95)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(10px)" }}
+                  style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)", backdropFilter: "blur(10px)" }}
                 >
                   <button
                     onClick={() => { setSelectedLeague(""); setShowLeagueDropdown(false); }}
-                    className="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-white hover:bg-white/5 transition-colors mb-1"
+                    className="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-[var(--text-1)] hover:bg-[var(--surface-1)] transition-colors mb-1"
                   >
                     All Leagues
                   </button>
@@ -323,8 +323,8 @@ export default function LiveOddsPage() {
                       onClick={() => { setSelectedLeague(league.code); setShowLeagueDropdown(false); }}
                       className="w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition-colors mb-1"
                       style={{ 
-                        color: selectedLeague === league.code ? "var(--brand-primary)" : "rgba(255,255,255,0.6)",
-                        background: selectedLeague === league.code ? "rgba(212,175,55,0.1)" : "transparent"
+                        color: selectedLeague === league.code ? "var(--brand-primary)" : "var(--text-2)",
+                        background: selectedLeague === league.code ? "var(--brand-highlight)" : "transparent"
                       }}
                     >
                       {league.name}
@@ -342,7 +342,7 @@ export default function LiveOddsPage() {
               className={`flex-1 sm:flex-none sm:w-32 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 selectedStatus === "upcoming"
                   ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-lg shadow-[var(--brand-primary)]/20"
-                  : "bg-white/5 text-white/70 hover:bg-white/10"
+                  : "bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"
               }`}
             >
               {language === "en" ? "Upcoming" : "Zinazofuata"}
@@ -352,7 +352,7 @@ export default function LiveOddsPage() {
               className={`flex-1 sm:flex-none sm:w-32 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 selectedStatus === "live"
                   ? "bg-[var(--brand-accent)] text-black shadow-lg shadow-[var(--brand-accent)]/20"
-                  : "bg-white/5 text-white/70 hover:bg-white/10"
+                  : "bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"
               }`}
             >
               {language === "en" ? "Live" : "Inayoendelea"}
@@ -361,8 +361,8 @@ export default function LiveOddsPage() {
               onClick={() => setSelectedStatus("all")}
               className={`flex-1 sm:flex-none sm:w-32 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 selectedStatus === "all"
-                  ? "bg-white/20 text-white"
-                  : "bg-white/5 text-white/70 hover:bg-white/10"
+                  ? "bg-[var(--surface-2)] text-[var(--text-1)]"
+                  : "bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"
               }`}
             >
               {language === "en" ? "All" : "Zote"}
@@ -379,9 +379,9 @@ export default function LiveOddsPage() {
               animate={{ rotate: 360 }}
               transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
               className="w-12 h-12 border-2 rounded-full mx-auto mb-4"
-              style={{ borderColor: "rgba(212,175,55,0.3)", borderTopColor: "var(--brand-primary)" }}
+              style={{ borderColor: "var(--border-gold)", borderTopColor: "var(--brand-primary)" }}
             />
-            <p style={{ color: "rgba(255,255,255,0.5)" }}>
+            <p style={{ color: "var(--text-3)" }}>
               {language === "en" ? "Loading odds..." : "Inapiga odds..."}
             </p>
           </div>
@@ -404,13 +404,13 @@ export default function LiveOddsPage() {
             animate={{ opacity: 1, scale: 1 }}
             className="text-center py-16"
           >
-            <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ background: "rgba(255,255,255,0.05)" }}>
-              <Filter size={32} style={{ color: "rgba(255,255,255,0.3)" }} />
+            <div className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center" style={{ background: "var(--surface-1)" }}>
+              <Filter size={32} style={{ color: "var(--text-3)" }} />
             </div>
-            <p className="text-lg font-bold mb-2" style={{ color: "rgba(255,255,255,0.7)" }}>
+            <p className="text-lg font-bold mb-2" style={{ color: "var(--text-2)" }}>
               {language === "en" ? "No odds available" : "Hakuna odds inapatikana"}
             </p>
-            <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <p className="text-sm" style={{ color: "var(--text-3)" }}>
               {language === "en"
                 ? "Try changing your filters or check back later"
                 : "Badilisha filters yako au ujaribu tena baadaye"}
@@ -440,7 +440,7 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-[11px] uppercase tracking-[0.22em]" style={{ color: "rgba(255,255,255,0.45)" }}>
+            <span className="text-[11px] uppercase tracking-[0.22em]" style={{ color: "var(--text-3)" }}>
               {matchData.match.league.name}
             </span>
             {matchData.isLive && (
@@ -448,30 +448,30 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
                 animate={{ scale: [1, 1.1, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
                 className="px-2 py-0.5 text-xs font-bold rounded-full"
-                style={{ background: "rgba(212,175,55,0.15)", color: "var(--brand-primary)" }}
+                style={{ background: "var(--brand-highlight)", color: "var(--brand-primary)" }}
               >
                 {language === "en" ? "LIVE" : "INAYOENDELEA"}
               </motion.span>
             )}
           </div>
-          <div className="text-base font-black text-white truncate mb-1">
+          <div className="text-base font-black text-[var(--text-1)] truncate mb-1">
             {matchData.match.home_team.name} vs {matchData.match.away_team.name}
           </div>
-          <div className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }} suppressHydrationWarning>
+          <div className="text-xs" style={{ color: "var(--text-3)" }} suppressHydrationWarning>
             {kickoffTime}
           </div>
         </div>
       </div>
 
       {/* Bookmakers Info */}
-      <div className="flex items-center gap-2 mb-4 pb-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+      <div className="flex items-center gap-2 mb-4 pb-3" style={{ borderBottom: "1px solid var(--border-1)" }}>
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full" style={{ background: "var(--brand-primary)" }} />
-          <div className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+          <div className="text-xs" style={{ color: "var(--text-3)" }}>
             {availableBookmakers.length} {language === "en" ? "bookmakers" : "wasimamizi"}
           </div>
         </div>
-        <div className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>
+        <div className="text-xs" style={{ color: "var(--text-3)" }}>
           {availableBookmakers.slice(0, 2).join(", ")}
           {availableBookmakers.length > 2 && ` +${availableBookmakers.length - 2}`}
         </div>
@@ -482,7 +482,7 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
         {/* 1X2 Market */}
         {bestOdds["1X2"] && (
           <div>
-            <div className="text-xs font-bold mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <div className="text-xs font-bold mb-2" style={{ color: "var(--text-3)" }}>
               1X2 ({language === "en" ? "Match Result" : "Matokeo ya Mechi"})
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -514,7 +514,7 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
         {/* Over/Under 2.5 Market */}
         {bestOdds["OVER_UNDER_2_5"] && (
           <div>
-            <div className="text-xs font-bold mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <div className="text-xs font-bold mb-2" style={{ color: "var(--text-3)" }}>
               {language === "en" ? "Over/Under 2.5 Goals" : "Zaidi/Chini ya Magoli 2.5"}
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -539,7 +539,7 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
         {/* BTTS Market */}
         {bestOdds["BTTS"] && (
           <div>
-            <div className="text-xs font-bold mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <div className="text-xs font-bold mb-2" style={{ color: "var(--text-3)" }}>
               {language === "en" ? "Both Teams to Score" : "Timu Zote Kufunga"}
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -563,13 +563,13 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
       </div>
 
       {/* Last Updated */}
-      <div className="mt-4 pt-3 flex items-center justify-between" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
-        <div className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }} suppressHydrationWarning>
+      <div className="mt-4 pt-3 flex items-center justify-between" style={{ borderTop: "1px solid var(--border-1)" }}>
+        <div className="text-xs" style={{ color: "var(--text-3)" }} suppressHydrationWarning>
           {language === "en" ? "Updated" : "Imesasishwa"}: {new Date(Math.max(...matchData.odds.map(o => new Date(o.last_updated).getTime()))).toLocaleTimeString()}
         </div>
         <div className="flex items-center gap-1">
           <div className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--brand-primary)" }} />
-          <div className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+          <div className="text-xs" style={{ color: "var(--text-3)" }}>
             {language === "en" ? "Live" : "Live"}
           </div>
         </div>
@@ -599,14 +599,14 @@ function OddValue({ label, value, highlight, oddId, oddKey }: { label: string; v
       whileTap={{ scale: 0.95 }}
       className={`text-center p-3 rounded-xl transition-all ${
         highlight
-          ? "bg-[#4ADE80]/10 border border-[#4ADE80]/30 shadow-lg shadow-[#4ADE80]/10"
-          : "bg-white/5 border border-white/5 hover:bg-white/10"
+          ? "bg-[#15803D]/25 border border-[#4ADE80]/30 shadow-lg shadow-[#4ADE80]/10"
+          : "bg-[var(--surface-1)] border border-[var(--border-1)] hover:bg-[var(--surface-2)]"
       }`}
     >
-      <div className="text-xs mb-1" style={{ color: "rgba(255,255,255,0.5)" }}>{label}</div>
+      <div className="text-xs mb-1" style={{ color: "var(--text-3)" }}>{label}</div>
       <div
         id={`odds-${oddId}-${oddKey}`}
-        className={`font-bold text-lg ${highlight ? "text-[#4ADE80]" : "text-white"}`}
+        className={`font-bold text-lg ${highlight ? "text-[var(--status-success)]" : "text-[var(--text-1)]"}`}
       >
         {numericValue !== null ? (
           <AnimatedOdds value={numericValue} duration={600} />

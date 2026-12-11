@@ -30,7 +30,7 @@ export function LeagueCard({ id, name, logo, color, selected, onSelect }: League
         "relative p-3 md:p-4 rounded-xl md:rounded-2xl border-2 transition-all duration-300 overflow-hidden h-28 md:h-36 w-full",
         selected
           ? "border-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-primary)]/20 to-[var(--brand-accent)]/10 shadow-[0_0_30px_rgba(212,175,55,0.4)] scale-[1.02]"
-          : "border-white/10 bg-white/5 backdrop-blur-sm hover:border-white/20 hover:scale-[1.01]"
+          : "border-[var(--border-1)] bg-[var(--surface-1)] backdrop-blur-sm hover:border-[var(--border-1)] hover:scale-[1.01]"
       )}
     >
       {/* Background gradient overlay */}
@@ -40,7 +40,7 @@ export function LeagueCard({ id, name, logo, color, selected, onSelect }: League
           selected && "opacity-100"
         )}
         style={{
-          background: `radial-gradient(circle at 50% 0%, ${color}30 0%, transparent 70%)`,
+          background: `radial-gradient(circle at 50% 0%, color-mix(in srgb, ${color} 19%, transparent) 0%, transparent 70%)`,
         }}
       />
 
@@ -67,11 +67,11 @@ export function LeagueCard({ id, name, logo, color, selected, onSelect }: League
             selected ? "shadow-[0_0_20px_rgba(212,175,55,0.4)]" : "shadow-md"
           )}
           style={{
-            background: `linear-gradient(135deg, ${color}40 0%, ${color}20 100%)`,
-            border: `1px solid ${color}50`,
+            background: `linear-gradient(135deg, color-mix(in srgb, ${color} 25%, transparent) 0%, color-mix(in srgb, ${color} 13%, transparent) 100%)`,
+            border: `1px solid color-mix(in srgb, ${color} 31%, transparent)`,
           }}
         >
-          <span className="text-xl md:text-2xl font-black text-white">{name[0]}</span>
+          <span className="text-xl md:text-2xl font-black text-[var(--text-1)]">{name[0]}</span>
         </div>
 
         {/* League name */}
@@ -79,7 +79,7 @@ export function LeagueCard({ id, name, logo, color, selected, onSelect }: League
           <span
             className={clsx(
               "font-black text-xs md:text-sm transition-colors duration-300",
-              selected ? "text-[var(--brand-primary)]" : "text-white"
+              selected ? "text-[var(--brand-primary)]" : "text-[var(--text-1)]"
             )}
           >
             {name}

@@ -22,20 +22,20 @@ export function AlertModal({
 
   const colors = {
     success: {
-      bg: "rgba(0, 255, 135, 0.2)",
-      border: "rgba(0, 255, 135, 0.3)",
-      icon: "#00FF87",
-      button: "#00FF87"
+      bg: "var(--status-success-soft)",
+      border: "var(--status-success)",
+      icon: "var(--status-success)",
+      button: "var(--status-success)"
     },
     error: {
-      bg: "rgba(255, 100, 100, 0.2)",
-      border: "rgba(255, 100, 100, 0.3)",
+      bg: "var(--status-danger-soft)",
+      border: "var(--status-danger)",
       icon: "#FF6464",
       button: "#FF6464"
     },
     warning: {
       bg: "rgba(255, 200, 50, 0.2)",
-      border: "rgba(255, 200, 50, 0.3)",
+      border: "var(--status-warning)",
       icon: "#FFC832",
       button: "#FFC832"
     },
@@ -86,7 +86,7 @@ export function AlertModal({
     >
       <div 
         className="rounded-2xl p-6 max-w-sm w-full mx-4"
-        style={{ background: "#111111", border: `1px solid ${color.border}` }}
+        style={{ background: "var(--surface-1)", border: `1px solid ${color.border}` }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col items-center text-center">
@@ -96,10 +96,10 @@ export function AlertModal({
           >
             {icons[variant]}
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">
+          <h3 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">
             {title}
           </h3>
-          <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.6)" }}>
+          <p className="text-sm mb-6" style={{ color: "var(--text-2)" }}>
             {message}
           </p>
           <button

@@ -76,7 +76,7 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
-            className="w-full max-w-sm bg-gradient-to-br from-gray-900 to-black rounded-3xl p-6 border border-white/10 shadow-2xl"
+            className="w-full max-w-sm bg-gradient-to-br from-[var(--surface-1)] to-[var(--surface-1)] rounded-3xl p-6 border border-[var(--border-1)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -85,25 +85,25 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
                 <div className="w-10 h-10 rounded-full bg-[var(--brand-blue)] flex items-center justify-center">
                   <Share2 size={18} className="text-[var(--brand-on-primary)]" />
                 </div>
-                <h2 className="text-xl font-bold text-white">Shiriki Profaili</h2>
+                <h2 className="text-xl font-bold text-[var(--brand-blue-strong)]">Shiriki Profaili</h2>
               </div>
               <button
                 onClick={onClose}
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--text-1)] hover:bg-[var(--surface-2)] transition-colors"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Profile Link Preview */}
-            <div className="bg-white/5 rounded-2xl p-4 mb-6 border border-white/10">
+            <div className="bg-[var(--surface-1)] rounded-2xl p-4 mb-6 border border-[var(--border-1)]">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-[var(--brand-blue)] flex items-center justify-center flex-shrink-0">
                   <span className="text-lg font-bold text-[var(--brand-on-primary)]">@{username?.[0]?.toUpperCase()}</span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-base font-bold text-white">@{username}</p>
-                  <p className="text-xs text-white/50 truncate">{profileUrl}</p>
+                  <p className="text-base font-bold text-[var(--text-1)]">@{username}</p>
+                  <p className="text-xs text-[var(--text-3)] truncate">{profileUrl}</p>
                 </div>
               </div>
             </div>
@@ -119,16 +119,16 @@ export function ShareProfileModal({ isOpen, onClose, username, onOpenQR }: Share
                   <button
                     key={option.name}
                     onClick={option.action}
-                    className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition-all hover:scale-105 border border-white/10"
+                    className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] transition-all hover:scale-105 border border-[var(--border-1)]"
                   >
                     <div className={`w-14 h-14 rounded-2xl ${showCopied ? "bg-green-500" : option.color} flex items-center justify-center flex-shrink-0 shadow-lg`}>
                       {showCopied ? (
-                        <Check size={28} className="text-white" />
+                        <Check size={28} className="text-[var(--text-1)]" />
                       ) : (
-                        <Icon size={28} className="text-white" />
+                        <Icon size={28} className="text-[var(--text-1)]" />
                       )}
                     </div>
-                    <span className="text-sm font-medium text-white">
+                    <span className="text-sm font-medium text-[var(--text-1)]">
                       {showCopied ? "Imekopiwa!" : option.name}
                     </span>
                   </button>

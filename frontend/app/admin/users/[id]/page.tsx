@@ -126,33 +126,33 @@ export default function AdminUserDetailPage() {
     }
   }
 
-  if (loading && !user) return <div className="flex min-h-64 items-center justify-center text-sm text-white/45">Inapakia maelezo ya mtumiaji...</div>;
-  if (!user) return <div className="rounded-xl border border-[#f18f75]/20 bg-[#f18f75]/[0.06] p-5 text-sm text-[#f2a28b]">Mtumiaji hakuweza kupatikana. Tumia back kurudi kwenye directory.</div>;
+  if (loading && !user) return <div className="flex min-h-64 items-center justify-center text-sm text-[var(--text-3)]">Inapakia maelezo ya mtumiaji...</div>;
+  if (!user) return <div className="rounded-xl border border-[var(--status-danger)] bg-[#DC2626]/[0.18] p-5 text-sm text-[#B91C1C]">Mtumiaji hakuweza kupatikana. Tumia back kurudi kwenye directory.</div>;
 
   return (
     <div>
-      <button onClick={() => router.back()} className="mb-4"><ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} /></button>
+      <button onClick={() => router.back()} className="mb-4"><ArrowLeft size={20} style={{ color: "var(--text-2)" }} /></button>
 
-      <div className="rounded-2xl p-6 mb-6" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
+      <div className="rounded-2xl p-6 mb-6" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center" style={{ background: "rgba(255,255,255,0.1)" }}>
+          <div className="w-16 h-16 rounded-2xl overflow-hidden flex items-center justify-center" style={{ background: "var(--surface-2)" }}>
             {user.avatar_url ? (
               <img src={user.avatar_url} alt={user.username} className="w-full h-full object-cover" />
             ) : (
-              <span className="text-2xl font-bold text-white">{user.username?.[0]?.toUpperCase() || "?"}</span>
+              <span className="text-2xl font-bold text-[var(--text-1)]">{user.username?.[0]?.toUpperCase() || "?"}</span>
             )}
           </div>
           <div>
-            <h1 className="text-xl font-black text-white mb-1">@{user.username || "—"}</h1>
-            <p className="text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>{user.phone_number}</p>
+            <h1 className="text-xl font-black text-[var(--text-1)] mb-1">@{user.username || "—"}</h1>
+            <p className="text-sm" style={{ color: "var(--text-3)" }}>{user.phone_number}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-          <div><p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Accuracy</p><p className="text-lg font-black" style={{ color: "var(--success)" }}>{user.accuracy_percentage}%</p></div>
-          <div><p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Streak</p><p className="text-lg font-black text-white">{user.current_streak}🔥</p></div>
-          <div><p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Jumla</p><p className="text-lg font-black text-white">{user.total_predictions}</p></div>
-          <div><p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>PRO</p><p className="text-lg font-black" style={{ color: user.is_subscription_active ? "#38BDF8" : "var(--danger)" }}>{user.is_subscription_active ? "Ndiyo" : "Hapana"}</p></div>
+          <div><p className="text-xs" style={{ color: "var(--text-3)" }}>Accuracy</p><p className="text-lg font-black" style={{ color: "var(--success)" }}>{user.accuracy_percentage}%</p></div>
+          <div><p className="text-xs" style={{ color: "var(--text-3)" }}>Streak</p><p className="text-lg font-black text-[var(--text-1)]">{user.current_streak}🔥</p></div>
+          <div><p className="text-xs" style={{ color: "var(--text-3)" }}>Jumla</p><p className="text-lg font-black text-[var(--text-1)]">{user.total_predictions}</p></div>
+          <div><p className="text-xs" style={{ color: "var(--text-3)" }}>PRO</p><p className="text-lg font-black" style={{ color: user.is_subscription_active ? "var(--brand-blue-strong)" : "var(--danger)" }}>{user.is_subscription_active ? "Ndiyo" : "Hapana"}</p></div>
         </div>
 
         <div className="flex gap-3 flex-wrap">
@@ -175,9 +175,9 @@ export default function AdminUserDetailPage() {
 
         {showDeleteConfirm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="rounded-2xl p-6 max-w-sm w-full" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
-              <h3 className="text-lg font-black text-white mb-2">Futa Mtumiaji?</h3>
-              <p className="text-sm mb-4" style={{ color: "rgba(255,255,255,0.6)" }}>
+            <div className="rounded-2xl p-6 max-w-sm w-full" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
+              <h3 className="text-lg font-black text-[var(--text-1)] mb-2">Futa Mtumiaji?</h3>
+              <p className="text-sm mb-4" style={{ color: "var(--text-2)" }}>
                 Una uhakika unataka kufuta mtumiaji @{user.username || "—"}? Hatua hii haiwezi kurudishwa.
               </p>
               <div className="flex gap-3 justify-end">
@@ -198,10 +198,10 @@ export default function AdminUserDetailPage() {
         )}
       </div>
 
-      <div className="rounded-2xl p-6 mb-6" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
-        <h2 className="text-sm font-black text-white mb-3">Amsha Subscription kwa Mkono (Support)</h2>
+      <div className="rounded-2xl p-6 mb-6" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
+        <h2 className="text-sm font-black text-[var(--text-1)] mb-3">Amsha Subscription kwa Mkono (Support)</h2>
         <input
-          className="w-full rounded-xl px-3 py-2 text-sm text-white bg-[#151515] outline-none mb-3"
+          className="w-full rounded-xl px-3 py-2 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none mb-3"
           placeholder="Sababu (mfano: malipo yalithibitishwa nje ya app)"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -212,14 +212,14 @@ export default function AdminUserDetailPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl p-6 mb-6" style={{ background: "#111111", border: "1px solid rgba(255,214,0,0.15)" }}>
-        <h2 className="text-sm font-black text-white mb-3">Badilisha Password (Support-Assisted)</h2>
-        <p className="text-xs mb-3" style={{ color: "rgba(255,255,255,0.4)" }}>
+      <div className="rounded-2xl p-6 mb-6" style={{ background: "var(--surface-1)", border: "1px solid rgba(255,214,0,0.15)" }}>
+        <h2 className="text-sm font-black text-[var(--text-1)] mb-3">Badilisha Password (Support-Assisted)</h2>
+        <p className="text-xs mb-3" style={{ color: "var(--text-3)" }}>
           Thibitisha utambulisho wa mtumiaji NJE ya app (simu/WhatsApp) kabla ya kubonyeza hii.
         </p>
         <div className="flex gap-2 mb-3">
           <input
-            className="flex-1 rounded-xl px-3 py-2 text-sm text-white bg-[#151515] outline-none"
+            className="flex-1 rounded-xl px-3 py-2 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
             placeholder="Password mpya (angalau herufi 4)"
             value={newPassword}
             onChange={(e) => { setNewPassword(e.target.value); setResetDone(false); }}

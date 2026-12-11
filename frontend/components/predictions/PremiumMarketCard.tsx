@@ -44,19 +44,19 @@ export function PremiumMarketCard({ market, variant = "primary", onLockedClick }
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <span className="text-lg">{icon}</span>
-            <span className={`${titleSize} font-bold text-white`}>{market.label}</span>
+            <span className={`${titleSize} font-bold text-[var(--text-1)]`}>{market.label}</span>
           </div>
           
           <div className="flex items-center gap-2">
             {market.is_locked ? (
-              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5 border border-white/10">
-                <Lock size={12} className="text-white/40" />
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[var(--surface-1)] border border-[var(--border-1)]">
+                <Lock size={12} className="text-[var(--text-3)]" />
                 <span className="text-[10px] font-bold text-[var(--warning)]">PRO</span>
               </div>
             ) : market.ai_pick ? (
-              <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--brand-accent)]/10 border border-[var(--brand-accent)]/20">
-                <Check size={12} className="text-[var(--brand-accent)]" />
-                <span className="text-[10px] font-bold text-[var(--brand-accent)]">BASHIRI PICK</span>
+              <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--brand-accent)]/25 border border-[var(--brand-accent)]/40">
+                <Check size={12} className="text-[var(--brand-gold-text)]" />
+                <span className="text-[10px] font-bold text-[var(--brand-gold-text)]">BASHIRI PICK</span>
               </div>
             ) : null}
           </div>
@@ -75,12 +75,12 @@ export function PremiumMarketCard({ market, variant = "primary", onLockedClick }
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 flex-1 min-w-0">
                     {isAIPick && !market.is_locked && (
-                      <Check size={12} className="text-[var(--brand-accent)] flex-shrink-0" />
+                      <Check size={12} className="text-[var(--brand-gold-text)] flex-shrink-0" />
                     )}
                     <span 
                       className={`${optionTextSize} font-medium truncate`}
                       style={{ 
-                        color: market.is_locked ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.7)"
+                        color: market.is_locked ? "var(--text-3)" : "var(--text-2)"
                       }}
                     >
                       {opt.label}
@@ -91,7 +91,7 @@ export function PremiumMarketCard({ market, variant = "primary", onLockedClick }
                       <>
                         <span 
                           className={`${optionTextSize} font-bold`}
-                          style={{ color: isAIPick ? "var(--brand-accent)" : "rgba(255,255,255,0.5)" }}
+                          style={{ color: isAIPick ? "var(--brand-accent)" : "var(--text-3)" }}
                         >
                           {Math.round(optConfidence)}%
                         </span>
@@ -121,11 +121,11 @@ export function PremiumMarketCard({ market, variant = "primary", onLockedClick }
 
         {/* Confidence Badge for Primary Markets */}
         {isPrimary && !market.is_locked && market.confidence && (
-          <div className="mt-3 pt-3 border-t border-white/10">
+          <div className="mt-3 pt-3 border-t border-[var(--border-1)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Info size={12} className="text-white/40" />
-                <span className="text-[10px] text-white/50">{getConfidenceMicrocopy(confidence)}</span>
+                <Info size={12} className="text-[var(--text-3)]" />
+                <span className="text-[10px] text-[var(--text-3)]">{getConfidenceMicrocopy(confidence)}</span>
               </div>
               <ConfidenceBadge confidence={confidence} size="sm" />
             </div>

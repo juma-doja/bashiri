@@ -20,8 +20,8 @@ export default function DebatesArchivePage() {
   return (
     <div>
       <div className="flex items-center gap-3 px-5 pt-safe pt-10 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
-        <button onClick={() => router.back()}><ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} /></button>
-        <h1 className="text-xl font-black text-white">Debates</h1>
+        <button onClick={() => router.back()}><ArrowLeft size={20} style={{ color: "var(--text-2)" }} /></button>
+        <h1 className="text-xl font-black text-[var(--brand-blue-strong)]">Debates</h1>
       </div>
 
       <div className="flex gap-2 px-5 mb-4">
@@ -30,7 +30,7 @@ export default function DebatesArchivePage() {
             key={t}
             onClick={() => setTab(t)}
             className="px-3 py-1.5 rounded-full text-xs font-bold"
-            style={{ background: tab === t ? "#FF4757" : "rgba(255,255,255,0.06)", color: tab === t ? "#fff" : "rgba(255,255,255,0.5)" }}
+            style={{ background: tab === t ? "var(--status-danger)" : "var(--surface-2)", color: tab === t ? "#fff" : "var(--text-3)" }}
           >
             {t === "open" ? "Wazi" : "Zilizofungwa"}
           </button>
@@ -41,7 +41,7 @@ export default function DebatesArchivePage() {
         {loading ? (
           [1, 2].map((i) => <CardSkeleton key={i} />)
         ) : debates.length === 0 ? (
-          <p className="text-center text-sm py-10" style={{ color: "rgba(255,255,255,0.4)" }}>Hakuna debate hapa.</p>
+          <p className="text-center text-sm py-10" style={{ color: "var(--text-3)" }}>Hakuna debate hapa.</p>
         ) : (
           debates.map((d) => <DebateCard key={d.id} cardId={d.id} data={d.data} />)
         )}

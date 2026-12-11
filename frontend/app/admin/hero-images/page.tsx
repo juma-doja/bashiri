@@ -9,7 +9,8 @@ import {
   AdminHeroImageConfig,
 } from "@/lib/api/admin";
 import { BashiriButton } from "@/components/ui/Button";
-import { Upload, ArrowLeft, RefreshCw, XCircle, AlertCircle } from "lucide-react";
+import { Upload, ArrowLeft, RefreshCw, AlertCircle, ImageOff, X, RotateCcw, CheckCircle2 } from "lucide-react";
+import { HERO_FALLBACK_IMAGE } from "@/components/home/heroFallback";
 
 const SLIDE_TYPE_LABELS: Record<string, string> = {
   top_pick: "Top Pick - Mechi ya Leo",
@@ -20,40 +21,65 @@ const SLIDE_TYPE_LABELS: Record<string, string> = {
   did_you_know: "Did You Know - Facts",
 };
 
+function readError(error: unknown, fallback: string) {
+  if (!(error instanceof Error)) return fallback;
+  if (error.message === "AUTH_REQUIRED") return "Session ya admin imeisha. Tafadhali login tena.";
+  try {
+    const parsed = JSON.parse(error.message) as Record<string, string[] | string>;
+    return Object.values(parsed).flat().join(" ");
+  } catch {
+    return error.message || fallback;
+  }
+}
+
+function HeroPreview({ url, label }: { url: string; label: string }) {
+  const [broken, setBroken] = useState(false);
+  useEffect(() => setBroken(false), [url]);
+  const src = url && !broken ? url : HERO_FALLBACK_IMAGE;
+  return (
+    <div className="relative h-40 w-full shrink-0 overflow-hidden sm:h-auto sm:min-h-36 sm:w-56">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={label} className="absolute inset-0 h-full w-full object-cover" onError={() => setBroken(true)} />
+      <span
+        className="absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold shadow"
+        style={
+          url && broken
+            ? { background: "#DC2626", color: "#FFFFFF" }
+            : url
+              ? { background: "#15803D", color: "#FFFFFF" }
+              : { background: "#FFFFFF", color: "var(--text-1)" }
+        }
+      >
+        {url && broken ? "Picha imevunjika" : url ? "Picha yako" : "Default ya app"}
+      </span>
+      {url && broken && (
+        <div className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-[#DC2626] px-2 py-1 text-[10px] font-bold text-white">
+          <ImageOff size={12} /> Haipatikani Cloudinary — users wanaona default. Pakia upya.
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminHeroImagesPage() {
   const router = useRouter();
   const [configs, setConfigs] = useState<AdminHeroImageConfig[]>([]);
   const [loading, setLoading] = useState(true);
-  const [uploading, setUloading] = useState<Record<string, boolean>>({});
-  const [saving, setSaving] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
-  const topPickRef = useRef<HTMLInputElement>(null);
-  const derbyRef = useRef<HTMLInputElement>(null);
-  const trackRecordRef = useRef<HTMLInputElement>(null);
-  const proRef = useRef<HTMLInputElement>(null);
-  const micRef = useRef<HTMLInputElement>(null);
-  const didYouKnowRef = useRef<HTMLInputElement>(null);
-
-  const fileInputRefs: Record<string, React.RefObject<HTMLInputElement | null>> = {
-    top_pick: topPickRef,
-    derby: derbyRef,
-    track_record: trackRecordRef,
-    pro: proRef,
-    mic: micRef,
-    did_you_know: didYouKnowRef,
-  };
+  const [notice, setNotice] = useState<string | null>(null);
+  const inputs = useRef<Record<string, HTMLInputElement | null>>({});
 
   useEffect(() => {
-    load();
+    void load();
   }, []);
 
   async function load() {
     setLoading(true);
     try {
-      const data = await getHeroImageConfigs();
-      setConfigs(data);
-    } catch (error) {
-      console.error("Imeshindwa kupata hero images:", error);
+      setConfigs(await getHeroImageConfigs());
+    } catch (err) {
+      setError(readError(err, "Imeshindwa kupata picha za hero."));
     } finally {
       setLoading(false);
     }
@@ -61,184 +87,150 @@ export default function AdminHeroImagesPage() {
 
   async function handleFileUpload(slideType: string, e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    setUloading((prev) => ({ ...prev, [slideType]: true }));
+    setBusy((prev) => ({ ...prev, [slideType]: true }));
     setError(null);
+    setNotice(null);
     try {
       const sig = await getHeroImageUploadSignature();
       const url = await uploadHeroImageToCloudinary(file, sig);
-      
-      // Update the config with new image URL
       await updateHeroImageConfig(slideType, { image_url: url });
       await load();
-    } catch (error: any) {
-      console.error("Imeshindwa kupakia picha:", error);
-      if (error.message === "AUTH_REQUIRED") {
-        setError("Session ya admin imeisha. Tafadhali login tena.");
-      } else {
-        setError("Imeshindikana kupakia picha. Tafadhali jaribu tena.");
-      }
+      setNotice(`${SLIDE_TYPE_LABELS[slideType]}: picha mpya imehifadhiwa na sasa inaonekana kwa users.`);
+    } catch (err) {
+      setError(`${SLIDE_TYPE_LABELS[slideType]}: ${readError(err, "Imeshindikana kupakia picha.")}`);
     } finally {
-      setUloading((prev) => ({ ...prev, [slideType]: false }));
+      setBusy((prev) => ({ ...prev, [slideType]: false }));
     }
   }
 
-  function triggerFileInput(slideType: string) {
-    fileInputRefs[slideType]?.current?.click();
-  }
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-white/50">Inapakia...</div>
-      </div>
-    );
+  async function resetToDefault(slideType: string) {
+    if (!window.confirm(`Rudisha ${SLIDE_TYPE_LABELS[slideType]} kwenye picha ya default ya app?`)) return;
+    setBusy((prev) => ({ ...prev, [slideType]: true }));
+    setError(null);
+    setNotice(null);
+    try {
+      await updateHeroImageConfig(slideType, { image_url: "" });
+      await load();
+      setNotice(`${SLIDE_TYPE_LABELS[slideType]}: imerudishwa kwenye default.`);
+    } catch (err) {
+      setError(readError(err, "Imeshindwa kurudisha default."));
+    } finally {
+      setBusy((prev) => ({ ...prev, [slideType]: false }));
+    }
   }
 
   return (
     <div>
-      {/* Error Modal */}
-      {error && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/60 backdrop-blur-sm">
-          <div className="bg-[#1a1a1a] border border-red-500/30 rounded-2xl p-6 max-w-md mx-4 shadow-2xl">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0">
-                <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
-                  <XCircle size={24} className="text-red-500" />
-                </div>
-              </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-bold text-white mb-2">Imeshindikana</h3>
-                <p className="text-sm text-white/70 mb-4">{error}</p>
-                <button
-                  onClick={() => setError(null)}
-                  className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg text-sm font-bold transition"
-                >
-                  Funga
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
-          <h1 className="text-2xl font-black text-white">Picha za Hero Carousel</h1>
+          <h1 className="text-2xl font-black">Picha za Hero</h1>
         </div>
-        <BashiriButton size="md" onClick={load} loading={loading}>
+        <BashiriButton size="md" onClick={() => void load()} loading={loading}>
           <RefreshCw size={16} className="mr-2" />
           Refresh
         </BashiriButton>
       </div>
 
-      <p className="text-xs mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>
-        Hizi ni picha za automatic slides (Top Pick, Derby, Track Record, PRO, Fan of Match, Did You Know).
-        Admin anaweza kubadilisha picha hapa. Kama config haipo, system itatumia fallback images.
+      <p className="mb-5 text-xs leading-5" style={{ color: "var(--text-2)" }}>
+        Picha za slides za kiotomatiki (Top Pick, Derby, Track Record, PRO, Fan of Match, Did You Know).
+        Ukipakia picha inaonekana kwa users mara moja. Kama hakuna picha (au picha imevunjika), users wanaona
+        picha ya default ya app — slide haitakuwa tupu tena. Tumia JPG, PNG au WebP hadi 10MB, landscape (mfano 1600×900).
       </p>
 
-      <div className="space-y-4">
-        {Object.keys(SLIDE_TYPE_LABELS).map((slideType) => {
-          const config = configs.find((c) => c.slide_type === slideType);
-          const imageUrl = config?.image_url || "";
-          const hasConfig = !!config;
+      {error && (
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-[var(--status-danger)] bg-[var(--status-danger-soft)] px-3 py-2.5 text-sm font-semibold text-[var(--status-danger)]">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" />
+          <span className="flex-1">{error}</span>
+          <button type="button" onClick={() => setError(null)} aria-label="Funga"><X size={14} /></button>
+        </div>
+      )}
+      {notice && (
+        <div role="status" className="mb-4 flex items-start gap-2 rounded-xl border border-[#15803D] bg-[var(--status-success-soft)] px-3 py-2.5 text-sm font-semibold text-[#14532D]">
+          <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
+          <span className="flex-1">{notice}</span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Funga"><X size={14} /></button>
+        </div>
+      )}
 
-          return (
-            <div
-              key={slideType}
-              className="rounded-2xl overflow-hidden flex"
-              style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}
-            >
-              <div className="w-40 h-32 flex-shrink-0 relative">
-                {imageUrl ? (
-                  <img
-                    src={imageUrl}
-                    alt={SLIDE_TYPE_LABELS[slideType]}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-white/20 text-xs">
-                    Hakuna Picha
+      {loading && configs.length === 0 ? (
+        <div className="flex min-h-[240px] items-center justify-center text-sm text-[var(--text-2)]">Inapakia...</div>
+      ) : (
+        <div className="space-y-4">
+          {Object.keys(SLIDE_TYPE_LABELS).map((slideType) => {
+            const config = configs.find((c) => c.slide_type === slideType);
+            const imageUrl = config?.image_url || "";
+            const isBusy = !!busy[slideType];
+
+            return (
+              <div
+                key={slideType}
+                className="flex flex-col overflow-hidden rounded-2xl sm:flex-row"
+                style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}
+              >
+                <HeroPreview url={imageUrl} label={SLIDE_TYPE_LABELS[slideType]} />
+
+                <div className="flex-1 p-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-[var(--brand-blue-strong)]">{SLIDE_TYPE_LABELS[slideType]}</p>
+                    <p className="font-mono text-[10px]" style={{ color: "var(--text-2)" }}>{slideType}</p>
                   </div>
-                )}
-                <div
-                  className="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full"
-                  style={{
-                    background: hasConfig ? "rgba(56,189,248,0.15)" : "rgba(255,71,87,0.15)",
-                    color: hasConfig ? "#38BDF8" : "#FF4757",
-                  }}
-                >
-                  {hasConfig ? "Custom" : "Fallback"}
-                </div>
-              </div>
 
-              <div className="flex-1 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-bold text-white">{SLIDE_TYPE_LABELS[slideType]}</p>
-                  <p className="text-[10px] font-mono" style={{ color: "rgba(255,255,255,0.4)" }}>
-                    {slideType}
-                  </p>
-                </div>
-
-                <div className="flex gap-2">
                   <input
                     type="file"
-                    accept="image/*"
-                    ref={(element) => {
-                      const inputRef = fileInputRefs[slideType];
-                      if (inputRef) inputRef.current = element;
-                    }}
+                    accept="image/jpeg,image/png,image/webp"
+                    ref={(element) => { inputs.current[slideType] = element; }}
                     className="hidden"
-                    onChange={(e) => handleFileUpload(slideType, e)}
+                    onChange={(e) => void handleFileUpload(slideType, e)}
                   />
-                  <button
-                    onClick={() => triggerFileInput(slideType)}
-                    disabled={uploading[slideType]}
-                    className="text-xs font-bold flex items-center gap-1 px-3 py-2 rounded-lg transition-all"
-                    style={{
-                      background: uploading[slideType] ? "#222" : "#151515",
-                      border: "1px dashed rgba(255,255,255,0.15)",
-                      color: uploading[slideType] ? "rgba(255,255,255,0.3)" : "#00FF87",
-                    }}
-                  >
-                    {uploading[slideType] ? (
-                      "Inapakia..."
-                    ) : (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => inputs.current[slideType]?.click()}
+                      disabled={isBusy}
+                      className="flex items-center gap-1.5 rounded-lg bg-[var(--brand-blue-strong)] px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+                    >
+                      <Upload size={13} />
+                      {isBusy ? "Inapakia..." : imageUrl ? "Badilisha Picha" : "Pakia Picha"}
+                    </button>
+                    {imageUrl && (
                       <>
-                        <Upload size={12} />
-                        Badilisha Picha
+                        <a
+                          href={imageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-lg border border-[var(--border-2)] bg-white px-3 py-2 text-xs font-bold text-[var(--brand-blue-strong)]"
+                        >
+                          Angalia Full
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => void resetToDefault(slideType)}
+                          disabled={isBusy}
+                          className="flex items-center gap-1.5 rounded-lg border border-[var(--border-2)] bg-white px-3 py-2 text-xs font-bold text-[var(--status-danger)] disabled:opacity-60"
+                        >
+                          <RotateCcw size={13} /> Default
+                        </button>
                       </>
                     )}
-                  </button>
+                  </div>
 
-                  {imageUrl && (
-                    <a
-                      href={imageUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-bold px-3 py-2 rounded-lg"
-                      style={{ color: "#3B82F6", textDecoration: "none" }}
-                    >
-                      Angalia Full
-                    </a>
+                  {config?.updated_at && (
+                    <p className="mt-2 text-[11px]" style={{ color: "var(--text-2)" }}>
+                      Imesasishwa: {new Date(config.updated_at).toLocaleString("sw-TZ")}
+                    </p>
                   )}
                 </div>
-
-                {config?.updated_at && (
-                  <p className="text-[10px] mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-                    Updated: {new Date(config.updated_at).toLocaleDateString("sw-TZ")}
-                  </p>
-                )}
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

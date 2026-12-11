@@ -235,7 +235,7 @@ export default function MatchTrackRecordPage() {
           {marketSections.map((section) => section.markets.length > 0 && (
             <section key={section.title} className="mb-6">
               <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-[var(--border-2)] pb-2">
-                <h2 className="text-lg font-black text-[var(--text-1)] sm:text-xl">{section.title}</h2>
+                <h2 className="text-lg font-black text-[var(--brand-blue-strong)] sm:text-xl">{section.title}</h2>
                 {section.crestUrl && (
                   <Image src={section.crestUrl} alt="" width={24} height={24} unoptimized className="h-6 w-6 object-contain" />
                 )}

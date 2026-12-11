@@ -27,30 +27,30 @@ export default function TeamDetailPage() {
   }, [teamId]);
 
   if (loading) return <div className="px-4 pt-safe pt-6"><CardSkeleton /></div>;
-  if (!data) return <div className="px-4 pt-safe pt-6 text-center text-white/60">Team not found</div>;
+  if (!data) return <div className="px-4 pt-safe pt-6 text-center text-[var(--text-2)]">Team not found</div>;
 
   const { team, league, standings, upcoming_matches, finished_matches } = data;
 
   return (
-    <div className="min-h-dvh bg-[#050508] pb-8">
+    <div className="min-h-dvh bg-[var(--surface-0)] pb-8">
       {/* Header */}
       <div className="max-w-2xl mx-auto px-4 sm:px-5 pt-safe pt-10 pb-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center gap-3 mb-4">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
         </div>
 
         {/* Team Hero */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-6">
           {team.crest_url && (
-            <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/5 flex items-center justify-center overflow-hidden border-2 border-white/10">
+            <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-[var(--surface-1)] flex items-center justify-center overflow-hidden border-2 border-[var(--border-1)]">
               <img src={team.crest_url} alt={team.name} className="w-16 h-16 object-contain" />
             </div>
           )}
-          <h1 className="text-2xl sm:text-3xl font-black text-white mb-2">{team.name}</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-[var(--brand-blue-strong)] mb-2">{team.name}</h1>
           {league && (
-            <div className="flex items-center justify-center gap-2 text-xs text-white/50">
+            <div className="flex items-center justify-center gap-2 text-xs text-[var(--text-3)]">
               {league.logo_url && (
                 <img src={league.logo_url} alt={league.name} className="w-4 h-4 object-contain" />
               )}
@@ -67,33 +67,33 @@ export default function TeamDetailPage() {
               <div className="p-4">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <Trophy size={16} className="text-[#D4AF37]" />
-                    <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.5)" }}>Current Standings</p>
+                    <Trophy size={16} className="text-[var(--brand-gold-text)]" />
+                    <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-3)" }}>Current Standings</p>
                   </div>
-                  <div className="text-xl font-black px-2 py-1 rounded-lg bg-[#D4AF37]/10" style={{ color: "#D4AF37" }}>#{standings.position}</div>
+                  <div className="text-xl font-black px-2 py-1 rounded-lg bg-[var(--brand-highlight)]" style={{ color: "var(--brand-charcoal)" }}>#{standings.position}</div>
                 </div>
                 <div className="grid grid-cols-4 gap-3 text-center">
                   <div>
-                    <div className="text-lg font-bold text-white">{standings.points}</div>
-                    <div className="text-[10px] text-white/40">Points</div>
+                    <div className="text-lg font-bold text-[var(--text-1)]">{standings.points}</div>
+                    <div className="text-[10px] text-[var(--text-3)]">Points</div>
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-white">{standings.won}</div>
-                    <div className="text-[10px] text-white/40">Won</div>
+                    <div className="text-lg font-bold text-[var(--text-1)]">{standings.won}</div>
+                    <div className="text-[10px] text-[var(--text-3)]">Won</div>
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-white">{standings.draw}</div>
-                    <div className="text-[10px] text-white/40">Draw</div>
+                    <div className="text-lg font-bold text-[var(--text-1)]">{standings.draw}</div>
+                    <div className="text-[10px] text-[var(--text-3)]">Draw</div>
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-white">{standings.lost}</div>
-                    <div className="text-[10px] text-white/40">Lost</div>
+                    <div className="text-lg font-bold text-[var(--text-1)]">{standings.lost}</div>
+                    <div className="text-[10px] text-[var(--text-3)]">Lost</div>
                   </div>
                 </div>
                 {standings.form && (
-                  <div className="mt-4 pt-4 border-t border-white/10">
+                  <div className="mt-4 pt-4 border-t border-[var(--border-1)]">
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-xs font-bold text-white/60">Form</p>
+                      <p className="text-xs font-bold text-[var(--text-2)]">Form</p>
                       <FormSequence sequence={standings.form} className="gap-0.5 text-xs font-bold tracking-wider" />
                     </div>
                   </div>
@@ -108,19 +108,19 @@ export default function TeamDetailPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <div className="grid grid-cols-3 gap-3 mb-4">
               <GlassCard className="text-center p-3">
-                <Target size={16} className="mx-auto mb-2 text-[#00FF87]" />
-                <div className="text-lg font-bold text-white">{standings.goals_for}</div>
-                <div className="text-[10px] text-white/40">Goals For</div>
+                <Target size={16} className="mx-auto mb-2 text-[var(--status-success)]" />
+                <div className="text-lg font-bold text-[var(--text-1)]">{standings.goals_for}</div>
+                <div className="text-[10px] text-[var(--text-3)]">Goals For</div>
               </GlassCard>
               <GlassCard className="text-center p-3">
-                <Shield size={16} className="mx-auto mb-2 text-[#FF4757]" />
-                <div className="text-lg font-bold text-white">{standings.goals_against}</div>
-                <div className="text-[10px] text-white/40">Goals Against</div>
+                <Shield size={16} className="mx-auto mb-2 text-[var(--status-danger)]" />
+                <div className="text-lg font-bold text-[var(--text-1)]">{standings.goals_against}</div>
+                <div className="text-[10px] text-[var(--text-3)]">Goals Against</div>
               </GlassCard>
               <GlassCard className="text-center p-3">
-                <Zap size={16} className="mx-auto mb-2 text-[#FFD600]" />
-                <div className="text-lg font-bold text-white">{standings.form_rating.toFixed(0)}</div>
-                <div className="text-[10px] text-white/40">Form Rating</div>
+                <Zap size={16} className="mx-auto mb-2 text-[var(--status-warning)]" />
+                <div className="text-lg font-bold text-[var(--text-1)]">{standings.form_rating.toFixed(0)}</div>
+                <div className="text-[10px] text-[var(--text-3)]">Form Rating</div>
               </GlassCard>
             </div>
           </motion.div>
@@ -136,7 +136,7 @@ export default function TeamDetailPage() {
                 className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-all ${
                   activeTab === tab
                     ? "bg-[#D4AF37] text-black"
-                    : "bg-white/5 text-white/70 hover:bg-white/10"
+                    : "bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"
                 }`}
               >
                 {tab === "fixtures" ? "Fixtures" : tab === "results" ? "Results" : "Table"}
@@ -156,32 +156,32 @@ export default function TeamDetailPage() {
                   <GlassCard key={match.id} hover texture className="p-4">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <Flag size={12} className="text-[#F5A623]" />
-                        <p className="text-xs font-semibold text-white/60">{match.league.name}</p>
+                        <Flag size={12} className="text-[var(--brand-gold-text)]" />
+                        <p className="text-xs font-semibold text-[var(--text-2)]">{match.league.name}</p>
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-white/40">
+                      <div className="flex items-center gap-1 text-xs text-[var(--text-3)]">
                         <Calendar size={10} />
                         <span>{format(new Date(match.kickoff_at), "MMM d, HH:mm")}</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
-                        <p className={`text-sm font-bold ${match.home_team.id === teamId ? 'text-[#00FF87]' : 'text-white'}`}>
+                        <p className={`text-sm font-bold ${match.home_team.id === teamId ? 'text-[var(--status-success)]' : 'text-[var(--brand-blue-strong)]'}`}>
                           {match.home_team.name}
                         </p>
                       </div>
-                      <div className="px-3 py-1 rounded-lg bg-white/5 text-xs font-bold text-white/40">
+                      <div className="px-3 py-1 rounded-lg bg-[var(--surface-1)] text-xs font-bold text-[var(--text-3)]">
                         VS
                       </div>
                       <div className="flex-1 text-right">
-                        <p className={`text-sm font-bold ${match.away_team.id === teamId ? 'text-[#00FF87]' : 'text-white'}`}>
+                        <p className={`text-sm font-bold ${match.away_team.id === teamId ? 'text-[var(--status-success)]' : 'text-[var(--brand-blue-strong)]'}`}>
                           {match.away_team.name}
                         </p>
                       </div>
                     </div>
                     <button
                       onClick={() => router.push(`/create/${match.id}/overview`)}
-                      className="w-full mt-3 py-2 rounded-lg text-xs font-bold bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all"
+                      className="w-full mt-3 py-2 rounded-lg text-xs font-bold bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-blue-strong)] transition-all"
                     >
                       View Match
                     </button>
@@ -189,7 +189,7 @@ export default function TeamDetailPage() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-white/40">No upcoming fixtures</div>
+              <div className="text-center py-8 text-[var(--text-3)]">No upcoming fixtures</div>
             )}
           </motion.div>
         )}
@@ -202,32 +202,32 @@ export default function TeamDetailPage() {
                   <GlassCard key={match.id} hover texture className="p-4">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <Flag size={12} className="text-[#F5A623]" />
-                        <p className="text-xs font-semibold text-white/60">{match.league.name}</p>
+                        <Flag size={12} className="text-[var(--brand-gold-text)]" />
+                        <p className="text-xs font-semibold text-[var(--text-2)]">{match.league.name}</p>
                       </div>
-                      <div className="flex items-center gap-1 text-xs text-white/40">
+                      <div className="flex items-center gap-1 text-xs text-[var(--text-3)]">
                         <Calendar size={10} />
                         <span>{format(new Date(match.kickoff_at), "MMM d, HH:mm")}</span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
-                        <p className={`text-sm font-bold ${match.home_team.id === teamId ? 'text-[#00FF87]' : 'text-white'}`}>
+                        <p className={`text-sm font-bold ${match.home_team.id === teamId ? 'text-[var(--status-success)]' : 'text-[var(--brand-blue-strong)]'}`}>
                           {match.home_team.name}
                         </p>
                       </div>
-                      <div className="px-3 py-1 rounded-lg bg-white/5 text-sm font-bold text-white">
+                      <div className="px-3 py-1 rounded-lg bg-[var(--surface-1)] text-sm font-bold text-[var(--text-1)]">
                         {match.home_score} - {match.away_score}
                       </div>
                       <div className="flex-1 text-right">
-                        <p className={`text-sm font-bold ${match.away_team.id === teamId ? 'text-[#00FF87]' : 'text-white'}`}>
+                        <p className={`text-sm font-bold ${match.away_team.id === teamId ? 'text-[var(--status-success)]' : 'text-[var(--brand-blue-strong)]'}`}>
                           {match.away_team.name}
                         </p>
                       </div>
                     </div>
                     <button
                       onClick={() => router.push(`/create/${match.id}/overview`)}
-                      className="w-full mt-3 py-2 rounded-lg text-xs font-bold bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all"
+                      className="w-full mt-3 py-2 rounded-lg text-xs font-bold bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-blue-strong)] transition-all"
                     >
                       View Match
                     </button>
@@ -235,7 +235,7 @@ export default function TeamDetailPage() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-white/40">No recent results</div>
+              <div className="text-center py-8 text-[var(--text-3)]">No recent results</div>
             )}
           </motion.div>
         )}
@@ -244,36 +244,36 @@ export default function TeamDetailPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <button
               onClick={() => router.push(`/league/${league.code}`)}
-              className="w-full mb-4 py-3 rounded-xl text-sm font-bold bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all"
+              className="w-full mb-4 py-3 rounded-xl text-sm font-bold bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)] hover:bg-[var(--brand-blue-strong)] transition-all"
             >
               View Full League Table
             </button>
             {standings ? (
               <GlassCard texture className="overflow-hidden">
-                <div className="px-3 py-2 bg-white/5 text-[10px] font-bold text-white/50 uppercase tracking-wider">
+                <div className="px-3 py-2 bg-[var(--surface-1)] text-[10px] font-bold text-[var(--text-3)] uppercase tracking-wider">
                   Current Position
                 </div>
                 <div className="grid grid-cols-4 gap-2 px-3 py-3">
                   <div>
-                    <div className="text-lg font-bold text-white">{standings.position}</div>
-                    <div className="text-[10px] text-white/40">Position</div>
+                    <div className="text-lg font-bold text-[var(--text-1)]">{standings.position}</div>
+                    <div className="text-[10px] text-[var(--text-3)]">Position</div>
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-white">{standings.points}</div>
-                    <div className="text-[10px] text-white/40">Points</div>
+                    <div className="text-lg font-bold text-[var(--text-1)]">{standings.points}</div>
+                    <div className="text-[10px] text-[var(--text-3)]">Points</div>
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-white">{standings.won}</div>
-                    <div className="text-[10px] text-white/40">Won</div>
+                    <div className="text-lg font-bold text-[var(--text-1)]">{standings.won}</div>
+                    <div className="text-[10px] text-[var(--text-3)]">Won</div>
                   </div>
                   <div>
-                    <div className="text-lg font-bold text-white">{standings.matches_played}</div>
-                    <div className="text-[10px] text-white/40">Played</div>
+                    <div className="text-lg font-bold text-[var(--text-1)]">{standings.matches_played}</div>
+                    <div className="text-[10px] text-[var(--text-3)]">Played</div>
                   </div>
                 </div>
               </GlassCard>
             ) : (
-              <div className="text-center py-8 text-white/40">
+              <div className="text-center py-8 text-[var(--text-3)]">
                 Standings data not available for this team
               </div>
             )}

@@ -51,7 +51,7 @@ function RoomMessageBubble({ message, isOwnMessage }: { message: RoomMessage; is
       {!isOwnMessage && (
         <div
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-blue-soft)] text-[11px] font-black text-[var(--brand-blue-strong)]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-blue-strong)] text-[11px] font-black text-white"
         >
           {getInitials(message.username)}
         </div>
@@ -219,7 +219,7 @@ export default function MatchRoomPage() {
                 <ArrowLeft size={20} />
               </button>
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-blue-soft)] text-[var(--brand-blue)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-blue-strong)] text-white">
                   <Sparkles size={18} />
                 </div>
                 <div className="min-w-0">
@@ -258,10 +258,10 @@ export default function MatchRoomPage() {
         <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 sm:px-5">
           {roomState === "upcoming" ? (
             <section className="my-auto rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] px-5 py-8 text-center shadow-[var(--shadow-surface)]">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-blue-soft)] text-[var(--brand-blue)]">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-blue-strong)] text-white">
                 <Clock3 size={22} />
               </div>
-              <h2 className="text-lg font-black text-[var(--text-1)]">Watch Party bado haijafunguliwa</h2>
+              <h2 className="text-lg font-black text-[var(--brand-blue-strong)]">Watch Party bado haijafunguliwa</h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--text-2)]">
                 Rudi karibu na muda wa mechi ili ujiunge na mazungumzo ya mashabiki.
               </p>

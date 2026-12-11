@@ -26,7 +26,7 @@ export function getConfidenceColor(confidence: number): { bg: string; text: stri
   }
   if (confidence >= 60) {
     return {
-      bg: "rgba(245, 158, 11, 0.15)",
+      bg: "var(--status-warning-soft)",
       text: "var(--warning)",
       border: "rgba(245, 158, 11, 0.3)"
     };
@@ -39,7 +39,7 @@ export function getConfidenceColor(confidence: number): { bg: string; text: stri
     };
   }
   return {
-    bg: "rgba(239, 68, 68, 0.15)",
+    bg: "var(--status-danger-soft)",
     text: "var(--danger)",
     border: "rgba(239, 68, 68, 0.3)"
   };

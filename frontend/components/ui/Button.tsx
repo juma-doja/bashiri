@@ -31,8 +31,8 @@ export function PremiumButton({
   const variants = {
     primary: "bg-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-lg shadow-blue-900/25 hover:brightness-110 hover:scale-[1.02] active:scale-[0.98]",
     gold: "bg-[var(--brand-accent)] text-[var(--brand-charcoal)] shadow-lg shadow-[rgba(212,175,55,0.25)] hover:brightness-105 hover:scale-[1.02] active:scale-[0.98]",
-    outline: "border border-white/20 text-white bg-white/5 hover:bg-white/10 hover:border-white/30 hover:scale-[1.02] active:scale-[0.98]",
-    ghost: "text-white/70 hover:text-white hover:bg-white/5 hover:scale-[1.02] active:scale-[0.98]",
+    outline: "border border-[var(--border-1)] text-[var(--text-1)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)] hover:border-[var(--border-1)] hover:scale-[1.02] active:scale-[0.98]",
+    ghost: "text-[var(--text-2)] hover:text-[var(--text-1)] hover:bg-[var(--surface-1)] hover:scale-[1.02] active:scale-[0.98]",
     danger: "bg-gradient-to-r from-[var(--danger)] to-red-600 text-white shadow-lg shadow-[var(--danger)]/25 hover:shadow-xl hover:shadow-[var(--danger)]/35 hover:scale-[1.02] active:scale-[0.98]",
   };
 

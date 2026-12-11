@@ -65,7 +65,7 @@ export function LoadingProgress({ progress, loadingMessage, error, onRetry }: Lo
       <div className="relative">
         <div 
           className="h-2 rounded-full overflow-hidden"
-          style={{ background: "rgba(255, 255, 255, 0.1)" }}
+          style={{ background: "var(--surface-2)" }}
         >
           <motion.div
             className="h-full rounded-full relative"

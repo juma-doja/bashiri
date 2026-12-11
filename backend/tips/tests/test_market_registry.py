@@ -41,9 +41,11 @@ class TestMarketRegistryBasics(TestCase):
         markets = get_available_markets()
         self.assertGreater(len(markets), 0)
         
-        # Verify Correct Score is not available
+        # Correct Score is part of the production market_contract
         market_keys = [m["key"] for m in markets]
-        self.assertNotIn("CORRECT_SCORE", market_keys)
+        self.assertIn("CORRECT_SCORE", market_keys)
+        for line in ("OVER_UNDER_2_5", "HOME_GOALS_OVER_2_5", "AWAY_GOALS_OVER_2_5"):
+            self.assertIn(line, market_keys)
         
         # Verify expected markets are available
         self.assertIn("1X2", market_keys)
@@ -78,7 +80,7 @@ class TestMarketRegistryBasics(TestCase):
         """Test market key validation"""
         self.assertTrue(validate_market_key("1X2"))
         self.assertTrue(validate_market_key("BTTS"))
-        self.assertFalse(validate_market_key("CORRECT_SCORE"))  # Not available
+        self.assertTrue(validate_market_key("CORRECT_SCORE"))  # In production market_contract; frontend supports CS tips
         self.assertFalse(validate_market_key("INVALID"))
 
     def test_get_available_market_keys(self):
@@ -86,7 +88,7 @@ class TestMarketRegistryBasics(TestCase):
         keys = get_available_market_keys()
         self.assertIn("1X2", keys)
         self.assertIn("BTTS", keys)
-        self.assertNotIn("CORRECT_SCORE", keys)
+        self.assertIn("CORRECT_SCORE", keys)
 
 
 class TestMarketRegistryIntegration(TestCase):
@@ -97,6 +99,8 @@ class TestMarketRegistryIntegration(TestCase):
         markets = get_available_markets()
         
         for market in markets:
+            if market["key"] == "CORRECT_SCORE":
+                continue  # selections are dynamic "X-Y" scores
             self.assertGreater(len(market["selections"]), 0)
             
             # Verify each selection has required fields

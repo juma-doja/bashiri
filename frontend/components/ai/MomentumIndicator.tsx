@@ -43,11 +43,11 @@ export function MomentumIndicator({
   const getBackground = () => {
     switch (direction) {
       case "up":
-        return "rgba(34, 197, 94, 0.1)";
+        return "var(--status-success-soft)";
       case "down":
-        return "rgba(239, 68, 68, 0.1)";
+        return "var(--status-danger-soft)";
       default:
-        return "rgba(255, 255, 255, 0.05)";
+        return "var(--text-3)";
     }
   };
 

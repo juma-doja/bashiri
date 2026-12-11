@@ -74,6 +74,7 @@ from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
+from scipy.optimize import minimize
 from scipy.stats import poisson
 
 
@@ -214,6 +215,24 @@ def _normalize_team_name(
 
     return " ".join(
         value.casefold().split()
+    )
+
+
+def _team_words(
+    name: Any,
+) -> set:
+    """Accent-free lowercase words of a team name ("Atlético" -> "atletico")."""
+
+    value = unicodedata.normalize(
+        "NFKD",
+        str(name or ""),
+    ).encode("ascii", "ignore").decode().casefold()
+
+    return set(
+        "".join(
+            ch if ch.isalnum() else " "
+            for ch in value
+        ).split()
     )
 
 
@@ -904,6 +923,35 @@ def resolve_team(
                 alias_normalized
             ]
 
+    # --------------------------------------------------------------
+    # Whole-word containment (NOT fuzzy similarity):
+    #
+    #   "Napoli" -> "SSC Napoli" only if exactly ONE trained team
+    #   contains every word typed. Ambiguous input is rejected with
+    #   the candidates instead of silently becoming a cold start.
+    # --------------------------------------------------------------
+
+    typed_words = _team_words(team_name)
+
+    if typed_words:
+
+        containing = [
+            name
+            for name in available_teams
+            if typed_words <= _team_words(name)
+        ]
+
+        if len(containing) == 1:
+
+            return containing[0]
+
+        if len(containing) > 1:
+
+            raise ValueError(
+                f"❌ Team '{team_name}' ina utata. "
+                f"Chagua moja: {sorted(containing)}"
+            )
+
     if allow_cold_start:
         return str(team_name).strip()
 
@@ -1323,6 +1371,114 @@ def _score_matrix(
 
 
 # ======================================================================
+# MARKET ANCHOR
+#
+# Walk-forward backtest (ml_research/REPORT.md, 11,947 matches 2022-26):
+# de-vigged market odds beat the Poisson model on every league
+# (1X2 log loss 0.984 vs 1.004). When odds are available we therefore
+# find the (home_xg, away_xg) whose score matrix reproduces the market,
+# and derive EVERY market (BTTS, correct score, team goals ...) from it,
+# so all markets stay mutually consistent.
+# ======================================================================
+
+# 1X2 fit tolerance. On 1,500 real matches (2024-26) the 99th percentile
+# 1X2 RMSE was 0.022; anchored log loss 0.9792 vs raw market 0.9785.
+MARKET_FIT_MAX_RMSE = 0.03
+MARKET_XG_BOUNDS = (0.05, 8.0)
+
+
+def _markets_from_matrix(
+    matrix: np.ndarray,
+) -> Tuple[float, float, float, float]:
+
+    i, j = np.indices(matrix.shape)
+
+    return (
+        float(matrix[i > j].sum()),
+        float(matrix[i == j].sum()),
+        float(matrix[i < j].sum()),
+        float(matrix[(i + j) >= 3].sum()),
+    )
+
+
+def implied_xg_from_market(
+    p_home: float,
+    p_draw: float,
+    p_away: float,
+    p_over_2_5: Optional[float] = None,
+    start: Tuple[float, float] = (1.4, 1.1),
+) -> Tuple[float, float, Dict[str, Any]]:
+    """
+    Least-squares fit of independent-Poisson rates to de-vigged market
+    probabilities (1X2 and, when available, Over 2.5).
+    """
+
+    target = np.array(
+        [
+            _require_finite_float(p_home, "p_home"),
+            _require_finite_float(p_draw, "p_draw"),
+            _require_finite_float(p_away, "p_away"),
+        ],
+        dtype=float,
+    )
+
+    if (target <= 0).any() or (target >= 1).any():
+        raise ValueError("❌ Market 1X2 probabilities must be in (0, 1).")
+
+    target = target / target.sum()
+
+    over_target = None
+    if p_over_2_5 is not None:
+        over_target = _require_finite_float(p_over_2_5, "p_over_2_5")
+        if not 0.0 < over_target < 1.0:
+            raise ValueError("❌ Market Over 2.5 probability must be in (0, 1).")
+
+    lo, hi = MARKET_XG_BOUNDS
+    log_lo, log_hi = np.log(lo), np.log(hi)
+
+    def markets_at(x):
+        # No clipping inside the objective (flat regions stall
+        # Nelder-Mead); out-of-range points are penalised instead.
+        xc = np.clip(x, log_lo, log_hi)
+        return _markets_from_matrix(_score_matrix(float(np.exp(xc[0])), float(np.exp(xc[1]))))
+
+    def objective(x):
+        ph, pd_, pa, po = markets_at(x)
+        err = (ph - target[0]) ** 2 + (pd_ - target[1]) ** 2 + (pa - target[2]) ** 2
+        if over_target is not None:
+            err += (po - over_target) ** 2
+        outside = np.sum(np.maximum(0.0, x - log_hi) ** 2 + np.maximum(0.0, log_lo - x) ** 2)
+        return float(err + 10.0 * outside)
+
+    x0 = np.log(np.clip(np.asarray(start, dtype=float), lo, hi))
+    fit = minimize(
+        objective,
+        x0,
+        method="Nelder-Mead",
+        options={"xatol": 1e-7, "fatol": 1e-14, "maxiter": 800},
+    )
+
+    xf = np.clip(fit.x, log_lo, log_hi)
+    home_xg, away_xg = float(np.exp(xf[0])), float(np.exp(xf[1]))
+    ph, pd_, pa, po = markets_at(xf)
+    rmse = float(np.sqrt(np.mean((np.array([ph, pd_, pa]) - target) ** 2)))
+
+    return home_xg, away_xg, {
+        "rmse": rmse,
+        "over_2_5_error": (
+            None if over_target is None else float(po - over_target)
+        ),
+        "targets": {
+            "home": float(target[0]),
+            "draw": float(target[1]),
+            "away": float(target[2]),
+            "over_2_5": over_target,
+        },
+        "converged": bool(fit.success),
+    }
+
+
+# ======================================================================
 # ELO
 # ======================================================================
 
@@ -1394,6 +1550,7 @@ def _predict_from_resolved_teams(
     away_team: str,
     elo_scaled: float,
     neutral_venue: bool = False,
+    xg_override: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, Any]:
 
     artifact = load_models()
@@ -1402,13 +1559,23 @@ def _predict_from_resolved_teams(
         "leagues"
     ][competition]
 
-    home_xg, away_xg = _exact_xg(
-        state=state,
-        home_team=home_team,
-        away_team=away_team,
-        elo_scaled=elo_scaled,
-        neutral_venue=neutral_venue,
-    )
+    if xg_override is None:
+
+        home_xg, away_xg = _exact_xg(
+            state=state,
+            home_team=home_team,
+            away_team=away_team,
+            elo_scaled=elo_scaled,
+            neutral_venue=neutral_venue,
+        )
+
+    else:
+
+        home_xg = _require_finite_float(xg_override[0], "home_xg")
+        away_xg = _require_finite_float(xg_override[1], "away_xg")
+
+        if home_xg <= 0 or away_xg <= 0:
+            raise ValueError("❌ xg_override must be positive.")
 
     matrix = _score_matrix(
         home_xg,
@@ -1917,7 +2084,15 @@ def predict_fixture(
     *,
     elo_scaled: Optional[float] = None,
     neutral_venue: Optional[bool] = None,
+    market_probabilities: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
+    """
+    market_probabilities (optional): de-vigged market probabilities
+        {"home", "draw", "away", "over_2_5" (optional), "provider", "updated_at"}.
+    When given and consistent, every market is derived from market-implied
+    xG (result["probability_source"]["type"] == "market"); otherwise the
+    Poisson model is used ("model"). Odds are never invented.
+    """
 
     if not league_code:
 
@@ -2028,13 +2203,77 @@ def predict_fixture(
             "explicit_pre_match_elo_scaled"
         )
 
+    model_home_xg, model_away_xg = _exact_xg(
+        state=state,
+        home_team=matched_home,
+        away_team=matched_away,
+        elo_scaled=elo_value,
+        neutral_venue=neutral_venue_applied,
+    )
+
+    probability_source: Dict[str, Any] = {
+        "type": "model",
+        "model_xg": {
+            "home": round(model_home_xg, 4),
+            "away": round(model_away_xg, 4),
+        },
+        "market": None,
+    }
+    xg_override = None
+
+    if market_probabilities:
+
+        try:
+
+            market_home_xg, market_away_xg, fit = implied_xg_from_market(
+                market_probabilities["home"],
+                market_probabilities["draw"],
+                market_probabilities["away"],
+                market_probabilities.get("over_2_5"),
+                start=(model_home_xg, model_away_xg),
+            )
+
+            if fit["rmse"] <= MARKET_FIT_MAX_RMSE:
+
+                xg_override = (market_home_xg, market_away_xg)
+                probability_source.update({
+                    "type": "market",
+                    "market_xg": {
+                        "home": round(market_home_xg, 4),
+                        "away": round(market_away_xg, 4),
+                    },
+                    "market": {
+                        "provider": market_probabilities.get("provider"),
+                        "updated_at": market_probabilities.get("updated_at"),
+                        "fair_probabilities": fit["targets"],
+                        "fit_rmse": round(fit["rmse"], 6),
+                    },
+                })
+
+            else:
+
+                probability_source["market_rejected"] = (
+                    f"fit_rmse={fit['rmse']:.4f} > {MARKET_FIT_MAX_RMSE}"
+                )
+
+        except (KeyError, TypeError, ValueError, FloatingPointError) as exc:
+
+            logger.warning(
+                "Market anchor skipped for %s vs %s: %s",
+                matched_home, matched_away, exc,
+            )
+            probability_source["market_rejected"] = str(exc)
+
     result = _predict_from_resolved_teams(
         competition=competition,
         home_team=matched_home,
         away_team=matched_away,
         elo_scaled=elo_value,
         neutral_venue=neutral_venue_applied,
+        xg_override=xg_override,
     )
+
+    result["probability_source"] = probability_source
 
     result["fixture"]["neutral_venue"] = neutral_venue
     result["fixture"]["neutral_venue_applied"] = neutral_venue_applied

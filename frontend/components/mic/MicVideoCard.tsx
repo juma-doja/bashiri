@@ -45,7 +45,7 @@ export function MicVideoCard({ reaction, onDelete }: MicVideoCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.9 }}
-      className="bg-gradient-to-br from-gray-900 to-black rounded-3xl overflow-hidden border border-white/10"
+      className="bg-gradient-to-br from-[var(--surface-1)] to-[var(--surface-1)] rounded-3xl overflow-hidden border border-[var(--border-1)]"
     >
       {/* Video Preview */}
       <div className="relative aspect-video bg-black">
@@ -58,8 +58,8 @@ export function MicVideoCard({ reaction, onDelete }: MicVideoCardProps) {
             controls={isPlaying}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
-            <Play size={48} className="text-white/30" />
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[var(--surface-1)] to-[var(--surface-1)]">
+            <Play size={48} className="text-[var(--text-3)]" />
           </div>
         )}
         
@@ -70,7 +70,7 @@ export function MicVideoCard({ reaction, onDelete }: MicVideoCardProps) {
 
         {/* Duration Badge */}
         <div className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-sm">
-          <span className="text-xs font-bold text-white">
+          <span className="text-xs font-bold text-[var(--text-1)]">
             {reaction.duration_seconds}s
           </span>
         </div>
@@ -80,12 +80,12 @@ export function MicVideoCard({ reaction, onDelete }: MicVideoCardProps) {
       <div className="p-4">
         {/* Match Info */}
         <div className="flex items-center gap-2 mb-3">
-          <Calendar size={16} className="text-white/50" />
-          <span className="text-sm text-white/70">
+          <Calendar size={16} className="text-[var(--text-3)]" />
+          <span className="text-sm text-[var(--text-2)]">
             Match #{reaction.match}
           </span>
-          <span className="text-white/30">•</span>
-          <span className="text-sm text-white/50">
+          <span className="text-[var(--text-3)]">•</span>
+          <span className="text-sm text-[var(--text-3)]">
             {formatDate(reaction.created_at)}
           </span>
         </div>
@@ -94,11 +94,11 @@ export function MicVideoCard({ reaction, onDelete }: MicVideoCardProps) {
         <div className="flex items-center gap-4 mb-4">
           <div className="flex items-center gap-1.5">
             <Heart size={16} className="text-red-500" />
-            <span className="text-sm font-bold text-white">{reaction.vote_count}</span>
+            <span className="text-sm font-bold text-[var(--text-1)]">{reaction.vote_count}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Eye size={16} className="text-blue-400" />
-            <span className="text-sm text-white/70">Views</span>
+            <Eye size={16} className="text-[var(--brand-blue-strong)]" />
+            <span className="text-sm text-[var(--text-2)]">Views</span>
           </div>
         </div>
 
@@ -106,7 +106,7 @@ export function MicVideoCard({ reaction, onDelete }: MicVideoCardProps) {
         <div className="flex gap-2">
           <button
             onClick={() => setShowDeleteConfirm(true)}
-            className="flex-1 py-3 rounded-xl flex items-center justify-center gap-2 font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+            className="flex-1 py-3 rounded-xl flex items-center justify-center gap-2 font-medium bg-[var(--status-danger-soft)] text-[var(--status-danger)] hover:bg-[var(--status-danger-soft)] transition-colors"
           >
             <Trash2 size={18} />
             <span>Futa</span>

@@ -188,7 +188,7 @@ export function FeedContainer({ externalRefreshKey }: { externalRefreshKey?: num
             className="w-full rounded-2xl px-6 py-4 text-sm font-bold transition-all duration-300 shadow-lg hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)] focus:ring-offset-2 focus:ring-offset-[var(--background)]"
             style={{
               background: "linear-gradient(135deg, rgba(212,175,55,0.12), rgba(207,175,123,0.06))",
-              border: "1px solid rgba(212,175,55,0.2)",
+              border: "1px solid var(--border-gold)",
               color: "var(--text-primary)",
               touchAction: "manipulation"
             }}
@@ -212,7 +212,7 @@ export function FeedContainer({ externalRefreshKey }: { externalRefreshKey?: num
           className="w-full rounded-2xl px-6 py-4 text-sm font-bold transition-all duration-300 shadow-lg hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)] focus:ring-offset-2 focus:ring-offset-[var(--background)]"
           style={{
             background: "linear-gradient(135deg, rgba(212,175,55,0.12), rgba(207,175,123,0.06))",
-            border: "1px solid rgba(212,175,55,0.2)",
+            border: "1px solid var(--border-gold)",
             color: "var(--text-primary)",
             touchAction: "manipulation"
           }}
@@ -228,8 +228,8 @@ export function FeedContainer({ externalRefreshKey }: { externalRefreshKey?: num
       </div>
       <div ref={loadMoreRef} className="h-4" />
       {feedError ? (
-        <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 py-8 text-center">
-          <p className="text-sm text-red-300">{feedError}</p>
+        <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-[var(--status-danger)] bg-[var(--status-danger-soft)] py-8 text-center">
+          <p className="text-sm text-[var(--status-danger)]">{feedError}</p>
           <button
             type="button"
             onClick={() => { void loadAllCards(true); }}
@@ -241,7 +241,7 @@ export function FeedContainer({ externalRefreshKey }: { externalRefreshKey?: num
         </div>
       ) : allLoaded && cards.length > 0 && (
         <div className="mt-8 text-center">
-          <p className="text-xs text-white/40">Imeisha matokeo yote</p>
+          <p className="text-xs text-[var(--text-3)]">Imeisha matokeo yote</p>
         </div>
       )}
       {showTutorial && <PredictionTutorial onClose={() => setShowTutorial(false)} />}

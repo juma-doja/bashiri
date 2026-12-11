@@ -57,7 +57,7 @@ export function DebateCard({ cardId, data }: { cardId: number; data: any }) {
   return (
     <div className="rounded-3xl p-5 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg" style={{ 
       background: "linear-gradient(135deg, rgba(212,175,55,0.08), rgba(207,175,123,0.04), var(--surface))", 
-      border: "1px solid rgba(212,175,55,0.15)",
+      border: "1px solid var(--border-gold)",
       boxShadow: "0 4px 24px rgba(0,0,0,0.12), 0 0 1px rgba(212,175,55,0.1)"
     }}>
       <div className="flex items-center gap-2 mb-4">
@@ -65,9 +65,9 @@ export function DebateCard({ cardId, data }: { cardId: number; data: any }) {
           animate={{ rotate: [-5, 5, -5] }}
           transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
         >
-          <Flame size={14} style={{ color: "var(--brand-accent)" }} />
+          <Flame size={14} style={{ color: "var(--brand-gold-text)" }} />
         </motion.div>
-        <span className="text-xs font-medium uppercase tracking-wider" style={{ color: "var(--brand-accent)" }}>Debate</span>
+        <span className="text-xs font-medium uppercase tracking-wider" style={{ color: "var(--brand-gold-text)" }}>Debate</span>
         {!isClosed && <span className="ml-auto text-[10px]" style={{ color: "var(--text-secondary)" }}>Closes in {countdown}</span>}
       </div>
 
@@ -86,9 +86,9 @@ export function DebateCard({ cardId, data }: { cardId: number; data: any }) {
           
           // Different hover colors for each option
           const hoverColors = [
-            "rgba(239, 68, 68, 0.08)",  // Danger for first option
+            "var(--status-danger-soft)",  // Danger for first option
             "rgba(212, 175, 55, 0.08)",  // Brand accent for second option
-            "rgba(245, 158, 11, 0.08)",  // Warning for third option
+            "var(--status-warning-soft)",  // Warning for third option
           ];
           const hoverColor = hoverColors[idx % hoverColors.length];
           
@@ -119,7 +119,7 @@ export function DebateCard({ cardId, data }: { cardId: number; data: any }) {
                 <span className="text-sm font-medium" style={{ color: isResult ? "var(--success)" : "var(--text-primary)" }}>
                   {opt} {isResult && "✅"}
                 </span>
-                {showResults && total > 0 && <span className="text-xs font-medium" style={{ color: "var(--brand-accent)" }}>{Math.round(pct * 100)}%</span>}
+                {showResults && total > 0 && <span className="text-xs font-medium" style={{ color: "var(--brand-gold-text)" }}>{Math.round(pct * 100)}%</span>}
               </div>
               {showResults && total > 0 && <ProgressBar value={pct} color="var(--brand-accent)" />}
             </button>

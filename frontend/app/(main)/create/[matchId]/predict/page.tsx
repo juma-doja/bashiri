@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { MarketRow } from "@/components/predictions/MarketRow";
 import { TopPickCard } from "@/components/predictions/TopPickCard";
 import { ConfidenceLegend } from "@/components/predictions/ConfidenceLegend";
+import { ProbabilitySourceBadge } from "@/components/predictions/ProbabilitySourceBadge";
 import { SubscriptionSheet } from "@/components/predictions/SubscriptionSheet";
 import { Spinner } from "@/components/ui/Spinner";
 import { FootballFieldLoader } from "@/components/ui/Skeleton";
@@ -148,14 +149,14 @@ export default function PredictDashboardPage() {
           <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)]">
             <ArrowLeft size={20} />
           </button>
-          <h1 className="text-xl font-black text-[var(--text-1)]">Prediction</h1>
+          <h1 className="text-xl font-black text-[var(--brand-blue-strong)]">Prediction</h1>
         </div>
         
         <div className="mx-auto max-w-xl rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-6 text-center shadow-[var(--shadow-surface)]">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-orange-soft)]">
             <Trophy size={32} className="text-[var(--brand-orange-strong)]" />
           </div>
-          <h2 className="mb-3 text-lg font-bold text-[var(--text-1)]">
+          <h2 className="mb-3 text-lg font-bold text-[var(--brand-blue-strong)]">
             AI Prediction Haipatikani
           </h2>
           <p className="mb-6 text-sm text-[var(--text-2)]">
@@ -199,7 +200,7 @@ export default function PredictDashboardPage() {
               <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)]">
                 <ArrowLeft size={20} />
               </button>
-              <h1 className="min-w-0 truncate text-xl font-black text-[var(--text-1)]">
+              <h1 className="min-w-0 truncate text-xl font-black text-[var(--brand-blue-strong)]">
                 {dashboard.match.home_team.name} vs {dashboard.match.away_team.name}
               </h1>
             </div>
@@ -224,6 +225,7 @@ export default function PredictDashboardPage() {
           </div>
         )}
         <TopPickCard topPick={dashboard.top_pick} onLockedClick={() => setShowSub(true)} />
+        <ProbabilitySourceBadge source={dashboard.probability_source} />
 
         {/* Multi-selection controls */}
         <div className="flex items-center justify-between mb-4">
@@ -265,7 +267,7 @@ export default function PredictDashboardPage() {
         {/* HOME TEAM SECTION */}
         <div className="mb-8">
           <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-[var(--border-2)] pb-3">
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--text-1)]">HOME</h2>
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--brand-blue-strong)]">HOME</h2>
             <Image
               src={dashboard.match.home_team.crest_url} 
               alt={dashboard.match.home_team.name}
@@ -298,7 +300,7 @@ export default function PredictDashboardPage() {
         {/* AWAY TEAM SECTION */}
         <div className="mb-8">
           <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-[var(--border-2)] pb-3">
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--text-1)]">AWAY TEAM</h2>
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--brand-blue-strong)]">AWAY TEAM</h2>
             <Image
               src={dashboard.match.away_team.crest_url} 
               alt={dashboard.match.away_team.name}
@@ -331,7 +333,7 @@ export default function PredictDashboardPage() {
         {/* FULL MATCH SECTION */}
         <div className="mb-8">
           <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-[var(--border-2)] pb-3">
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--text-1)]">FULL MATCH</h2>
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--brand-blue-strong)]">FULL MATCH</h2>
             <span className="text-sm font-bold text-[var(--text-3)]">
               Overall Markets
             </span>

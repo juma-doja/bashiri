@@ -29,11 +29,11 @@ export function AIWeeklyReport() {
     return (
       <div className="rounded-3xl p-5 animate-pulse" style={{
         background: "linear-gradient(135deg, rgba(212,175,55,0.08), rgba(207,175,123,0.04))",
-        border: "1px solid rgba(212,175,55,0.15)"
+        border: "1px solid var(--border-gold)"
       }}>
-        <div className="h-4 w-24 rounded mb-3" style={{ background: "rgba(212,175,55,0.2)" }} />
-        <div className="h-8 w-16 rounded mb-1" style={{ background: "rgba(255,255,255,0.1)" }} />
-        <div className="h-3 w-32 rounded" style={{ background: "rgba(255,255,255,0.05)" }} />
+        <div className="h-4 w-24 rounded mb-3" style={{ background: "var(--brand-highlight)" }} />
+        <div className="h-8 w-16 rounded mb-1" style={{ background: "var(--surface-2)" }} />
+        <div className="h-3 w-32 rounded" style={{ background: "var(--surface-1)" }} />
       </div>
     )
   }
@@ -50,22 +50,22 @@ export function AIWeeklyReport() {
       className="rounded-3xl p-5 transition-all duration-300 hover:shadow-lg cursor-pointer"
       style={{
         background: "linear-gradient(135deg, rgba(212,175,55,0.08), rgba(207,175,123,0.04))",
-        border: "1px solid rgba(212,175,55,0.15)",
+        border: "1px solid var(--border-gold)",
         boxShadow: "0 4px 24px rgba(0,0,0,0.12), 0 0 1px rgba(212,175,55,0.1)"
       }}
       onClick={() => window.location.href = '/high-confidence'}
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Sparkles size={16} style={{ color: "var(--brand-accent)" }} />
-          <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--brand-accent)" }}>
+          <Sparkles size={16} style={{ color: "var(--brand-gold-text)" }} />
+          <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--brand-gold-text)" }}>
             AI Weekly Report
           </span>
         </div>
         {(weekly.accuracy_percentage ?? 0) >= 70 && (
-          <div className="flex items-center gap-1 px-2 py-1 rounded-full" style={{ background: "rgba(76,175,80,0.2)", border: "1px solid rgba(76,175,80,0.3)" }}>
-            <Award size={10} className="text-green-400" />
-            <span className="text-[10px] font-bold text-green-400">Hot</span>
+          <div className="flex items-center gap-1 px-2 py-1 rounded-full" style={{ background: "var(--status-success-soft)", border: "1px solid rgba(76,175,80,0.3)" }}>
+            <Award size={10} className="text-[var(--status-success)]" />
+            <span className="text-[10px] font-bold text-[var(--status-success)]">Hot</span>
           </div>
         )}
       </div>
@@ -76,9 +76,9 @@ export function AIWeeklyReport() {
         </p>
         <div className="flex items-center gap-1 pb-1">
           {(weekly.accuracy_percentage ?? 0) >= 70 ? (
-            <TrendingUp size={16} className="text-green-400" />
+            <TrendingUp size={16} className="text-[var(--status-success)]" />
           ) : (
-            <Target size={16} className="text-white/50" />
+            <Target size={16} className="text-[var(--text-3)]" />
           )}
         </div>
       </div>
@@ -88,10 +88,10 @@ export function AIWeeklyReport() {
       </p>
 
       {weekly.high_confidence_accuracy && (
-        <div className="mt-3 pt-3 border-t border-white/10">
+        <div className="mt-3 pt-3 border-t border-[var(--border-1)]">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-white/50">High Confidence</span>
-            <span className="text-[10px] font-bold" style={{ color: "var(--brand-accent)" }}>
+            <span className="text-[10px] text-[var(--text-3)]">High Confidence</span>
+            <span className="text-[10px] font-bold" style={{ color: "var(--brand-gold-text)" }}>
               {weekly.high_confidence_accuracy}%
             </span>
           </div>

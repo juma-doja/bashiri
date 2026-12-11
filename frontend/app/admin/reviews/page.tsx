@@ -84,32 +84,32 @@ export default function AdminReviewsPage() {
         key={i}
         size={14}
         fill={i < rating ? "#D4AF37" : "none"}
-        style={{ color: i < rating ? "#D4AF37" : "rgba(255,255,255,0.3)" }}
+        style={{ color: i < rating ? "var(--brand-gold-text)" : "var(--text-3)" }}
       />
     ));
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#0a0a0a" }}>
-        <div className="text-white">Inapakia...</div>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--surface-1)" }}>
+        <div className="text-[var(--text-1)]">Inapakia...</div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-4" style={{ background: "#0a0a0a", minHeight: "100vh" }}>
+    <div className="max-w-6xl mx-auto p-4" style={{ background: "var(--surface-1)", minHeight: "100vh" }}>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
-          <h1 className="text-2xl font-black text-white">Reviews za Watumiaji</h1>
+          <h1 className="text-2xl font-black text-[var(--text-1)]">Reviews za Watumiaji</h1>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg" style={{ background: "rgba(56, 189, 248, 0.2)" }}>
-            <span className="text-sm font-bold" style={{ color: "#38BDF8" }}>{reviews.length}</span>
-            <span className="text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>Reviews</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg" style={{ background: "var(--brand-blue)" }}>
+            <span className="text-sm font-bold" style={{ color: "#fff" }}>{reviews.length}</span>
+            <span className="text-xs" style={{ color: "rgba(255,255,255,0.9)" }}>Reviews</span>
           </div>
         </div>
       </div>
@@ -120,9 +120,9 @@ export default function AdminReviewsPage() {
           onClick={() => setSelectionMode(!selectionMode)}
           className="text-sm font-bold px-3 py-1.5 rounded-lg transition-all"
           style={{
-            background: selectionMode ? "rgba(56, 189, 248, 0.2)" : "rgba(255,255,255,0.05)",
-            color: selectionMode ? "#38BDF8" : "rgba(255,255,255,0.6)",
-            border: selectionMode ? "1px solid #38BDF8" : "1px solid rgba(255,255,255,0.1)"
+            background: selectionMode ? "var(--brand-blue)" : "var(--surface-2)",
+            color: selectionMode ? "#fff" : "var(--text-2)",
+            border: selectionMode ? "1px solid #0369A1" : "1px solid var(--border-1)"
           }}
         >
           {selectionMode ? "Cancel Selection" : "Select Reviews"}
@@ -134,7 +134,7 @@ export default function AdminReviewsPage() {
             disabled={bulkDeleting}
             className="text-sm font-bold px-4 py-1.5 rounded-lg transition-all flex items-center gap-2"
             style={{
-              background: bulkDeleting ? "rgba(212, 175, 55, 0.1)" : "#D4AF37",
+              background: bulkDeleting ? "var(--brand-highlight)" : "#D4AF37",
               color: bulkDeleting ? "rgba(212, 175, 55, 0.5)" : "#000"
             }}
           >
@@ -149,9 +149,9 @@ export default function AdminReviewsPage() {
       </div>
 
       {reviews.length === 0 ? (
-        <div className="text-center py-12 rounded-2xl" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
-          <AlertTriangle size={48} style={{ color: "rgba(255,255,255,0.2)" }} />
-          <p className="text-sm mt-4" style={{ color: "rgba(255,255,255,0.4)" }}>
+        <div className="text-center py-12 rounded-2xl" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
+          <AlertTriangle size={48} style={{ color: "var(--text-3)" }} />
+          <p className="text-sm mt-4" style={{ color: "var(--text-3)" }}>
             Hakuna reviews bado
           </p>
         </div>
@@ -161,7 +161,7 @@ export default function AdminReviewsPage() {
             <div
               key={review.id}
               className={`rounded-2xl p-4 transition-all ${selectionMode ? 'cursor-pointer' : ''}`}
-              style={{ background: "#111111", border: selectedReviews.has(review.id) ? "1px solid #D4AF37" : "1px solid rgba(255,255,255,0.06)" }}
+              style={{ background: "var(--surface-1)", border: selectedReviews.has(review.id) ? "1px solid #D4AF37" : "1px solid var(--border-1)" }}
               onClick={() => selectionMode && toggleReviewSelection(review.id)}
             >
               <div className="flex items-start justify-between mb-3">
@@ -175,20 +175,20 @@ export default function AdminReviewsPage() {
                       className="mt-1"
                     >
                       {selectedReviews.has(review.id) ? (
-                        <CheckSquare size={20} style={{ color: "#D4AF37" }} />
+                        <CheckSquare size={20} style={{ color: "var(--brand-gold-text)" }} />
                       ) : (
-                        <Square size={20} style={{ color: "rgba(255,255,255,0.4)" }} />
+                        <Square size={20} style={{ color: "var(--text-3)" }} />
                       )}
                     </button>
                   )}
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-sm font-bold text-white">@{review.username}</span>
+                      <span className="text-sm font-bold text-[var(--text-1)]">@{review.username}</span>
                       <div className="flex gap-0.5">
                         {renderStars(review.rating)}
                       </div>
                     </div>
-                    <p className="text-sm" style={{ color: "rgba(255,255,255,0.7)" }}>
+                    <p className="text-sm" style={{ color: "var(--text-2)" }}>
                       {review.review_text}
                     </p>
                   </div>
@@ -200,17 +200,17 @@ export default function AdminReviewsPage() {
                       handleDelete(review.id);
                     }}
                     disabled={deletingId === review.id}
-                    className="ml-4 w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-red-500/20 disabled:opacity-50"
+                    className="ml-4 w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-[var(--status-danger-soft)] disabled:opacity-50"
                   >
                     {deletingId === review.id ? (
-                      <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                      <div className="w-4 h-4 rounded-full border-2 border-[var(--border-1)] border-t-white animate-spin" />
                     ) : (
-                      <Trash2 size={16} style={{ color: "rgba(255,255,255,0.4)" }} />
+                      <Trash2 size={16} style={{ color: "var(--text-3)" }} />
                     )}
                   </button>
                 )}
               </div>
-              <div className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+              <div className="text-xs" style={{ color: "var(--text-3)" }}>
                 {new Date(review.created_at).toLocaleDateString('sw-TZ', {
                   year: 'numeric',
                   month: 'short',

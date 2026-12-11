@@ -78,23 +78,23 @@ export default function TipsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pb-32 text-white">
+    <div className="min-h-screen bg-[var(--surface-0)] pb-32 text-[var(--text-1)]">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Header */}
         <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
             <button
               onClick={() => router.back()}
-              className="p-2.5 hover:bg-white/10 rounded-xl transition-all duration-200"
-              style={{ border: '1px solid rgba(212,175,55,0.2)' }}
+              className="p-2.5 hover:bg-[var(--surface-2)] rounded-xl transition-all duration-200"
+              style={{ border: '1px solid var(--border-gold)' }}
             >
-              <ArrowLeft size={20} className="text-[#D4AF37]" />
+              <ArrowLeft size={20} className="text-[var(--brand-gold-text)]" />
             </button>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+              <h1 className="text-2xl sm:text-3xl font-bold text-[var(--brand-blue-strong)] mb-1" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
                 Tips Marketplace
               </h1>
-              <p className="text-sm sm:text-base text-white/60" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+              <p className="text-sm sm:text-base text-[var(--text-2)]" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
                 Discover predictions from verified tipsters
               </p>
             </div>
@@ -104,7 +104,7 @@ export default function TipsPage() {
             <button
               onClick={() => router.push('/tips/tip-stars')}
               className="flex items-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition-all duration-200"
-              style={{ background: 'rgba(212,175,55,0.12)', border: '1px solid rgba(212,175,55,0.3)', color: '#D4AF37' }}
+              style={{ background: 'var(--brand-highlight)', border: '1px solid var(--border-gold)', color: 'var(--brand-charcoal)' }}
             >
               <Star size={18} />
               <span className="hidden sm:inline">Tip Stars</span>
@@ -113,9 +113,9 @@ export default function TipsPage() {
               onClick={() => setShowFilters(!showFilters)}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all duration-200"
               style={{
-                background: showFilters ? 'rgba(212,175,55,0.15)' : 'rgba(255,255,255,0.05)',
-                border: showFilters ? '1px solid #D4AF37' : '1px solid rgba(255,255,255,0.1)',
-                color: showFilters ? '#D4AF37' : 'rgba(255,255,255,0.7)'
+                background: showFilters ? 'var(--brand-highlight)' : 'var(--surface-2)',
+                border: showFilters ? '1px solid #D4AF37' : '1px solid var(--border-1)',
+                color: showFilters ? 'var(--brand-gold-text)' : 'var(--text-2)'
               }}
             >
               <Filter size={18} />
@@ -160,9 +160,9 @@ export default function TipsPage() {
                   style={{
                     background: activeTab === tab.key
                       ? 'linear-gradient(135deg, #D4AF37 0%, #CFAF7B 100%)'
-                      : 'rgba(255,255,255,0.05)',
-                    color: activeTab === tab.key ? '#0a0a0a' : 'rgba(255,255,255,0.7)',
-                    border: activeTab === tab.key ? '1px solid #D4AF37' : '1px solid rgba(255,255,255,0.1)'
+                      : 'var(--surface-2)',
+                    color: activeTab === tab.key ? '#0a0a0a' : 'var(--text-2)',
+                    border: activeTab === tab.key ? '1px solid #D4AF37' : '1px solid var(--border-1)'
                   }}
                 >
                   {TabIcon && <TabIcon size={16} />}
@@ -181,9 +181,9 @@ export default function TipsPage() {
                 style={{
                   background: showMoreTabs
                     ? 'linear-gradient(135deg, #D4AF37 0%, #CFAF7B 100%)'
-                    : 'rgba(255,255,255,0.05)',
-                  color: showMoreTabs ? '#0a0a0a' : 'rgba(255,255,255,0.7)',
-                  border: showMoreTabs ? '1px solid #D4AF37' : '1px solid rgba(255,255,255,0.1)'
+                    : 'var(--surface-2)',
+                  color: showMoreTabs ? '#0a0a0a' : 'var(--text-2)',
+                  border: showMoreTabs ? '1px solid #D4AF37' : '1px solid var(--border-1)'
                 }}
               >
                 <Filter size={16} />
@@ -192,7 +192,7 @@ export default function TipsPage() {
               </button>
 
               {showMoreTabs && (
-                <div className="absolute top-full left-0 mt-2 w-48 rounded-xl z-10" style={{ background: '#111111', border: '1px solid rgba(212,175,55,0.3)' }}>
+                <div className="absolute top-full left-0 mt-2 w-48 rounded-xl z-10" style={{ background: '#111111', border: '1px solid var(--border-gold)' }}>
                   {[
                     { key: 'ai_aligned', label: 'AI Aligned', icon: Brain },
                     { key: 'hot_form', label: 'Hot Form', icon: Flame },
@@ -208,8 +208,8 @@ export default function TipsPage() {
                         }}
                         className="w-full flex items-center gap-3 px-4 py-3 text-left transition-all hover:scale-[1.02]"
                         style={{
-                          background: activeTab === tab.key ? 'rgba(212,175,55,0.15)' : 'transparent',
-                          color: activeTab === tab.key ? '#D4AF37' : 'rgba(255,255,255,0.7)'
+                          background: activeTab === tab.key ? 'var(--brand-highlight)' : 'transparent',
+                          color: activeTab === tab.key ? 'var(--brand-gold-text)' : 'var(--text-2)'
                         }}
                       >
                         {TabIcon && <TabIcon size={16} />}
@@ -225,7 +225,7 @@ export default function TipsPage() {
 
         {/* Filters Panel */}
         {showFilters && (
-          <div className="mb-6 rounded-[24px] border border-[#D4AF37]/20 bg-[#111218]/85 p-4 shadow-[0_12px_30px_rgba(0,0,0,0.22)] sm:p-5">
+          <div className="mb-6 rounded-[24px] border border-[var(--border-gold)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)] sm:p-5">
             <TipFilter />
           </div>
         )}
@@ -235,30 +235,30 @@ export default function TipsPage() {
           <div className="mb-3 flex items-center justify-between gap-3">
             <button
               onClick={() => setShowLeaderboard(!showLeaderboard)}
-              className="flex w-full items-center justify-between rounded-[22px] border border-[#D4AF37]/20 bg-[#111218]/80 p-3 transition-all duration-200 hover:scale-[1.01] sm:p-4"
+              className="flex w-full items-center justify-between rounded-[22px] border border-[var(--border-gold)] bg-[var(--surface-1)] p-3 transition-all duration-200 hover:scale-[1.01] sm:p-4"
               style={{
-                background: 'rgba(255,255,255,0.035)',
-                border: '1px solid rgba(212,175,55,0.22)'
+                background: 'var(--surface-2)',
+                border: '1px solid var(--border-gold)'
               }}
             >
               <div className="flex items-center gap-2 sm:gap-3">
-                <div className="p-1.5 sm:p-2 rounded-lg" style={{ background: 'rgba(212,175,55,0.15)' }}>
-                  <Trophy size={16} className="text-[#D4AF37] sm:size-20" />
+                <div className="p-1.5 sm:p-2 rounded-lg" style={{ background: 'var(--brand-highlight)' }}>
+                  <Trophy size={16} className="text-[var(--brand-gold-text)] sm:size-20" />
                 </div>
                 <div className="text-left">
-                  <span className="text-sm sm:text-base font-bold text-white block">Top 50 Tipsters</span>
-                  <span className="text-[10px] sm:text-xs text-white/50 block">Professional ranking based on accuracy, tips count & streak</span>
+                  <span className="text-sm sm:text-base font-bold text-[var(--text-1)] block">Top 50 Tipsters</span>
+                  <span className="text-[10px] sm:text-xs text-[var(--text-3)] block">Professional ranking based on accuracy, tips count & streak</span>
                 </div>
               </div>
-              {showLeaderboard ? <ChevronUp size={20} className="text-[#D4AF37] sm:size-24" /> : <ChevronDown size={20} className="text-white/50 sm:size-24" />}
+              {showLeaderboard ? <ChevronUp size={20} className="text-[var(--brand-gold-text)] sm:size-24" /> : <ChevronDown size={20} className="text-[var(--text-3)] sm:size-24" />}
             </button>
             <button
               onClick={() => router.push('/tips/leaderboard')}
-              className="rounded-xl border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-3 py-2 text-xs font-semibold text-[#F5D98B] transition-all duration-200 hover:bg-[#D4AF37]/15 sm:text-sm"
+              className="rounded-xl border border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] px-3 py-2 text-xs font-semibold text-[var(--brand-on-primary)] transition-all duration-200 hover:bg-[var(--brand-blue-strong)] sm:text-sm"
               style={{
-                background: 'rgba(212,175,55,0.1)',
-                border: '1px solid rgba(212,175,55,0.3)',
-                color: '#D4AF37'
+                background: 'var(--brand-highlight)',
+                border: '1px solid var(--border-gold)',
+                color: 'var(--brand-gold-text)'
               }}
             >
               View Full
@@ -266,7 +266,7 @@ export default function TipsPage() {
           </div>
           
           {showLeaderboard && (
-            <div className="mt-4 rounded-[24px] border border-white/10 bg-[#0D0F13]/80 p-3 shadow-[0_12px_30px_rgba(0,0,0,0.22)] sm:p-4">
+            <div className="mt-4 rounded-[24px] border border-[var(--border-1)] bg-[var(--surface-1)] p-3 shadow-[var(--shadow-surface)] sm:p-4">
               <TipstersLeaderboard />
             </div>
           )}
@@ -274,8 +274,8 @@ export default function TipsPage() {
 
         {/* Error State */}
         {error && (
-          <div className="mb-6 p-4 rounded-xl" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)' }}>
-            <p className="text-sm text-red-200">{error}</p>
+          <div className="mb-6 p-4 rounded-xl" style={{ background: 'var(--status-danger-soft)', border: '1px solid rgba(239,68,68,0.3)' }}>
+            <p className="text-sm text-[var(--status-danger)]">{error}</p>
           </div>
         )}
 
@@ -289,15 +289,15 @@ export default function TipsPage() {
         {/* Tips Grid */}
         {!isLoading && tips.length > 0 && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between text-sm text-white/50">
+            <div className="flex items-center justify-between text-sm text-[var(--text-3)]">
               <span className="flex items-center gap-2">
-                <Target size={16} className="text-[#D4AF37]" />
+                <Target size={16} className="text-[var(--brand-gold-text)]" />
                 <span>{tips.length} tips found</span>
               </span>
               {activeTab !== 'all' && (
                 <button
                   onClick={() => handleTabChange('all')}
-                  className="text-[#D4AF37] hover:text-[#CFAF7B] transition-colors duration-200 font-semibold"
+                  className="text-[var(--brand-gold-text)] hover:text-[#CFAF7B] transition-colors duration-200 font-semibold"
                 >
                   Clear filter
                 </button>
@@ -318,13 +318,13 @@ export default function TipsPage() {
         {/* Empty State */}
         {!isLoading && tips.length === 0 && (
           <div className="text-center py-16 sm:py-20">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center mx-auto mb-6" style={{ background: 'rgba(212,175,55,0.1)', border: '1px solid rgba(212,175,55,0.2)' }}>
-              <Target size={40} className="text-[#D4AF37] sm:size-48" />
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center mx-auto mb-6" style={{ background: 'var(--brand-highlight)', border: '1px solid var(--border-gold)' }}>
+              <Target size={40} className="text-[var(--brand-gold-text)] sm:size-48" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white mb-2" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+            <h3 className="text-xl sm:text-2xl font-bold text-[var(--brand-blue-strong)] mb-2" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
               No tips found
             </h3>
-            <p className="text-sm sm:text-base text-white/50 mb-6 max-w-md mx-auto" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+            <p className="text-sm sm:text-base text-[var(--text-3)] mb-6 max-w-md mx-auto" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
               {activeTab === 'following' 
                 ? "You're not following any tipsters yet"
                 : activeTab === 'pending'

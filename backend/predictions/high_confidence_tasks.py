@@ -9,7 +9,7 @@ from django.db.models import Q
 from celery import shared_task
 
 from .models import Match, HighConfidenceSnapshot
-from .services import predict_fixture
+from .match_prediction import predict_match
 from feed.models import Card
 
 logger = logging.getLogger(__name__)
@@ -65,11 +65,8 @@ def generate_high_confidence_matches():
         try:
             # Get prediction - use the poisson_key from the league
             poisson_key = match.league.poisson_key
-            prediction = predict_fixture(
-                poisson_key,
-                match.home_team.name,
-                match.away_team.name,
-                neutral_venue=match.neutral_venue,
+            prediction = predict_match(
+                match,
             )
             
             # Check home/away win percentages - use match_result for leagues that don't have 1x2

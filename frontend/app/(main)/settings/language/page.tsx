@@ -27,8 +27,8 @@ export default function LanguageSettingsPage() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="px-5 pt-safe pt-6 pb-4 flex items-center gap-3">
-        <button onClick={() => router.back()} aria-label="Rudi nyuma"><ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} /></button>
-        <h1 className="text-xl font-black text-white">Lugha</h1>
+        <button onClick={() => router.back()} aria-label="Rudi nyuma"><ArrowLeft size={20} style={{ color: "var(--text-2)" }} /></button>
+        <h1 className="text-xl font-black text-[var(--brand-blue-strong)]">Lugha</h1>
       </div>
 
       <div className="px-4 space-y-2">
@@ -39,12 +39,12 @@ export default function LanguageSettingsPage() {
             disabled={saving}
             className="w-full rounded-2xl p-4 flex items-center justify-between"
             style={{
-              background: selected === lang.code ? "rgba(0,255,135,0.1)" : "#111111",
-              border: selected === lang.code ? "1px solid #00FF87" : "1px solid rgba(255,255,255,0.06)",
+              background: selected === lang.code ? "var(--status-success-soft)" : "var(--surface-1)",
+              border: selected === lang.code ? "1px solid var(--status-success)" : "1px solid var(--border-1)",
             }}
           >
-            <span className="text-sm font-bold text-white">{lang.label}</span>
-            {selected === lang.code && <Check size={16} style={{ color: "#00FF87" }} />}
+            <span className="text-sm font-bold text-[var(--text-1)]">{lang.label}</span>
+            {selected === lang.code && <Check size={16} style={{ color: "var(--status-success)" }} />}
           </button>
         ))}
       </div>

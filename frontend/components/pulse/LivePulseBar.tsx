@@ -31,7 +31,7 @@ export function LivePulseBar({ stats }: { stats: PulseSummary["stats"] }) {
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.4 }}
           className="text-xs font-bold flex items-center gap-1.5"
-          style={{ color: "#00FF87" }}
+          style={{ color: "var(--status-success)" }}
         >
           <span>{items[index].icon}</span>
           <span>{items[index].text}</span>

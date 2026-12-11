@@ -17,7 +17,7 @@ export const BashiriInput = forwardRef<HTMLInputElement, Props>(
     return (
       <div className="w-full">
         {label && (
-          <label className="text-xs mb-1.5 block font-medium" style={{ color: "var(--color-text-secondary)" }}>
+          <label className="text-xs mb-1.5 block font-medium" style={{ color: "var(--field-label, var(--color-text-secondary))" }}>
             {label}
           </label>
         )}
@@ -26,20 +26,21 @@ export const BashiriInput = forwardRef<HTMLInputElement, Props>(
             ref={ref}
             type={inputType}
             className={clsx(
-              "w-full rounded-2xl px-4 py-3.5 text-white text-base bg-[var(--glass-bg)] border border-[var(--color-gold)] outline-none",
-              error ? "border-[var(--danger)]" : "border-[var(--color-gold)] focus:border-[var(--color-gold)]",
+              "w-full rounded-2xl px-4 py-3.5 text-base border outline-none text-[var(--field-text,#fff)] bg-[var(--field-bg,var(--glass-bg))] focus:ring-2 focus:ring-[var(--field-focus,rgba(212,175,55,0.35))]",
+              error ? "border-[var(--field-border-error,var(--danger))]" : "border-[var(--field-border,var(--color-gold))]",
               (showPasswordToggle || showCalendarIcon) && "pr-12",
               className
             )}
-            style={{ backdropFilter: "blur(20px)", boxShadow: "0 0 20px rgba(245,166,35,0.12)" }}
+            style={{ backdropFilter: "blur(20px)", boxShadow: "var(--field-glow, 0 0 20px rgba(245,166,35,0.12))" }}
             {...rest}
           />
           {showPasswordToggle && type === "password" && (
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition-colors"
-              tabIndex={-1}
+              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-[var(--field-icon,rgba(255,255,255,0.5))] hover:text-[var(--field-icon-hover,#fff)] transition-colors"
+              aria-label={showPassword ? "Ficha password" : "Onyesha password"}
+              aria-pressed={showPassword}
             >
               {showPassword ? (
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -57,7 +58,7 @@ export const BashiriInput = forwardRef<HTMLInputElement, Props>(
             </button>
           )}
           {showCalendarIcon && type === "date" && (
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none">
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--field-icon,rgba(255,255,255,0.5))] pointer-events-none">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
                 <line x1="16" x2="16" y1="2" y2="6"/>
@@ -67,7 +68,7 @@ export const BashiriInput = forwardRef<HTMLInputElement, Props>(
             </div>
           )}
         </div>
-        {error && <p className="text-xs mt-1 text-bashiri-red">{error}</p>}
+        {error && <p role="alert" className="text-xs mt-1 text-[var(--field-invalid,var(--color-red))]">{error}</p>}
       </div>
     );
   }

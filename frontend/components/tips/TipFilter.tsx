@@ -52,29 +52,29 @@ export function TipFilter() {
       {/* Filter Toggle */}
       <button
         onClick={() => setShowFilters(!showFilters)}
-        className="w-full flex items-center justify-between px-4 py-3 bg-white/5 hover:bg-white/10 rounded-lg border border-white/10 transition"
+        className="w-full flex items-center justify-between px-4 py-3 bg-[var(--surface-1)] hover:bg-[var(--surface-2)] rounded-lg border border-[var(--border-1)] transition"
       >
-        <span className="text-sm font-bold text-white">
+        <span className="text-sm font-bold text-[var(--text-1)]">
           Filters {hasActiveFilters && `(${Object.values(filters).filter(Boolean).length})`}
         </span>
         <ChevronDown
           size={18}
-          className={`text-white/50 transition ${showFilters ? 'rotate-180' : ''}`}
+          className={`text-[var(--text-3)] transition ${showFilters ? 'rotate-180' : ''}`}
         />
       </button>
 
       {/* Filters Panel */}
       {showFilters && (
-        <div className="bg-white/5 rounded-lg p-4 space-y-4 border border-white/10">
+        <div className="bg-[var(--surface-1)] rounded-lg p-4 space-y-4 border border-[var(--border-1)]">
           {/* League Filter */}
           <div>
-            <label className="block text-xs font-bold text-white/70 mb-2 uppercase">
+            <label className="block text-xs font-bold text-[var(--text-2)] mb-2 uppercase">
               League
             </label>
             <select
               value={filters.league || ''}
               onChange={(e) => setFilters({ league: e.target.value || null })}
-              className="w-full bg-white/10 border border-white/20 rounded px-3 py-2 text-sm text-white"
+              className="w-full bg-[var(--surface-2)] border border-[var(--border-1)] rounded px-3 py-2 text-sm text-[var(--text-1)]"
             >
               <option value="">All Leagues</option>
               {LEAGUES.map((league) => (
@@ -87,13 +87,13 @@ export function TipFilter() {
 
           {/* Market Filter */}
           <div>
-            <label className="block text-xs font-bold text-white/70 mb-2 uppercase">
+            <label className="block text-xs font-bold text-[var(--text-2)] mb-2 uppercase">
               Market
             </label>
             <select
               value={filters.market || ''}
               onChange={(e) => setFilters({ market: e.target.value || null })}
-              className="w-full bg-white/10 border border-white/20 rounded px-3 py-2 text-sm text-white"
+              className="w-full bg-[var(--surface-2)] border border-[var(--border-1)] rounded px-3 py-2 text-sm text-[var(--text-1)]"
             >
               <option value="">All Markets</option>
               {MARKETS.map((market) => (
@@ -106,13 +106,13 @@ export function TipFilter() {
 
           {/* Sort */}
           <div>
-            <label className="block text-xs font-bold text-white/70 mb-2 uppercase">
+            <label className="block text-xs font-bold text-[var(--text-2)] mb-2 uppercase">
               Sort
             </label>
             <select
               value={filters.sort || '-created_at'}
               onChange={(e) => setFilters({ sort: e.target.value })}
-              className="w-full bg-white/10 border border-white/20 rounded px-3 py-2 text-sm text-white"
+              className="w-full bg-[var(--surface-2)] border border-[var(--border-1)] rounded px-3 py-2 text-sm text-[var(--text-1)]"
             >
               {SORTS.map((sort) => (
                 <option key={sort.key} value={sort.key}>
@@ -126,7 +126,7 @@ export function TipFilter() {
           {hasActiveFilters && (
             <button
               onClick={resetFilters}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/15 rounded text-sm font-bold text-white transition"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[var(--surface-2)] hover:bg-[var(--surface-2)] rounded text-sm font-bold text-[var(--text-1)] transition"
             >
               <X size={14} />
               Clear Filters

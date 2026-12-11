@@ -10,8 +10,16 @@ interface WebSocketMessage {
 
 type MessageHandler = (message: WebSocketMessage) => void
 
+// Sockets live on the Django/ASGI backend, not on the Next.js host
+// (localhost:8000 in dev, the Railway API in production).
+const WS_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api')
+  .replace('http://', 'ws://')
+  .replace('https://', 'wss://')
+  .replace(/\/api\/?$/, '')
+
 export function useWebSocket(url: string) {
   const { user } = useAuthStore()
+  const access = useAuthStore((s) => s.access)
   const ws = useRef<WebSocket | null>(null)
   const [isConnected, setIsConnected] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -21,9 +29,9 @@ export function useWebSocket(url: string) {
   useEffect(() => {
     if (!user) return
 
-    // Build WebSocket URL
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const wsUrl = `${protocol}//${window.location.host}${url}`
+    // Build WebSocket URL (backend host + JWT, same as the match room socket)
+    const sep = url.includes('?') ? '&' : '?'
+    const wsUrl = `${WS_BASE_URL}${url}${access ? `${sep}token=${access}` : ''}`
 
     try {
       ws.current = new WebSocket(wsUrl)
@@ -64,7 +72,7 @@ export function useWebSocket(url: string) {
       console.warn('Failed to create WebSocket - real-time features disabled')
       setError(null) // Don't show error to user
     }
-  }, [user, url])
+  }, [user, url, access])
 
   // Subscribe to message type
   const subscribe = useCallback((messageType: string, handler: MessageHandler) => {

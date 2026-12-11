@@ -76,9 +76,9 @@ export default function AdminDebatesPage() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
-          <h1 className="text-2xl font-black text-white">Debate Cards</h1>
+          <h1 className="text-2xl font-black text-[var(--text-1)]">Debate Cards</h1>
         </div>
         <BashiriButton size="md" onClick={() => setShowForm(!showForm)}>
           {showForm ? <X size={16} /> : <Plus size={16} />} {showForm ? "Funga" : "Tengeneza Debate"}
@@ -86,24 +86,24 @@ export default function AdminDebatesPage() {
       </div>
 
       {showForm && (
-        <div className="rounded-2xl p-6 mb-6 space-y-4 max-w-lg w-full" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="rounded-2xl p-6 mb-6 space-y-4 max-w-lg w-full" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
           <input
-            className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+            className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
             placeholder="Swali la Debate (mfano: Je Yanga ataingia makundi ya CAF?)"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
           />
           <input
-            className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+            className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
             placeholder="Options, tenganisha kwa comma (YES,NO)"
             value={options}
             onChange={(e) => setOptions(e.target.value)}
           />
           <div>
-            <label className="text-xs mb-1 block" style={{ color: "rgba(255,255,255,0.5)" }}>Inafunga baada ya (masaa)</label>
+            <label className="text-xs mb-1 block" style={{ color: "var(--text-3)" }}>Inafunga baada ya (masaa)</label>
             <input
               type="number"
-              className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+              className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
               value={closesInHours}
               onChange={(e) => setClosesInHours(Number(e.target.value))}
             />
@@ -114,16 +114,16 @@ export default function AdminDebatesPage() {
 
       <div className="space-y-3">
         {debates.map((d: any) => (
-          <div key={d.id} className="rounded-2xl p-5" style={{ background: "#111111", border: "1px solid rgba(255,71,87,0.15)" }}>
+          <div key={d.id} className="rounded-2xl p-5" style={{ background: "var(--surface-1)", border: "1px solid var(--status-danger)" }}>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-sm font-bold text-white">{d.data.question}</p>
+              <p className="text-sm font-bold text-[var(--text-1)]">{d.data.question}</p>
               <div className="flex items-center gap-2">
                 {d.data.is_closed ? (
-                  <span className="text-xs font-bold px-2 py-1 rounded-full" style={{ background: "rgba(56,189,248,0.1)", color: "#38BDF8" }}>
+                  <span className="text-xs font-bold px-2 py-1 rounded-full" style={{ background: "var(--brand-blue-soft)", color: "var(--brand-blue-strong)" }}>
                     Resolved: {d.data.result}
                   </span>
                 ) : (
-                  <span className="text-xs font-bold px-2 py-1 rounded-full" style={{ background: "rgba(255,214,0,0.1)", color: "#FFD600" }}>
+                  <span className="text-xs font-bold px-2 py-1 rounded-full" style={{ background: "rgba(255,214,0,0.1)", color: "var(--status-warning)" }}>
                     {d.data.voting_closed ? "Voting Closed" : "Open"}
                   </span>
                 )}
@@ -131,13 +131,13 @@ export default function AdminDebatesPage() {
                   onClick={() => handleDeleteClick(d.id)}
                   disabled={deletingId === d.id}
                   className="p-2 rounded-lg"
-                  style={{ background: "rgba(255,71,87,0.1)", color: "#FF4757" }}
+                  style={{ background: "var(--status-danger-soft)", color: "var(--status-danger)" }}
                 >
                   <Trash2 size={14} />
                 </button>
               </div>
             </div>
-            <p className="text-xs mb-3" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <p className="text-xs mb-3" style={{ color: "var(--text-3)" }}>
               Votes: {JSON.stringify(d.data.tallies)}
             </p>
 
@@ -148,13 +148,13 @@ export default function AdminDebatesPage() {
                     {d.data.options.map((opt: string) => (
                       <BashiriButton key={opt} size="md" onClick={() => handleResolve(d.id, opt)}>{opt}</BashiriButton>
                     ))}
-                    <button onClick={() => setResolvingId(null)} className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Ghairi</button>
+                    <button onClick={() => setResolvingId(null)} className="text-xs" style={{ color: "var(--text-3)" }}>Ghairi</button>
                   </div>
                 ) : (
                   <BashiriButton size="md" variant="outline" onClick={() => setResolvingId(d.id)}>Weka Matokeo (Resolve)</BashiriButton>
                 )
               ) : (
-                <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+                <p className="text-xs" style={{ color: "var(--text-3)" }}>
                   Voting bado inaendelea — Resolve itapatikana baada ya muda wa kupiga kura umekwisha.
                 </p>
               )

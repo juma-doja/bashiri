@@ -5,13 +5,18 @@ Business logic ya AI Prediction Dashboard — masoko yote, is_locked
 imewekwa server-side (sio blur ya frontend pekee), na form/H2H kwa
 MatchOverview.
 """
+import logging
+
 from django.conf import settings
 
-from .ml.poisson_model import predict_fixture
+from .match_prediction import predict_match
+from .models import Match
 from .recommendation_engine import (
     generate_recommendation,
     MARKET_DEFINITIONS,
 )
+
+logger = logging.getLogger(__name__)
 
 # Model version is now derived from production JSON, not hardcoded
 
@@ -74,11 +79,8 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
     wala chaguo lenyewe.
     """
     try:
-        prediction = predict_fixture(
-            match.league.poisson_key,
-            match.home_team.name,
-            match.away_team.name,
-            neutral_venue=match.neutral_venue,
+        prediction = predict_match(
+            match,
         )
     except ValueError as exc:
         raise UnknownTeamError(str(exc)) from exc
@@ -205,18 +207,28 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
                 "reason": global_best.get("reason"),
             }
 
+    source = prediction.get("probability_source") or {}
+    market_info = source.get("market") or {}
+
     return {
         "match_id": match.id,
         "model_version": prediction.get("model_version", prediction.get("pipeline_version", "unknown")),
         "expected_goals": prediction["expected_goals"],
         "top_pick": top_pick,
         "markets": markets,
+        # "market": percentages derived from real bookmaker odds (de-vigged);
+        # "model": Poisson model only (no odds available for this match).
+        "probability_source": {
+            "type": source.get("type", "model"),
+            "provider": market_info.get("provider"),
+            "odds_updated_at": market_info.get("updated_at"),
+        },
     }
 
 
 def create_bashiri_pick_snapshot(match, top_pick_data):
     """
-    Save the first pre-match Bashiri Pick for tracking its eventual result.
+    Save the pre-match Bashiri Pick (kept in sync until kickoff, then frozen) for tracking its result.
     """
     from .models import BashiriPickSnapshot
 
@@ -230,18 +242,25 @@ def create_bashiri_pick_snapshot(match, top_pick_data):
     if not top_pick_data.get("market_label") or not top_pick_data.get("option_label"):
         return None
     
-    snapshot, _ = BashiriPickSnapshot.objects.get_or_create(
-        match=match,
-        defaults={
-            "market_key": top_pick_data.get("market_key", ""),
-            "market_label": top_pick_data.get("market_label", ""),
-            "option_key": top_pick_data.get("option_key", ""),
-            "option_label": top_pick_data.get("option_label", ""),
-            "confidence": top_pick_data.get("confidence", 0),
-            "status": "PENDING",
-        }
-    )
-    
+    values = {
+        "market_key": top_pick_data.get("market_key", ""),
+        "market_label": top_pick_data.get("market_label", ""),
+        "option_key": top_pick_data.get("option_key", ""),
+        "option_label": top_pick_data.get("option_label", ""),
+        "confidence": top_pick_data.get("confidence", 0),
+        "status": "PENDING",
+    }
+
+    from django.utils import timezone
+
+    if match.kickoff_at > timezone.now():
+        # Until kickoff the snapshot follows the pick users currently see
+        # (it can change when fresh market odds arrive).
+        snapshot, _ = BashiriPickSnapshot.objects.update_or_create(match=match, defaults=values)
+    else:
+        # At/after kickoff the pick is frozen for honest settlement.
+        snapshot, _ = BashiriPickSnapshot.objects.get_or_create(match=match, defaults=values)
+
     return snapshot
 
 
@@ -499,39 +518,85 @@ def build_enhanced_prediction_dashboard(match, viewer_is_subscriber: bool):
     return dashboard
 
 
+def ai_pick_from_prediction(prediction: dict, market_key: str):
+    """
+    Chaguo la AI (probability kubwa zaidi) kwa soko moja, kutoka kwenye
+    prediction iliyokwisha hesabiwa.
+
+    Returns {"option_key", "label", "confidence"} au None.
+    `confidence` ni asilimia 0-100: predictions zote za poisson_model tayari
+    ziko kwenye asilimia (hakuna kukisia fraction vs percent).
+    """
+    if market_key not in MARKET_DEFINITIONS:
+        return None
+
+    definition = MARKET_DEFINITIONS[market_key]
+    source_data = prediction.get(definition["source_key"]) or {}
+
+    if market_key == "CORRECT_SCORE":
+        predictions = source_data.get("predictions") or []
+        if not predictions:
+            return None
+        best = max(predictions, key=lambda p: p["probability"])
+        return {
+            "option_key": best["score"],
+            "label": best["score"],
+            "confidence": round(float(best["probability_percent"]), 1),
+        }
+
+    scored = [
+        (opt, source_data.get(opt["key"]))
+        for opt in definition["options"]
+        if source_data.get(opt["key"]) is not None
+    ]
+    if not scored:
+        return None
+    best_opt, value = max(scored, key=lambda item: item[1])
+    confidence = round(float(value), 1)
+    if not 0.0 <= confidence <= 100.0:
+        return None
+    return {"option_key": best_opt["key"], "label": best_opt["label"], "confidence": confidence}
+
+
 def get_ai_recommended_option(match, market_key: str):
     """
     Inarudisha 'option key' yenye probability kubwa zaidi ya soko fulani,
     kutoka kwa AI model KAMILI (si dashboard ya locked-view).
     """
     try:
-        prediction = predict_fixture(
-            match.league.poisson_key,
-            match.home_team.name,
-            match.away_team.name,
-            neutral_venue=match.neutral_venue,
-        )
+        prediction = predict_match(match)
     except ValueError:
         return None
 
-    if market_key not in MARKET_DEFINITIONS:
-        return None
+    pick = ai_pick_from_prediction(prediction, market_key)
+    return pick["option_key"] if pick else None
 
-    definition = MARKET_DEFINITIONS[market_key]
-    source_data = prediction[definition["source_key"]]
-    
-    # Special handling for CORRECT_SCORE market
-    if market_key == "CORRECT_SCORE":
-        predictions = source_data.get("predictions", [])
-        if not predictions:
-            return None
-        # Return the score key (e.g., "2-0") of the highest probability prediction
-        best_pred = max(predictions, key=lambda p: p["probability"])
-        return best_pred["score"]
-    
-    # Standard market handling
-    best_option = max(definition["options"], key=lambda opt: source_data[opt["key"]])
-    return best_option["key"]
+
+def annotate_saved_markets_with_ai(items: list) -> list:
+    """
+    Ongeza `ai_pick` (label) na `ai_confidence` (%) kwa kila saved market.
+    Prediction moja tu kwa kila mechi (si mbili kwa kila item kama awali).
+    """
+    predictions_by_match = {}
+
+    for item in items:
+        item["ai_pick"] = None
+        item["ai_confidence"] = None
+        try:
+            match_id = item["match"]["id"]
+            if match_id not in predictions_by_match:
+                match = Match.objects.select_related(
+                    "league", "home_team", "away_team"
+                ).get(id=match_id)
+                predictions_by_match[match_id] = predict_match(match)
+            pick = ai_pick_from_prediction(predictions_by_match[match_id], item["market_key"])
+            if pick:
+                item["ai_pick"] = pick["label"]
+                item["ai_confidence"] = pick["confidence"]
+        except Exception:
+            logger.warning("AI pick unavailable for saved market %s", item.get("id"), exc_info=True)
+
+    return items
 
 
 def build_match_analysis(match, viewer_is_subscriber: bool):
@@ -543,11 +608,8 @@ def build_match_analysis(match, viewer_is_subscriber: bool):
     (server-side hiding, sawa na Dashboard ya kabla ya mechi).
     """
     try:
-        prediction = predict_fixture(
-            match.league.poisson_key,
-            match.home_team.name,
-            match.away_team.name,
-            neutral_venue=match.neutral_venue,
+        prediction = predict_match(
+            match,
         )
     except ValueError as exc:
         raise UnknownTeamError(str(exc)) from exc

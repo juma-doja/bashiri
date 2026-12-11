@@ -22,7 +22,7 @@ export function BestStreakCard({ data }: BestStreakCardProps) {
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => router.push(`/profile/${data.username}`)}
-      className="bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-2xl p-5 border border-orange-500/30 cursor-pointer hover:border-orange-500/50 hover:shadow-lg hover:shadow-orange-500/20 transition-all relative overflow-hidden"
+      className="bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-2xl p-5 border border-[var(--status-warning)] cursor-pointer hover:border-[var(--status-warning)] hover:shadow-lg hover:shadow-orange-500/20 transition-all relative overflow-hidden"
     >
       {/* Top accent line */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 to-red-500" />
@@ -30,13 +30,13 @@ export function BestStreakCard({ data }: BestStreakCardProps) {
       {/* Header */}
       <div className="flex items-center justify-between mb-4 pt-2">
         <div className="flex items-center gap-2">
-          <Flame size={18} className="text-orange-400" />
-          <span className="text-sm font-bold text-white/90">Best Streak</span>
+          <Flame size={18} className="text-[var(--status-warning)]" />
+          <span className="text-sm font-bold text-[var(--text-1)]">Best Streak</span>
         </div>
         {data.verified_tipster && (
-          <div className="flex items-center gap-1 px-2 py-1 bg-blue-500/20 rounded-full border border-blue-500/30">
-            <Crown size={10} className="text-blue-400" />
-            <span className="text-[11px] font-bold text-blue-400">Verified</span>
+          <div className="flex items-center gap-1 px-2 py-1 bg-[var(--brand-blue-soft)] rounded-full border border-[var(--brand-blue)]">
+            <Crown size={10} className="text-[var(--brand-blue-strong)]" />
+            <span className="text-[11px] font-bold text-[var(--brand-blue-strong)]">Verified</span>
           </div>
         )}
       </div>
@@ -52,24 +52,24 @@ export function BestStreakCard({ data }: BestStreakCardProps) {
                 className="w-full h-full rounded-full object-cover"
               />
             ) : (
-              <span className="text-lg font-bold text-white">
+              <span className="text-lg font-bold text-[var(--text-1)]">
                 {data.username?.[0]?.toUpperCase() || 'U'}
               </span>
             )}
           </div>
           {/* Streak flame */}
           <div className="absolute -top-1 -right-1 bg-gradient-to-r from-orange-500 to-red-500 rounded-full p-1.5 shadow-lg">
-            <Flame size={10} className="text-white" />
+            <Flame size={10} className="text-[var(--text-1)]" />
           </div>
         </div>
         <div>
-          <p className="text-[17px] font-bold text-white mb-1">@{data.username}</p>
+          <p className="text-[17px] font-bold text-[var(--text-1)] mb-1">@{data.username}</p>
           <div className="flex items-center gap-2">
-            <span className="text-[12px] text-white/50">
+            <span className="text-[12px] text-[var(--text-3)]">
               {data.total_tips} tips
             </span>
-            <span className="text-[12px] text-white/30">•</span>
-            <span className="text-[12px] text-green-400 font-medium">
+            <span className="text-[12px] text-[var(--text-3)]">•</span>
+            <span className="text-[12px] text-[var(--status-success)] font-medium">
               {data.accuracy}% accuracy
             </span>
           </div>
@@ -78,13 +78,13 @@ export function BestStreakCard({ data }: BestStreakCardProps) {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="bg-white/5 rounded-xl p-3 text-center border border-white/10">
-          <p className="text-[13px] text-white/50 mb-1">Best Streak</p>
-          <p className="text-[24px] font-bold text-orange-400 leading-none">{data.best_streak}</p>
+        <div className="bg-[var(--surface-1)] rounded-xl p-3 text-center border border-[var(--border-1)]">
+          <p className="text-[13px] text-[var(--text-3)] mb-1">Best Streak</p>
+          <p className="text-[24px] font-bold text-[var(--status-warning)] leading-none">{data.best_streak}</p>
         </div>
-        <div className="bg-white/5 rounded-xl p-3 text-center border border-white/10">
-          <p className="text-[13px] text-white/50 mb-1">Current Streak</p>
-          <p className="text-[24px] font-bold text-white leading-none">{data.current_streak}</p>
+        <div className="bg-[var(--surface-1)] rounded-xl p-3 text-center border border-[var(--border-1)]">
+          <p className="text-[13px] text-[var(--text-3)] mb-1">Current Streak</p>
+          <p className="text-[24px] font-bold text-[var(--text-1)] leading-none">{data.current_streak}</p>
         </div>
       </div>
 

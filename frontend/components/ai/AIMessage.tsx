@@ -133,13 +133,13 @@ export const AIMessage = memo(function AIMessage({ content, timestamp, state = "
             {data.data.matches?.length ? data.data.matches.map((match: any, index: number) => (
               <div key={`${match.date}-${index}`} className="rounded-xl border p-3 text-xs" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="min-w-0 truncate text-white/75">{match.home_team} vs {match.away_team}</span>
+                  <span className="min-w-0 truncate text-[var(--text-2)]">{match.home_team} vs {match.away_team}</span>
                   <strong className="shrink-0 text-[var(--brand-primary)]">{match.home_score} - {match.away_score}</strong>
                 </div>
-                <p className="mt-1 text-[10px] text-white/40">{match.date}</p>
+                <p className="mt-1 text-[10px] text-[var(--text-3)]">{match.date}</p>
               </div>
             )) : (
-              <p className="rounded-xl border p-3 text-xs text-white/55" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+              <p className="rounded-xl border p-3 text-xs text-[var(--text-2)]" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
                 Hakuna historia ya mechi za ana kwa ana iliyopatikana.
               </p>
             )}
@@ -157,12 +157,12 @@ export const AIMessage = memo(function AIMessage({ content, timestamp, state = "
                 className="w-full rounded-xl border p-3 text-left transition hover:border-amber-300/30"
                 style={{ background: "var(--surface)", borderColor: "var(--border)" }}
               >
-                <span className="block text-sm font-semibold text-white">{feature.name}</span>
-                <span className="mt-1 block text-xs leading-relaxed text-white/55">{feature.description}</span>
+                <span className="block text-sm font-semibold text-[var(--text-1)]">{feature.name}</span>
+                <span className="mt-1 block text-xs leading-relaxed text-[var(--text-2)]">{feature.description}</span>
                 <span className="mt-2 block text-[10px] font-bold text-[var(--brand-primary)]">Fungua sehemu hii →</span>
               </button>
             )) : (
-              <p className="rounded-xl border p-3 text-xs text-white/55" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
+              <p className="rounded-xl border p-3 text-xs text-[var(--text-2)]" style={{ background: "var(--surface)", borderColor: "var(--border)" }}>
                 Sijapata kipengele kinacholingana. Uliza kwa jina la sehemu, mfano: ligi, reels, mechi, tips au saved markets.
               </p>
             )}

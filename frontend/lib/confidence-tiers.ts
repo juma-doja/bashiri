@@ -16,10 +16,10 @@ export interface ConfidenceTier {
 }
 
 export const CONFIDENCE_TIERS: ConfidenceTier[] = [
-  { label: "Uhakika Mkubwa Sana", shortLabel: "Juu Sana", color: "#15803D", emoji: "🔥", min: 80, max: 100 },
+  { label: "Uhakika Mkubwa Sana", shortLabel: "Juu Sana", color: "var(--status-success)", emoji: "🔥", min: 80, max: 100 },
   { label: "AI Ina Uhakika Mzuri", shortLabel: "Nzuri", color: "var(--brand-blue-strong)", emoji: "✅", min: 65, max: 80 },
-  { label: "Wastani — Angalia kwa Makini", shortLabel: "Wastani", color: "#B45309", emoji: "⚠️", min: 50, max: 65 },
-  { label: "Chini — Hatari Kubwa", shortLabel: "Chini", color: "#B42318", emoji: "🔴", min: 0, max: 50 },
+  { label: "Wastani — Angalia kwa Makini", shortLabel: "Wastani", color: "var(--status-warning)", emoji: "⚠️", min: 50, max: 65 },
+  { label: "Chini — Hatari Kubwa", shortLabel: "Chini", color: "var(--status-danger)", emoji: "🔴", min: 0, max: 50 },
 ];
 
 export function getConfidenceTier(percentage: number): ConfidenceTier {

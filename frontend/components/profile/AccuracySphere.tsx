@@ -44,17 +44,17 @@ export const AccuracySphere: React.FC<AccuracySphereProps> = ({ accuracy, size =
       // Color based on accuracy
       let color1, color2;
       if (accuracy >= 80) {
-        color1 = '#D4AF37'; // Gold
-        color2 = '#CFAF7B';
+        color1 = '#8A6512'; // Deep gold (white text readable)
+        color2 = '#D4A72C';
       } else if (accuracy >= 60) {
-        color1 = '#4CAF50'; // Green
-        color2 = '#81C784';
+        color1 = '#15803D'; // Green
+        color2 = '#22C55E';
       } else if (accuracy >= 40) {
-        color1 = '#FF9800'; // Orange
-        color2 = '#FFB74D';
+        color1 = '#C2410C'; // Orange
+        color2 = '#F97316';
       } else {
-        color1 = '#F44336'; // Red
-        color2 = '#EF5350';
+        color1 = '#B91C1C'; // Red
+        color2 = '#EF4444';
       }
 
       gradient.addColorStop(0, color1);
@@ -73,7 +73,11 @@ export const AccuracySphere: React.FC<AccuracySphereProps> = ({ accuracy, size =
       ctx.font = `bold ${size * 0.25}px Arial`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 8;
       ctx.fillText(`${accuracy}%`, centerX, centerY);
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
 
       // Draw orbiting particles
       for (let i = 0; i < 8; i++) {
@@ -91,7 +95,7 @@ export const AccuracySphere: React.FC<AccuracySphereProps> = ({ accuracy, size =
       // Draw outer glow
       ctx.beginPath();
       ctx.arc(centerX, centerY, radius * 1.2, 0, Math.PI * 2);
-      ctx.strokeStyle = `${color1}33`;
+      ctx.strokeStyle = `${color1}33`; // canvas needs hex alpha (no color-mix)
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -120,7 +124,7 @@ export const AccuracySphere: React.FC<AccuracySphereProps> = ({ accuracy, size =
         className="cursor-pointer"
       />
       <div className="absolute bottom-0 left-0 right-0 text-center">
-        <p className="text-xs font-medium text-white/60">Accuracy Sphere</p>
+        <p className="text-xs font-medium text-[var(--text-2)]">Accuracy Sphere</p>
       </div>
     </motion.div>
   );

@@ -108,7 +108,7 @@ export function SubscriptionSheet({ isOpen, onClose }: { isOpen: boolean; onClos
               </button>
             </div>
 
-            <h2 id="subscription-sheet-title" className="mb-5 text-2xl font-black text-[var(--text-1)]">Fungua Masoko Yote</h2>
+            <h2 id="subscription-sheet-title" className="mb-5 text-2xl font-black text-[var(--brand-blue-strong)]">Fungua Masoko Yote</h2>
 
             <div className="space-y-2 mb-5">
               {LOCKED_FEATURES.map((f, i) => (

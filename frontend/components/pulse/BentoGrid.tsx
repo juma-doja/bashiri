@@ -68,8 +68,8 @@ function HeroCard({ featuredMic, data, router }: { featuredMic: any, data: Pulse
       style={{ 
         height: '240px', 
         minHeight: '220px', 
-        background: "#0A0A0F", 
-        border: "1px solid rgba(212,175,55,0.15)",
+        background: "var(--surface-1)", 
+        border: "1px solid var(--border-gold)",
         boxShadow: "0 0 40px rgba(212,175,55,0.08)"
       }}
       whileHover={{ scale: 1.02 }}
@@ -91,13 +91,13 @@ function HeroCard({ featuredMic, data, router }: { featuredMic: any, data: Pulse
       />
       <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
         <div className="flex items-center gap-3 mb-3">
-          <Mic size={20} style={{ color: "#D4AF37" }} />
-          <span className="text-xs font-semibold uppercase" style={{ color: "#D4AF37" }}>Bashiri Mic</span>
+          <Mic size={20} style={{ color: "var(--brand-highlight)" }} />
+          <span className="text-xs font-semibold uppercase" style={{ color: "var(--brand-highlight)" }}>Bashiri Mic</span>
         </div>
         <p className="text-2xl font-semibold text-white mb-3 leading-snug">
           {featuredMic ? `@${featuredMic.username} ${MOOD_EMOJI[featuredMic.mood] || ""}` : "Ona Video za Mashabiki"}
         </p>
-        <p className="text-sm font-normal leading-relaxed" style={{ color: "rgba(248,250,252,0.7)" }}>
+        <p className="text-sm font-normal leading-relaxed" style={{ color: "rgba(255,255,255,0.88)" }}>
           {data.mic.active_matches_count || 0} mechi zinapokea video sasa
         </p>
       </div>
@@ -114,8 +114,8 @@ function LiveIntelligenceCard({ featuredRoom, router }: { featuredRoom: any, rou
       onClick={() => featuredRoom ? router.push(`/match/${featuredRoom.id}/room`) : router.push("/matches")}
       className="w-full rounded-3xl p-6 text-left"
       style={{
-        background: "#1A1A1A",
-        border: featuredRoom ? "1px solid rgba(212,175,55,0.25)" : "1px solid rgba(75,85,99,0.3)",
+        background: "var(--surface-1)",
+        border: featuredRoom ? "1px solid var(--border-gold)" : "1px solid rgba(75,85,99,0.3)",
         minHeight: '140px',
         boxShadow: "0 4px 20px rgba(0,0,0,0.3)"
       }}
@@ -124,15 +124,15 @@ function LiveIntelligenceCard({ featuredRoom, router }: { featuredRoom: any, rou
     >
       <div className="flex items-center gap-3 mb-4">
         {featuredRoom && <span className="live-dot" />}
-        <Radio size={18} style={{ color: "#D4AF37" }} />
+        <Radio size={18} style={{ color: "var(--brand-gold-text)" }} />
       </div>
-      <p className="text-lg font-semibold text-white mb-3 leading-snug">Match Rooms</p>
+      <p className="text-lg font-semibold text-[var(--brand-blue-strong)] mb-3 leading-snug">Match Rooms</p>
       {featuredRoom ? (
-        <p className="text-sm font-normal leading-relaxed" style={{ color: "rgba(248,250,252,0.7)" }}>
+        <p className="text-sm font-normal leading-relaxed" style={{ color: "var(--text-2)" }}>
           {featuredRoom.home_team} {featuredRoom.home_score}-{featuredRoom.away_score} {featuredRoom.away_team}
         </p>
       ) : (
-        <p className="text-sm font-normal leading-relaxed" style={{ color: "rgba(148,163,184,0.6)" }}>Hakuna live sasa</p>
+        <p className="text-sm font-normal leading-relaxed" style={{ color: "var(--text-2)" }}>Hakuna live sasa</p>
       )}
     </motion.button>
   );
@@ -145,16 +145,16 @@ function CommunityCard({ data, router }: { data: PulseSummary, router: any }) {
       layout
       onClick={() => router.push("/debates")}
       className="w-full rounded-3xl p-6 text-left"
-      style={{ background: "#1A1A1A", border: "1px solid rgba(239,68,68,0.25)", minHeight: '140px', boxShadow: "0 4px 20px rgba(0,0,0,0.3)" }}
+      style={{ background: "var(--surface-1)", border: "1px solid var(--status-danger-soft)", minHeight: '140px', boxShadow: "0 4px 20px rgba(0,0,0,0.3)" }}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.97 }}
     >
       <div className="flex items-center gap-3 mb-4">
-        <MessageSquare size={18} style={{ color: "#EF4444" }} />
+        <MessageSquare size={18} style={{ color: "var(--status-danger)" }} />
       </div>
-      <p className="text-lg font-semibold text-white mb-3 leading-snug">Debates</p>
+      <p className="text-lg font-semibold text-[var(--brand-blue-strong)] mb-3 leading-snug">Debates</p>
       {data.debates.open[0] ? (
-        <p className="text-sm font-normal truncate leading-relaxed" style={{ color: "rgba(248,250,252,0.7)" }}>{data.debates.open[0].question}</p>
+        <p className="text-sm font-normal truncate leading-relaxed" style={{ color: "var(--text-2)" }}>{data.debates.open[0].question}</p>
       ) : (
         <p className="text-sm font-normal leading-relaxed" style={{ color: "rgba(148,163,184,0.6)" }}>Hakuna debate wazi</p>
       )}
@@ -170,15 +170,15 @@ function DerbyCard({ data, router }: { data: PulseSummary, router: any }) {
       layout
       onClick={() => router.push("/derby")}
       className="rounded-3xl p-6 text-left"
-      style={{ background: `${data.derby!.theme_accent_color}15`, border: `1px solid ${data.derby!.theme_accent_color}40`, minHeight: '140px', boxShadow: "0 4px 20px rgba(0,0,0,0.3)" }}
+      style={{ background: `color-mix(in srgb, ${data.derby!.theme_accent_color} 22%, transparent)`, border: `1px solid color-mix(in srgb, ${data.derby!.theme_accent_color} 25%, transparent)`, minHeight: '140px', boxShadow: "0 4px 20px rgba(0,0,0,0.3)" }}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.97 }}
     >
       <div className="flex items-center gap-3 mb-4">
         <Flame size={18} style={{ color: data.derby!.theme_accent_color }} />
       </div>
-      <p className="text-lg font-semibold text-white mb-3 leading-snug">{data.derby!.derby_name}</p>
-      <p className="text-sm font-normal leading-relaxed" style={{ color: "rgba(248,250,252,0.7)" }}>
+      <p className="text-lg font-semibold text-[var(--text-1)] mb-3 leading-snug">{data.derby!.derby_name}</p>
+      <p className="text-sm font-normal leading-relaxed" style={{ color: "var(--text-2)" }}>
         {data.derby!.home_team} vs {data.derby!.away_team}
       </p>
     </motion.button>
@@ -195,18 +195,18 @@ function AIInsightsCard({ data, hasDerby, router }: { data: PulseSummary, hasDer
       layout
       onClick={() => router.push("/tips")}
       className={hasDerby ? "rounded-3xl p-6 text-left" : "w-full rounded-3xl p-6 text-left"}
-      style={{ background: "#1A1A1A", border: "1px solid rgba(232,212,184,0.25)", minHeight: '140px', boxShadow: "0 0 20px rgba(232,212,184,0.06)" }}
+      style={{ background: "var(--surface-1)", border: "1px solid var(--border-gold)", minHeight: '140px', boxShadow: "var(--shadow-surface)" }}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.97 }}
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <Trophy size={18} style={{ color: "#E8D4B8" }} />
-          <p className="text-base font-semibold text-white leading-snug">Tips Marketplace</p>
+          <Trophy size={18} style={{ color: "var(--brand-gold-text)" }} />
+          <p className="text-base font-semibold text-[var(--brand-blue-strong)] leading-snug">Tips Marketplace</p>
         </div>
-        <span className="text-base font-semibold leading-snug" style={{ color: "#E8D4B8" }}>Live</span>
+        <span className="text-base font-semibold leading-snug" style={{ color: "var(--brand-gold-text)" }}>Live</span>
       </div>
-      <div className="flex items-center gap-2 text-sm" style={{ color: "rgba(248,250,252,0.7)" }}>
+      <div className="flex items-center gap-2 text-sm" style={{ color: "var(--text-2)" }}>
         <span>Discover predictions from top tipsters</span>
       </div>
     </motion.button>

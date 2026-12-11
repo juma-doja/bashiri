@@ -1,3 +1,4 @@
+import re
 """dashboard/serializers.py"""
 from rest_framework import serializers
 
@@ -197,6 +198,24 @@ class AdminCustomSlideSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at"]
 
 
+def cloudinary_public_id_from_url(url: str) -> str:
+    """https://res.cloudinary.com/<cloud>/image/upload/[transforms/]v123/folder/id.png -> folder/id"""
+    if not url or "/upload/" not in url:
+        return ""
+    tail = url.split("/upload/", 1)[1]
+    parts = [p for p in tail.split("/") if p]
+    for i, part in enumerate(parts):
+        if part.startswith("v") and part[1:].isdigit():
+            parts = parts[i + 1:]
+            break
+    else:
+        # no version segment: drop leading transformation segments (f_auto,q_auto / w_800 …)
+        while parts and ("," in parts[0] or re.match(r"^[a-z]{1,3}_[^/]+$", parts[0])):
+            parts = parts[1:]
+    public = "/".join(parts)
+    return public.rsplit(".", 1)[0] if "." in public.rsplit("/", 1)[-1] else public
+
+
 class AdminHeroImageConfigSerializer(serializers.ModelSerializer):
     slide_type_display = serializers.CharField(source="get_slide_type_display", read_only=True)
 
@@ -206,4 +225,16 @@ class AdminHeroImageConfigSerializer(serializers.ModelSerializer):
             "id", "slide_type", "slide_type_display", "image_url",
             "cloudinary_public_id", "updated_at",
         ]
-        read_only_fields = ["id", "updated_at"]
+        read_only_fields = ["id", "slide_type", "updated_at"]
+
+    def validate_image_url(self, value):
+        value = (value or "").strip()
+        if value and not value.startswith("https://res.cloudinary.com/"):
+            raise serializers.ValidationError("Picha lazima iwe URL ya Cloudinary (https://res.cloudinary.com/...).")
+        return value
+
+    def validate(self, attrs):
+        url = attrs.get("image_url")
+        if url is not None and "cloudinary_public_id" not in attrs:
+            attrs["cloudinary_public_id"] = cloudinary_public_id_from_url(url)
+        return attrs

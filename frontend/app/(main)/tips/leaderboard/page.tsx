@@ -35,8 +35,8 @@ export default function LeaderboardPage() {
   }
 
   const getRankIcon = (index: number) => {
-    if (index === 0) return <Crown className="text-yellow-400" size={24} />
-    if (index === 1) return <Medal className="text-gray-300" size={20} />
+    if (index === 0) return <Crown className="text-[var(--status-warning)]" size={24} />
+    if (index === 1) return <Medal className="text-[var(--text-2)]" size={20} />
     if (index === 2) return <Medal className="text-orange-600" size={18} />
     return null
   }
@@ -56,36 +56,36 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#0A0A0A] px-4 pb-24 pt-safe text-white sm:px-6 lg:px-8">
+    <div className="min-h-dvh bg-[var(--surface-0)] px-4 pb-24 pt-safe text-[var(--text-1)] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between gap-4 pt-4 sm:pt-6">
         <div className="flex items-center gap-4">
           <Link
             href="/tips"
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] transition hover:bg-white/[0.06]"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] transition hover:bg-[var(--surface-1)]"
           >
-            <ArrowLeft size={20} className="text-white/80" />
+            <ArrowLeft size={20} className="text-[var(--text-1)]" />
           </Link>
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4AF37]/30 bg-[#D4AF37]/10">
-              <Trophy size={24} className="text-[#F5D98B]" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-cream)]">
+              <Trophy size={24} className="text-[var(--brand-gold-text)]" />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-white sm:text-3xl">Tipster Rankings</h1>
-              <p className="text-sm text-white/55">Verified analysts ranked by performance</p>
+              <h1 className="text-2xl font-black text-[var(--brand-blue-strong)] sm:text-3xl">Tipster Rankings</h1>
+              <p className="text-sm text-[var(--text-2)]">Verified analysts ranked by performance</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="mb-6 space-y-4 rounded-[28px] border border-white/10 bg-[#111218]/80 p-4 shadow-[0_12px_30px_rgba(0,0,0,0.22)] backdrop-blur-xl sm:p-5">
+      <div className="mb-6 space-y-4 rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)] backdrop-blur-xl sm:p-5">
         {/* Period Filter */}
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <Calendar size={16} className="text-white/50" />
-            <span className="text-xs font-bold text-white/70 uppercase tracking-wider">Time Period</span>
+            <Calendar size={16} className="text-[var(--text-3)]" />
+            <span className="text-xs font-bold text-[var(--text-2)] uppercase tracking-wider">Time Period</span>
           </div>
           <div className="flex gap-2">
             {[
@@ -98,8 +98,8 @@ export default function LeaderboardPage() {
                 onClick={() => setPeriod(p.key as any)}
                 className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
                   period === p.key
-                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#F5D98B]'
-                    : 'border-white/10 bg-white/[0.03] text-white/70 hover:border-white/20 hover:bg-white/[0.05]'
+                    ? 'border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)]'
+                    : 'border-[var(--border-1)] bg-[var(--surface-1)] text-[var(--text-2)] hover:border-[var(--border-1)] hover:bg-[var(--surface-1)]'
                 }`}
               >
                 {p.label}
@@ -111,8 +111,8 @@ export default function LeaderboardPage() {
         {/* Market Filter */}
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <Award size={16} className="text-white/50" />
-            <span className="text-xs font-bold text-white/70 uppercase tracking-wider">Market Specialization</span>
+            <Award size={16} className="text-[var(--text-3)]" />
+            <span className="text-xs font-bold text-[var(--text-2)] uppercase tracking-wider">Market Specialization</span>
           </div>
           <div className="flex gap-2 flex-wrap">
             {[
@@ -128,8 +128,8 @@ export default function LeaderboardPage() {
                 onClick={() => setMarket(m.key as any)}
                 className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
                   market === m.key
-                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[#F5D98B]'
-                    : 'border-white/10 bg-white/[0.03] text-white/70 hover:border-white/20 hover:bg-white/[0.05]'
+                    ? 'border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)]'
+                    : 'border-[var(--border-1)] bg-[var(--surface-1)] text-[var(--text-2)] hover:border-[var(--border-1)] hover:bg-[var(--surface-1)]'
                 }`}
               >
                 {m.label}
@@ -144,7 +144,7 @@ export default function LeaderboardPage() {
         <div className="flex items-center justify-center py-20">
           <div className="text-center">
             <Loader size={48} className="text-blue-500 animate-spin mx-auto mb-4" />
-            <p className="text-white/50">Loading rankings...</p>
+            <p className="text-[var(--text-3)]">Loading rankings...</p>
           </div>
         </div>
       )}
@@ -157,7 +157,7 @@ export default function LeaderboardPage() {
               key={`${tipster.id ?? 'tipster'}-${tipster.user?.username ?? index}`}
               href={`/profile/${tipster.user.username}`}
             >
-              <div className={`relative overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(135deg,rgba(17,18,24,0.96),rgba(9,10,12,0.96))] p-4 shadow-[0_18px_40px_rgba(0,0,0,0.25)] transition hover:border-[#D4AF37]/30 hover:shadow-[0_22px_45px_rgba(0,0,0,0.28)] sm:p-5`}>
+              <div className={`relative overflow-hidden rounded-[28px] border border-[var(--border-1)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)] transition hover:border-[var(--border-gold)] hover:shadow-[0_16px_38px_rgba(32,33,31,0.14)] sm:p-5`}>
                 {/* Top 3 accent lines */}
                 {index < 3 && (
                   <div className={`absolute top-0 left-0 right-0 h-1.5 ${
@@ -172,7 +172,7 @@ export default function LeaderboardPage() {
                   <div className="flex items-center gap-4">
                     {/* Rank Badge */}
                     <div className={`flex items-center justify-center w-14 h-14 rounded-full font-bold text-black ${getRankBadge(index)} ring-4 ring-white/10`}>
-                      {getRankIcon(index) || <span className="text-white text-lg">#{index + 1}</span>}
+                      {getRankIcon(index) || <span className="text-[var(--text-1)] text-lg">#{index + 1}</span>}
                     </div>
                     
                     {/* User Avatar */}
@@ -185,7 +185,7 @@ export default function LeaderboardPage() {
                             className="w-full h-full rounded-full object-cover"
                           />
                         ) : (
-                          <span className="text-xl font-bold text-white">
+                          <span className="text-xl font-bold text-[var(--text-1)]">
                             {tipster.user.username?.[0]?.toUpperCase() || 'U'}
                           </span>
                         )}
@@ -193,7 +193,7 @@ export default function LeaderboardPage() {
                       {/* Verified badge */}
                       {tipster.user.verified_tipster && (
                         <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1.5 shadow-lg">
-                          <Shield size={14} className="text-white" />
+                          <Shield size={14} className="text-[var(--text-1)]" />
                         </div>
                       )}
                       {/* Top tipster badge */}
@@ -206,22 +206,22 @@ export default function LeaderboardPage() {
                     
                     {/* User Info */}
                     <div>
-                      <div className="text-xl font-bold text-white flex items-center gap-2">
+                      <div className="text-xl font-bold text-[var(--text-1)] flex items-center gap-2">
                         @{tipster.user.username}
                         {tipster.tipster_score > 0 && (
-                          <div className="flex items-center gap-1 px-2 py-0.5 bg-yellow-500/20 rounded-full border border-yellow-500/30">
-                            <Star size={10} className="text-yellow-400" />
-                            <span className="text-xs font-bold text-yellow-400">{tipster.tipster_score}</span>
+                          <div className="flex items-center gap-1 px-2 py-0.5 bg-[var(--status-warning-soft)] rounded-full border border-[var(--status-warning)]">
+                            <Star size={10} className="text-[var(--status-warning)]" />
+                            <span className="text-xs font-bold text-[var(--status-warning)]">{tipster.tipster_score}</span>
                           </div>
                         )}
                       </div>
                       <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                         {tipster.user.verified_tipster && (
-                          <span className="text-xs text-blue-400 flex items-center gap-1 font-medium">
+                          <span className="text-xs text-[var(--brand-blue-strong)] flex items-center gap-1 font-medium">
                             <Shield size={10} /> Verified
                           </span>
                         )}
-                        <span className="text-xs text-white/50 flex items-center gap-1 font-medium">
+                        <span className="text-xs text-[var(--text-3)] flex items-center gap-1 font-medium">
                           <Users size={10} /> {tipster.user.followers_count} followers
                         </span>
                       </div>
@@ -231,51 +231,51 @@ export default function LeaderboardPage() {
                   {/* Stats */}
                   <div className="text-right">
                     <div className="flex items-center gap-2">
-                      <p className="text-4xl font-bold text-[var(--brand-accent)]">{tipster.accuracy_percentage}%</p>
+                      <p className="text-4xl font-bold text-[var(--brand-gold-text)]">{tipster.accuracy_percentage}%</p>
                       {tipster.tipster_score > 0 && (
-                        <div className="px-3 py-1.5 bg-blue-500/20 rounded-lg border border-blue-500/30">
-                          <span className="text-sm font-bold text-blue-400 flex items-center gap-1">
+                        <div className="px-3 py-1.5 bg-[var(--brand-blue-soft)] rounded-lg border border-[var(--brand-blue)]">
+                          <span className="text-sm font-bold text-[var(--brand-blue-strong)] flex items-center gap-1">
                             <Star size={12} /> {tipster.tipster_score}
                           </span>
                         </div>
                       )}
                     </div>
-                    <p className="text-xs text-white/50 font-medium mt-1">{tipster.total_tips} verified tips</p>
+                    <p className="text-xs text-[var(--text-3)] font-medium mt-1">{tipster.total_tips} verified tips</p>
                   </div>
                 </div>
 
                 {/* Performance Stats */}
                 <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="bg-white/5 rounded-xl p-4 text-center border border-white/10">
-                    <p className="text-xs text-white/50 mb-2 flex items-center justify-center gap-1">
+                  <div className="bg-[var(--surface-1)] rounded-xl p-4 text-center border border-[var(--border-1)]">
+                    <p className="text-xs text-[var(--text-3)] mb-2 flex items-center justify-center gap-1">
                       <Flame size={12} /> Streak
                     </p>
-                    <p className="text-2xl font-bold text-white flex items-center justify-center gap-1">
+                    <p className="text-2xl font-bold text-[var(--text-1)] flex items-center justify-center gap-1">
                       {tipster.current_streak}
                     </p>
                   </div>
-                  <div className="bg-white/5 rounded-xl p-4 text-center border border-white/10">
-                    <p className="text-xs text-white/50 mb-2 flex items-center justify-center gap-1">
+                  <div className="bg-[var(--surface-1)] rounded-xl p-4 text-center border border-[var(--border-1)]">
+                    <p className="text-xs text-[var(--text-3)] mb-2 flex items-center justify-center gap-1">
                       <Award size={12} /> Best
                     </p>
-                    <p className="text-2xl font-bold text-white">{tipster.best_streak}</p>
+                    <p className="text-2xl font-bold text-[var(--text-1)]">{tipster.best_streak}</p>
                   </div>
-                  <div className="bg-white/5 rounded-xl p-4 text-center border border-white/10">
-                    <p className="text-xs text-white/50 mb-2 flex items-center justify-center gap-1">
+                  <div className="bg-[var(--surface-1)] rounded-xl p-4 text-center border border-[var(--border-1)]">
+                    <p className="text-xs text-[var(--text-3)] mb-2 flex items-center justify-center gap-1">
                       <Activity size={12} /> Recent
                     </p>
-                    <p className="text-2xl font-bold text-white">
+                    <p className="text-2xl font-bold text-[var(--text-1)]">
                       {tipster.recent_form_tips > 0 
                         ? `${tipster.recent_form_correct}/${tipster.recent_form_tips}`
                         : 'N/A'
                       }
                     </p>
                   </div>
-                  <div className="bg-white/5 rounded-xl p-4 text-center border border-white/10">
-                    <p className="text-xs text-white/50 mb-2 flex items-center justify-center gap-1">
+                  <div className="bg-[var(--surface-1)] rounded-xl p-4 text-center border border-[var(--border-1)]">
+                    <p className="text-xs text-[var(--text-3)] mb-2 flex items-center justify-center gap-1">
                       <Sparkles size={12} /> Upvotes
                     </p>
-                    <p className="text-2xl font-bold text-white">{tipster.total_upvotes_received}</p>
+                    <p className="text-2xl font-bold text-[var(--text-1)]">{tipster.total_upvotes_received}</p>
                   </div>
                 </div>
 
@@ -283,16 +283,16 @@ export default function LeaderboardPage() {
                 <div className="space-y-2.5">
                   {/* Market Specialization */}
                   {tipster.market_specialization && (
-                    <div className="flex items-center justify-between bg-white/5 rounded-lg p-3">
+                    <div className="flex items-center justify-between bg-[var(--surface-1)] rounded-lg p-3">
                       <div className="flex items-center gap-2">
-                        <Target size={14} className="text-white/50" />
-                        <span className="text-xs text-white/70">{tipster.market_specialization.market} Specialist</span>
+                        <Target size={14} className="text-[var(--text-3)]" />
+                        <span className="text-xs text-[var(--text-2)]">{tipster.market_specialization.market} Specialist</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[var(--brand-accent)]">
+                        <span className="text-sm font-bold text-[var(--brand-gold-text)]">
                           {tipster.market_specialization.accuracy}%
                         </span>
-                        <span className="text-xs text-white/50">
+                        <span className="text-xs text-[var(--text-3)]">
                           ({tipster.market_specialization.sample_size} tips)
                         </span>
                       </div>
@@ -301,16 +301,16 @@ export default function LeaderboardPage() {
 
                   {/* League Specialization */}
                   {tipster.league_specialization && (
-                    <div className="flex items-center justify-between bg-white/5 rounded-lg p-3">
+                    <div className="flex items-center justify-between bg-[var(--surface-1)] rounded-lg p-3">
                       <div className="flex items-center gap-2">
-                        <Award size={14} className="text-white/50" />
-                        <span className="text-xs text-white/70">{tipster.league_specialization.league} Specialist</span>
+                        <Award size={14} className="text-[var(--text-3)]" />
+                        <span className="text-xs text-[var(--text-2)]">{tipster.league_specialization.league} Specialist</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[var(--brand-accent)]">
+                        <span className="text-sm font-bold text-[var(--brand-gold-text)]">
                           {tipster.league_specialization.accuracy}%
                         </span>
-                        <span className="text-xs text-white/50">
+                        <span className="text-xs text-[var(--text-3)]">
                           ({tipster.league_specialization.sample_size} tips)
                         </span>
                       </div>
@@ -319,8 +319,8 @@ export default function LeaderboardPage() {
 
                   {/* No specialization yet */}
                   {!tipster.market_specialization && !tipster.league_specialization && (
-                    <div className="bg-white/5 rounded-lg p-3 text-center">
-                      <p className="text-xs text-white/50">
+                    <div className="bg-[var(--surface-1)] rounded-lg p-3 text-center">
+                      <p className="text-xs text-[var(--text-3)]">
                         Not enough data for specialization yet (min 10 tips per market/league)
                       </p>
                     </div>
@@ -335,11 +335,11 @@ export default function LeaderboardPage() {
       {/* Empty State */}
       {!isLoading && leaderboard.length === 0 && (
         <div className="text-center py-20">
-          <div className="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-6">
-            <Trophy size={48} className="text-white/30" />
+          <div className="w-24 h-24 rounded-full bg-[var(--surface-1)] flex items-center justify-center mx-auto mb-6">
+            <Trophy size={48} className="text-[var(--text-3)]" />
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">No rankings available</h3>
-          <p className="text-white/50 mb-4">
+          <h3 className="text-xl font-bold text-[var(--brand-blue-strong)] mb-2">No rankings available</h3>
+          <p className="text-[var(--text-3)] mb-4">
             Try adjusting your filters or wait for more verified tips
           </p>
           <button

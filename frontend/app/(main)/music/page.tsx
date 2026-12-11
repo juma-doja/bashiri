@@ -33,7 +33,6 @@ export default function MusicPage() {
   const [genre, setGenre] = useState("OTHER");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const currentTrack = tracks.find((track) => track.id === currentId) ?? tracks[0];
   const genres = ["All tracks", ...Array.from(new Set([...SYSTEM_GENRES, ...tracks.map((track) => track.genre)]))];
   const filteredTracks = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -92,31 +91,31 @@ export default function MusicPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#090a09] px-4 pb-36 pt-5 text-white sm:px-6 lg:px-10">
+    <main className="bashiri-light-page px-4 pb-36 pt-5">
       <div className="mx-auto max-w-6xl">
         <header className="flex items-center justify-between">
-          <button onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/10 hover:text-white">
+          <button onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)] transition hover:bg-[var(--surface-2)]">
             <ArrowLeft size={19} />
           </button>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-[#D4AF37]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.24em] text-[var(--brand-blue)]">
             <Headphones size={15} /> Bashiri Audio
           </div>
-          <button onClick={() => setShowQueue((visible) => !visible)} aria-label="Fungua playlist" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:bg-white/10 hover:text-white">
+          <button onClick={() => setShowQueue((visible) => !visible)} aria-label="Fungua playlist" className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)] transition hover:bg-[var(--surface-2)]">
             <ListMusic size={19} />
           </button>
         </header>
 
         <section
-          className="relative mt-8 overflow-hidden rounded-[28px] border border-[#D4AF37]/20 bg-cover bg-center p-6 sm:p-10"
+          className="relative mt-8 overflow-hidden rounded-[28px] border border-[var(--border-gold)] bg-[var(--brand-blue-strong)] bg-cover bg-center p-6 text-white shadow-[var(--shadow-surface)] sm:p-10"
           style={{ backgroundImage: "url('/music/music_backgound.jpg')" }}
         >
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(7,10,8,0.94),rgba(7,10,8,0.68),rgba(7,10,8,0.42))]" />
-          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border-[32px] border-[#D4AF37]/10" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(36,53,143,0.96),rgba(36,53,143,0.78),rgba(36,53,143,0.46))]" />
+          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full border-[32px] border-[var(--brand-highlight)]/40" />
           <div className="relative max-w-2xl">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.28em] text-[#22C55E]">Listen in your own rhythm</p>
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.28em] text-[var(--brand-highlight)]">Listen in your own rhythm</p>
             <h1 className="max-w-xl text-4xl font-black leading-[0.98] tracking-tight sm:text-6xl">Soundtrack your matchday.</h1>
-            <p className="mt-5 max-w-lg text-sm leading-6 text-white/55">Nyimbo za Bashiri kwa focus, safari na dakika zile za mpira zenye presha.</p>
-            <button onClick={() => selectTrack(tracks[0])} className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-5 py-3 text-sm font-extrabold text-black transition hover:bg-[#e7c452]">
+            <p className="mt-5 max-w-lg text-sm leading-6 text-white/85">Nyimbo za Bashiri kwa focus, safari na dakika zile za mpira zenye presha.</p>
+            <button onClick={() => selectTrack(tracks[0])} className="mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--brand-highlight)] px-5 py-3 text-sm font-extrabold text-[var(--brand-charcoal)] transition hover:brightness-95">
               <Play size={16} fill="currentColor" /> Play selection
             </button>
           </div>
@@ -124,38 +123,38 @@ export default function MusicPage() {
 
         <section className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/35">Your rotation</p>
-            <h2 className="mt-1 text-2xl font-black">Fresh sounds</h2>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--brand-blue)]">Your rotation</p>
+            <h2 className="mt-1 text-2xl font-black text-[var(--brand-blue-strong)]">Fresh sounds</h2>
           </div>
-          <label className="flex w-full items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 sm:max-w-xs">
-            <Search size={16} className="text-white/40" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search sounds" className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/30" />
+          <label className="flex w-full items-center gap-2 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-3 shadow-[var(--shadow-surface)] sm:max-w-xs">
+            <Search size={16} className="text-[var(--text-3)]" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search sounds" className="w-full bg-transparent text-sm text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)]" />
           </label>
         </section>
 
         <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
           {genres.map((genre) => (
-            <button key={genre} onClick={() => setActiveGenre(genre)} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${activeGenre === genre ? "border-[#D4AF37] bg-[#D4AF37] text-black" : "border-white/10 bg-white/[0.03] text-white/55 hover:border-white/25 hover:text-white"}`}>
+            <button key={genre} onClick={() => setActiveGenre(genre)} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${activeGenre === genre ? "border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-white" : "border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"}`}>
               {genre}
             </button>
           ))}
         </div>
 
-        <section className="mt-6 rounded-2xl border border-[#38BDF8]/20 bg-[#38BDF8]/[0.05] p-5">
+        <section className="mt-6 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-5 shadow-[var(--shadow-surface)]">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#38BDF8]">Your cloud library</p>
-              <p className="mt-1 text-sm text-white/55">Upload audio zako, zitahifadhiwa salama na zitaendelea kuonekana ukirudi.</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand-blue)]">Your cloud library</p>
+              <p className="mt-1 text-sm text-[var(--text-2)]">Upload audio zako, zitahifadhiwa salama na zitaendelea kuonekana ukirudi.</p>
             </div>
-            <button onClick={() => setShowUpload((value) => !value)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#38BDF8] px-4 py-2.5 text-xs font-extrabold text-[#06131a] hover:bg-[#67ceff]"><Upload size={15} /> {showUpload ? "Close upload" : "Upload music"}</button>
+            <button onClick={() => setShowUpload((value) => !value)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--brand-blue-strong)] px-4 py-2.5 text-xs font-extrabold text-white hover:brightness-110"><Upload size={15} /> {showUpload ? "Close upload" : "Upload music"}</button>
           </div>
-          {showUpload && <div className="mt-5 grid gap-3 border-t border-white/10 pt-5 sm:grid-cols-2">
-            <input ref={fileInputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" onChange={(event) => setUploadFile(event.target.files?.[0] || null)} className="sm:col-span-2 block w-full text-xs text-white/60 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white" />
-            <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Song title" className="rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/30" />
-            <input value={artist} onChange={(event) => setArtist(event.target.value)} placeholder="Artist name (optional)" className="rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/30" />
-            <select value={genre} onChange={(event) => setGenre(event.target.value)} className="rounded-xl border border-white/10 bg-[#101414] px-3 py-2.5 text-sm text-white outline-none"><option value="OTHER">Other</option><option value="MATCHDAY">Matchday</option><option value="CHILL">Chill</option><option value="FOCUS">Focus</option><option value="LATE_NIGHT">Late Night</option></select>
-            <button disabled={uploading} onClick={handleUpload} className="rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-50">{uploading ? "Uploading..." : "Save to library"}</button>
-            {uploadError && <p className="sm:col-span-2 text-xs text-red-300">{uploadError}</p>}
+          {showUpload && <div className="mt-5 grid gap-3 border-t border-[var(--border-2)] pt-5 sm:grid-cols-2">
+            <input ref={fileInputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" onChange={(event) => setUploadFile(event.target.files?.[0] || null)} className="sm:col-span-2 block w-full text-xs text-[var(--text-2)] file:mr-3 file:rounded-full file:border-0 file:bg-[var(--brand-blue-soft)] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[var(--brand-blue-strong)]" />
+            <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Song title" className="rounded-xl border border-[var(--border-2)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)]" />
+            <input value={artist} onChange={(event) => setArtist(event.target.value)} placeholder="Artist name (optional)" className="rounded-xl border border-[var(--border-2)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)]" />
+            <select value={genre} onChange={(event) => setGenre(event.target.value)} className="rounded-xl border border-[var(--border-2)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text-1)] outline-none"><option value="OTHER">Other</option><option value="MATCHDAY">Matchday</option><option value="CHILL">Chill</option><option value="FOCUS">Focus</option><option value="LATE_NIGHT">Late Night</option></select>
+            <button disabled={uploading} onClick={handleUpload} className="rounded-xl bg-[var(--brand-highlight)] px-4 py-2.5 text-sm font-extrabold text-[var(--brand-charcoal)] disabled:opacity-50">{uploading ? "Uploading..." : "Save to library"}</button>
+            {uploadError && <p className="sm:col-span-2 text-xs text-[var(--status-danger)]">{uploadError}</p>}
           </div>}
         </section>
 
@@ -163,32 +162,32 @@ export default function MusicPage() {
           {filteredTracks.map((track, index) => {
             const isCurrent = track.id === currentId;
             return (
-              <button key={track.id} onClick={() => isCurrent ? togglePlay() : selectTrack(track)} className={`group flex items-center gap-4 rounded-2xl border p-3 text-left transition ${isCurrent ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.08]" : "border-white/8 bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.05]"}`}>
+              <button key={track.id} onClick={() => isCurrent ? togglePlay() : selectTrack(track)} className={`group flex items-center gap-4 rounded-2xl border p-3 text-left shadow-[var(--shadow-surface)] transition ${isCurrent ? "border-[var(--border-gold)] bg-[var(--surface-nav)]" : "border-[var(--border-2)] bg-[var(--surface-1)] hover:bg-[var(--surface-2)]"}`}>
                 <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl" style={{ background: `linear-gradient(135deg, ${track.accent}, #111)` }}>
                   <Music2 size={25} className="text-black/70" />
                   {isCurrent && isPlaying && <span className="absolute bottom-1 left-1 right-1 h-1 rounded-full bg-black/60"><span className="block h-full w-2/3 animate-pulse rounded-full bg-white" /></span>}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-extrabold text-white">{track.title}</p>
-                  <p className="mt-1 text-xs text-white/45">{track.artist} <span className="mx-1 text-white/20">•</span> {track.genre}</p>
+                  <p className="truncate text-sm font-extrabold text-[var(--text-1)]">{track.title}</p>
+                  <p className="mt-1 text-xs text-[var(--text-2)]">{track.artist} <span className="mx-1 text-[var(--text-3)]">•</span> {track.genre}</p>
                 </div>
-                <span className="text-xs tabular-nums text-white/35">{track.duration}</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] text-white/70 group-hover:bg-[#D4AF37] group-hover:text-black">
+                <span className="text-xs tabular-nums text-[var(--text-3)]">{track.duration}</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--brand-blue-strong)] text-white group-hover:bg-[var(--brand-highlight)] group-hover:text-[var(--brand-charcoal)]">
                   {isCurrent && isPlaying ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
                 </span>
-                {track.ownerTrackId && <span onClick={(event) => { event.stopPropagation(); void handleDelete(track.ownerTrackId!); }} role="button" aria-label={`Futa ${track.title}`} className="flex h-8 w-8 items-center justify-center rounded-full text-white/25 hover:bg-red-500/10 hover:text-red-300"><Trash2 size={14} /></span>}
+                {track.ownerTrackId && <span onClick={(event) => { event.stopPropagation(); void handleDelete(track.ownerTrackId!); }} role="button" aria-label={`Futa ${track.title}`} className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-3)] hover:bg-[var(--status-danger-soft)] hover:text-[var(--status-danger)]"><Trash2 size={14} /></span>}
                 <span className="sr-only">Track {index + 1}</span>
               </button>
             );
           })}
         </section>
 
-        {filteredTracks.length === 0 && <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-10 text-center text-sm text-white/45">Hakuna sound inayolingana na search yako.</div>}
+        {filteredTracks.length === 0 && <div className="mt-6 rounded-2xl border border-dashed border-[var(--border-2)] bg-[var(--surface-1)] p-10 text-center text-sm text-[var(--text-2)]">Hakuna sound inayolingana na search yako.</div>}
 
-        {showQueue && <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5"><p className="text-xs font-bold uppercase tracking-[0.2em] text-white/40">Up next</p><div className="mt-3 flex flex-wrap gap-2">{tracks.filter((track) => track.id !== currentId).map((track) => <button key={track.id} onClick={() => selectTrack(track)} className="rounded-full bg-white/[0.06] px-3 py-2 text-xs text-white/70 hover:bg-white/10">{track.title}</button>)}</div></div>}
+        {showQueue && <div className="mt-6 rounded-2xl border border-[var(--border-2)] bg-[var(--surface-1)] p-5"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--text-2)]">Up next</p><div className="mt-3 flex flex-wrap gap-2">{tracks.filter((track) => track.id !== currentId).map((track) => <button key={track.id} onClick={() => selectTrack(track)} className="rounded-full bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-1)] hover:bg-[var(--brand-blue-soft)]">{track.title}</button>)}</div></div>}
 
-        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-[#D4AF37]/15 bg-[#D4AF37]/[0.04] p-4 text-xs leading-5 text-white/45">
-          <Music2 size={17} className="mt-0.5 shrink-0 text-[#D4AF37]" />
+        <div className="mt-8 flex items-start gap-3 rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-nav)] p-4 text-xs leading-5 text-[var(--text-2)]">
+          <Music2 size={17} className="mt-0.5 shrink-0 text-[var(--brand-blue)]" />
           <p>System tracks zinabaki kwenye library, lakini nyimbo zako sasa unaweza ku-upload na kuzisikiliza kwenye device yoyote ukiwa umeingia account yako.</p>
         </div>
       </div>

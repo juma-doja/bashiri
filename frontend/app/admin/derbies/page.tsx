@@ -14,7 +14,7 @@ export default function AdminDerbiesPage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     home_team: "", away_team: "", match: "", derby_name: "", starts_at: "", ends_at: "",
-    theme_accent_color: "#FF4757", banner_text: "",
+    theme_accent_color: "var(--status-danger)", banner_text: "",
   });
   const [saving, setSaving] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -48,7 +48,7 @@ export default function AdminDerbiesPage() {
     });
     setSaving(false);
     setShowForm(false);
-    setForm({ home_team: "", away_team: "", match: "", derby_name: "", starts_at: "", ends_at: "", theme_accent_color: "#FF4757", banner_text: "" });
+    setForm({ home_team: "", away_team: "", match: "", derby_name: "", starts_at: "", ends_at: "", theme_accent_color: "var(--status-danger)", banner_text: "" });
     load();
   }
 
@@ -75,9 +75,9 @@ export default function AdminDerbiesPage() {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
           </button>
-          <h1 className="text-2xl font-black text-white">Local Derby Mode</h1>
+          <h1 className="text-2xl font-black text-[var(--text-1)]">Local Derby Mode</h1>
         </div>
         <BashiriButton size="md" onClick={() => setShowForm(!showForm)}>
           {showForm ? <X size={16} /> : <Plus size={16} />} {showForm ? "Funga" : "Tengeneza Derby"}
@@ -85,10 +85,10 @@ export default function AdminDerbiesPage() {
       </div>
 
       {showForm && (
-        <div className="rounded-2xl p-6 mb-6 space-y-4 max-w-lg w-full" style={{ background: "#111111", border: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="rounded-2xl p-6 mb-6 space-y-4 max-w-lg w-full" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <select
-              className="rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+              className="rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
               value={form.home_team}
               onChange={(e) => setForm({ ...form, home_team: e.target.value })}
             >
@@ -96,7 +96,7 @@ export default function AdminDerbiesPage() {
               {teams.map((t: any) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
             <select
-              className="rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+              className="rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
               value={form.away_team}
               onChange={(e) => setForm({ ...form, away_team: e.target.value })}
             >
@@ -107,13 +107,13 @@ export default function AdminDerbiesPage() {
 
           <div>
             <input
-              className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none mb-2"
+              className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none mb-2"
               placeholder="Tafuta mechi kwa jina la timu..."
               value={matchSearch}
               onChange={(e) => setMatchSearch(e.target.value)}
             />
             <select
-              className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+              className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
               value={form.match}
               onChange={(e) => setForm({ ...form, match: e.target.value })}
             >
@@ -134,7 +134,7 @@ export default function AdminDerbiesPage() {
           </div>
 
           <input
-            className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+            className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
             placeholder="Jina la Derby (mfano: Kariakoo Derby)"
             value={form.derby_name}
             onChange={(e) => setForm({ ...form, derby_name: e.target.value })}
@@ -142,19 +142,19 @@ export default function AdminDerbiesPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs mb-1 block" style={{ color: "rgba(255,255,255,0.5)" }}>Inaanza</label>
+              <label className="text-xs mb-1 block" style={{ color: "var(--text-3)" }}>Inaanza</label>
               <input
                 type="datetime-local"
-                className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+                className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
                 value={form.starts_at}
                 onChange={(e) => setForm({ ...form, starts_at: e.target.value })}
               />
             </div>
             <div>
-              <label className="text-xs mb-1 block" style={{ color: "rgba(255,255,255,0.5)" }}>Inaisha</label>
+              <label className="text-xs mb-1 block" style={{ color: "var(--text-3)" }}>Inaisha</label>
               <input
                 type="datetime-local"
-                className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+                className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
                 value={form.ends_at}
                 onChange={(e) => setForm({ ...form, ends_at: e.target.value })}
               />
@@ -162,7 +162,7 @@ export default function AdminDerbiesPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <label className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>Theme Color:</label>
+            <label className="text-xs" style={{ color: "var(--text-3)" }}>Theme Color:</label>
             <input
               type="color"
               value={form.theme_accent_color}
@@ -172,7 +172,7 @@ export default function AdminDerbiesPage() {
           </div>
 
           <input
-            className="w-full rounded-xl px-3 py-2.5 text-sm text-white bg-[#151515] outline-none"
+            className="w-full rounded-xl px-3 py-2.5 text-sm text-[var(--text-1)] bg-[var(--surface-1)] outline-none"
             placeholder="Banner text (hiari)"
             value={form.banner_text}
             onChange={(e) => setForm({ ...form, banner_text: e.target.value })}
@@ -184,28 +184,28 @@ export default function AdminDerbiesPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {derbies.map((d: any) => (
-          <div key={d.id} className="rounded-2xl p-5" style={{ background: "#111111", border: `1px solid ${d.theme_accent_color}44` }}>
+          <div key={d.id} className="rounded-2xl p-5" style={{ background: "var(--surface-1)", border: `1px solid color-mix(in srgb, ${d.theme_accent_color} 27%, transparent)` }}>
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm font-black" style={{ color: d.theme_accent_color }}>{d.derby_name}</p>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => toggleActive(d.id, d.is_active)}
                   className="px-2 py-1 rounded-full text-[10px] font-bold"
-                  style={{ background: d.is_active ? "rgba(56,189,248,0.15)" : "rgba(255,71,87,0.15)", color: d.is_active ? "#38BDF8" : "#FF4757" }}
+                  style={{ background: d.is_active ? "var(--brand-blue-soft)" : "var(--status-danger-soft)", color: d.is_active ? "#0369A1" : "var(--status-danger)" }}
                 >
                   {d.is_active ? "Active" : "Inactive"}
                 </button>
                 <button
                   onClick={() => handleDeleteClick(d.id)}
-                  className="p-1.5 rounded-lg hover:bg-red-500/20 transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-[var(--status-danger-soft)] transition-colors"
                   title="Futa Derby"
                 >
                   <Trash2 size={14} className="text-red-500" />
                 </button>
               </div>
             </div>
-            <p className="text-white font-bold mb-2">{d.home_team_name} vs {d.away_team_name}</p>
-            <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>
+            <p className="text-[var(--text-1)] font-bold mb-2">{d.home_team_name} vs {d.away_team_name}</p>
+            <p className="text-xs" style={{ color: "var(--text-3)" }}>
               {new Date(d.starts_at).toLocaleString()} → {new Date(d.ends_at).toLocaleString()}
             </p>
           </div>

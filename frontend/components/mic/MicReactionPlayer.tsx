@@ -48,7 +48,7 @@ export function MicReactionPlayer({ reaction }: { reaction: MicReaction }) {
   return (
     <article className="relative overflow-hidden rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] shadow-[var(--shadow-surface)]">
       {reaction.is_fan_of_match && (
-        <div className="px-4 py-2 text-center text-xs font-black text-white" style={{ background: "var(--brand-blue-strong)" }}>
+        <div className="px-4 py-2 text-center text-xs font-black text-[var(--text-1)]" style={{ background: "var(--brand-blue-strong)" }}>
           🏆 FAN OF THE MATCH
         </div>
       )}

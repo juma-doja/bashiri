@@ -56,20 +56,20 @@ export function BackendStatusOverlay() {
           <div className="max-w-sm text-center">
             <motion.div
               className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl"
-              style={{ background: "rgba(212,175,55,0.12)", border: "1px solid rgba(212,175,55,0.25)" }}
+              style={{ background: "var(--brand-highlight)", border: "1px solid var(--border-gold)" }}
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             >
-              <WifiOff size={32} style={{ color: "#D4AF37" }} />
+              <WifiOff size={32} style={{ color: "var(--brand-gold-text)" }} />
             </motion.div>
 
-            <h1 className="text-2xl font-black text-white">Tunaendelea kuunganisha</h1>
-            <p className="mt-3 text-sm leading-6 text-white/60">
+            <h1 className="text-2xl font-black text-[var(--brand-blue-strong)]">Tunaendelea kuunganisha</h1>
+            <p className="mt-3 text-sm leading-6 text-[var(--text-2)]">
               Kuunganisha kulichukua muda mrefu kidogo. Subiri kidogo —
               tunajaribu tena kiotomatiki.
             </p>
 
-            <div className="mt-6 flex items-center justify-center gap-2 text-xs text-white/40">
+            <div className="mt-6 flex items-center justify-center gap-2 text-xs text-[var(--text-3)]">
               <RefreshCw size={13} className={retrying ? "animate-spin" : ""} />
               <span>{retrying ? "Inajaribu tena..." : "Inasubiri muunganisho"}</span>
             </div>

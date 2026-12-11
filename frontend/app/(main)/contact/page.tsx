@@ -20,7 +20,7 @@ const CONTACT_INFO = [
     label: "Email",
     value: "kilicareplus@gmail.com",
     action: "mailto:kilicareplus@gmail.com",
-    color: "#D4AF37",
+    color: "var(--brand-gold-text)",
     icon: Mail,
   },
   {
@@ -53,18 +53,18 @@ export default function ContactPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-dvh bg-[#050508] overflow-y-auto no-scrollbar">
+    <div className="bashiri-light-page overflow-y-auto no-scrollbar">
       {/* Header */}
       <div className="px-5 pt-safe pt-10 pb-4" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
         <div className="flex items-center gap-3 mb-4">
           <button onClick={() => router.back()} aria-label="Rudi nyuma">
-            <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+            <ArrowLeft size={20} className="text-[var(--text-2)]" />
           </button>
-          <h1 className="text-2xl font-black text-white tracking-tight">
+          <h1 className="text-2xl font-black tracking-tight text-[var(--brand-blue-strong)]">
             Wasiliana Nasi
           </h1>
         </div>
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-[var(--text-2)]">
           Tuna furaha kukusikia. Wasiliana nasi kwa njia yoyote.
         </p>
       </div>
@@ -92,16 +92,16 @@ export default function ContactPage() {
                 <div
                   className="rounded-2xl p-4 backdrop-blur-sm border transition-all duration-300 hover:scale-[1.02]"
                   style={{
-                    background: "rgba(17, 18, 24, 0.7)",
-                    border: "1px solid rgba(255, 255, 255, 0.08)",
+                    background: "var(--surface-1)",
+                    border: "1px solid var(--border-2)",
                   }}
                 >
                   <div className="flex items-center gap-4">
                     <div
                       className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{
-                        background: `${contact.color}15`,
-                        border: `1px solid ${contact.color}30`,
+                        background: `color-mix(in srgb, ${contact.color} 22%, transparent)`,
+                        border: `1px solid color-mix(in srgb, ${contact.color} 19%, transparent)`,
                       }}
                     >
                       {contact.svg ? (
@@ -113,10 +113,10 @@ export default function ContactPage() {
                       ) : null}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-white/60 mb-1">
+                      <p className="mb-1 text-xs font-semibold text-[var(--text-3)]">
                         {contact.label}
                       </p>
-                      <p className="text-base font-bold text-white truncate">
+                      <p className="truncate text-base font-bold text-[var(--text-1)]">
                         {contact.value}
                       </p>
                     </div>
@@ -134,8 +134,8 @@ export default function ContactPage() {
           transition={{ delay: 0.4 }}
           className="rounded-2xl p-4 backdrop-blur-sm border"
           style={{
-            background: "rgba(17, 18, 24, 0.7)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
+            background: "var(--surface-1)",
+            border: "1px solid var(--border-2)",
           }}
         >
           <div className="space-y-3">
@@ -143,12 +143,12 @@ export default function ContactPage() {
               const Icon = info.icon;
               return (
                 <div key={info.label} className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[var(--brand-primary)]/10 border border-[var(--brand-primary)]/20 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[var(--brand-primary)]/25 border border-[var(--brand-primary)]/40 flex items-center justify-center flex-shrink-0">
                     <Icon size={18} className="text-[var(--brand-primary)]" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-white/60">{info.label}</p>
-                    <p className="text-sm font-bold text-white">{info.value}</p>
+                    <p className="text-xs font-semibold text-[var(--text-3)]">{info.label}</p>
+                    <p className="text-sm font-bold text-[var(--text-1)]">{info.value}</p>
                   </div>
                 </div>
               );
@@ -163,11 +163,11 @@ export default function ContactPage() {
           transition={{ delay: 0.5 }}
           className="rounded-2xl p-5 backdrop-blur-sm border"
           style={{
-            background: "rgba(212, 175, 55, 0.08)",
-            border: "1px solid rgba(212, 175, 55, 0.15)",
+            background: "color-mix(in srgb, var(--brand-highlight) 14%, var(--surface-1))",
+            border: "1px solid var(--border-gold)",
           }}
         >
-          <p className="text-sm text-white/80 leading-relaxed text-center">
+          <p className="text-center text-sm leading-relaxed text-[var(--text-2)]">
             Tafadhali jisikie huru kuwasiliana nasi kwa maswali yoyote, maoni, au usaidizi. Tunajibu haraka!
           </p>
         </motion.div>

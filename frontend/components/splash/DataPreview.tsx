@@ -37,7 +37,7 @@ export function DataPreview() {
       animate={{ opacity: 1 }}
       transition={{ delay: 1.2 }}
     >
-      <p className="text-xs sm:text-sm text-white/60 font-medium">Top League Accuracy</p>
+      <p className="text-xs sm:text-sm text-[var(--text-2)] font-medium">Top League Accuracy</p>
       <div className="space-y-1">
         {LEAGUE_DATA.map((league, index) => (
           <motion.div
@@ -50,7 +50,7 @@ export function DataPreview() {
             }}
             transition={{ duration: 0.3 }}
           >
-            <span className="text-white/80">{league.name}</span>
+            <span className="text-[var(--text-1)]">{league.name}</span>
             <span
               className="font-semibold"
               style={{ color: SPLASH_CONFIG.aiGreen }}

@@ -23,8 +23,8 @@ function DerbyCard({ derby, index, countdown }: { derby: ActiveDerby; index: num
       className="w-full mx-4 mb-4 rounded-3xl p-5 text-left"
       aria-label={`Nenda kwenye derby: ${derby.home_team_detail?.name} vs ${derby.away_team_detail?.name}`}
       style={{
-        background: `linear-gradient(135deg, ${derby.theme_accent_color}22, var(--background))`,
-        border: `1px solid ${derby.theme_accent_color}55`,
+        background: `linear-gradient(135deg, color-mix(in srgb, ${derby.theme_accent_color} 13%, transparent), var(--background))`,
+        border: `1px solid color-mix(in srgb, ${derby.theme_accent_color} 33%, transparent)`,
         width: "calc(100% - 32px)",
       }}
       initial={{ opacity: 0, y: -10 }}
@@ -35,7 +35,7 @@ function DerbyCard({ derby, index, countdown }: { derby: ActiveDerby; index: num
         🔥 {derby.derby_name || "Derby Week"}
       </p>
       <div className="flex items-center justify-between">
-        <p className="text-lg font-black text-white">
+        <p className="text-lg font-black text-[var(--text-1)]">
           {derby.home_team_detail?.name} <span style={{ color: derby.theme_accent_color }}>vs</span> {derby.away_team_detail?.name}
         </p>
         <span className="text-sm font-mono font-bold" style={{ color: derby.theme_accent_color }}>{countdown}</span>

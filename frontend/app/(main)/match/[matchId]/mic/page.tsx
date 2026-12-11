@@ -182,7 +182,7 @@ export default function BashiriMicPage() {
                   type="button"
                   onClick={() => updateLayoutMode("full")}
                   aria-label="Fungua mwonekano wa video nzima"
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--brand-blue)] transition-colors hover:bg-[var(--surface-2)]"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-transparent bg-[var(--brand-blue-strong)] text-white transition-colors hover:opacity-90"
                 >
                   <Maximize2 size={19} />
                 </button>
@@ -281,7 +281,7 @@ export default function BashiriMicPage() {
                 type="button"
                 onClick={() => updateLayoutMode("grid")}
                 aria-label="Rudi kwenye gridi"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--brand-blue)] shadow-[var(--shadow-surface)]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-transparent bg-[var(--brand-blue-strong)] text-white shadow-[var(--shadow-surface)]"
               >
                 <Grid size={20} />
               </button>
@@ -332,7 +332,7 @@ export default function BashiriMicPage() {
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="mb-6 flex items-center justify-between gap-3">
-                  <h2 id="mic-wait-title" className="text-xl font-black text-[var(--text-1)]">Subiri Kidogo</h2>
+                  <h2 id="mic-wait-title" className="text-xl font-black text-[var(--brand-blue-strong)]">Subiri Kidogo</h2>
                   <button
                     type="button"
                     onClick={() => setShowWaitModal(false)}
@@ -343,10 +343,10 @@ export default function BashiriMicPage() {
                   </button>
                 </div>
                 <div className="mb-6 flex flex-col items-center text-center">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--status-warning-soft)] text-[var(--status-warning)]">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#D97706] text-white">
                     <Clock size={30} />
                   </div>
-                  <h3 className="mb-2 text-lg font-bold text-[var(--text-1)]">Mechi bado haijaisha</h3>
+                  <h3 className="mb-2 text-lg font-bold text-[var(--brand-blue-strong)]">Mechi bado haijaisha</h3>
                   <p className="text-sm leading-6 text-[var(--text-2)]">
                     Subiri mechi iishe kabla ya kupost video yako. Tutakuarifu mara mechi itakapomalizika.
                   </p>

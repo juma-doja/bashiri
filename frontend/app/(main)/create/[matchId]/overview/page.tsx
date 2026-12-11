@@ -324,6 +324,12 @@ export default function MatchOverviewPage() {
                   <p className="text-sm text-[var(--text-2)]">Hakuna historia ya mechi kati ya timu hizi.</p>
                 </div>
               ) : (
+                <>
+                {head_to_head.length < h2hRange && (
+                  <p className="mb-3 text-xs text-[var(--text-2)]" role="status">
+                    Zinaonyeshwa mechi {head_to_head.length} kati ya {h2hRange} ulizochagua — hizo ndizo zilizopo kwenye historia yetu.
+                  </p>
+                )}
                 <div className="space-y-3 max-h-64 overflow-y-auto pr-1 custom-scrollbar">
                   {head_to_head.map((h: MatchOverview["head_to_head"][number], i: number) => (
                     <div key={i} className="rounded-xl border border-[var(--border-gold)] bg-[var(--brand-orange-soft)] p-4 transition-colors hover:border-[var(--brand-orange)]">
@@ -344,6 +350,7 @@ export default function MatchOverviewPage() {
                     </div>
                   ))}
                 </div>
+                </>
               )}
             </PremiumCard>
           </motion.div>

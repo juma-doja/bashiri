@@ -152,7 +152,7 @@ function HeroSection() {
   }, [text, isDeleting, verbIndex, verbs]);
 
   return (
-    <section className="relative isolate min-h-[100dvh] w-full overflow-hidden bg-[#0A1628]">
+    <section className="relative isolate min-h-[100dvh] w-full overflow-hidden bg-[var(--surface-1)]">
       {/* Background */}
       <div
         className="absolute inset-0 z-0"
@@ -166,7 +166,7 @@ function HeroSection() {
 
       {/* Overlay */}
       <div
-        className="absolute inset-0 z-0 bg-[#05070B]/30"
+        className="absolute inset-0 z-0 bg-[var(--surface-1)]"
         aria-hidden="true"
       />
 
@@ -175,7 +175,7 @@ function HeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden z-0"
       >
-        <div className="absolute left-[4%] top-[16%] h-[280px] w-[280px] rounded-full bg-[#2563EB]/10 blur-[100px] sm:h-[380px] sm:w-[380px] sm:blur-[125px] lg:h-[420px] lg:w-[420px] lg:blur-[140px]" />
+        <div className="absolute left-[4%] top-[16%] h-[280px] w-[280px] rounded-full bg-[#2563EB]/25 blur-[100px] sm:h-[380px] sm:w-[380px] sm:blur-[125px] lg:h-[420px] lg:w-[420px] lg:blur-[140px]" />
         <div className="absolute right-[-8%] top-[32%] h-[320px] w-[320px] rounded-full bg-[#D4A72C]/[0.06] blur-[110px] sm:h-[420px] sm:w-[420px] sm:blur-[140px] lg:h-[520px] lg:w-[520px] lg:blur-[160px]" />
         <div className="absolute bottom-[-12%] left-[28%] h-[300px] w-[300px] rounded-full bg-[#7C3AED]/[0.06] blur-[110px] lg:h-[480px] lg:w-[480px] lg:blur-[160px]" />
       </div>
@@ -194,12 +194,12 @@ function HeroSection() {
       {/* Hero content */}
       <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1280px] flex-col justify-center px-4 pb-16 pt-24 sm:px-8 sm:pb-24 lg:px-12 lg:pb-28 lg:pt-40">
         <div className="max-w-5xl">
-          <div className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3.5 py-2 backdrop-blur-xl sm:mb-7 sm:px-4">
+          <div className="mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--border-1)] bg-[var(--surface-1)] px-3.5 py-2 backdrop-blur-xl sm:mb-7 sm:px-4">
             <span className="relative flex h-2 w-2 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22C55E] opacity-50 motion-reduce:hidden" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#22C55E]" />
             </span>
-            <span className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-white/65 sm:text-[11px] sm:tracking-[0.18em]">
+            <span className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-2)] sm:text-[11px] sm:tracking-[0.18em]">
               Injini ya Bashiri
             </span>
           </div>
@@ -212,7 +212,7 @@ function HeroSection() {
             </span>
           </h1>
 
-          <p className="mt-7 max-w-2xl text-[15px] leading-7 text-white/55 sm:mt-8 sm:text-lg sm:leading-8">
+          <p className="mt-7 max-w-2xl text-[15px] leading-7 text-[var(--text-2)] sm:mt-8 sm:text-lg sm:leading-8">
             Bashiri inabadilisha data ya soka kuwa uelewa wa kimfumo — ikichanganya aina ya timu, nguvu za timu, miundo ya mabao, ishara za soko na hoja za AI katika mtazamo wa mechi mmoja ulio wazi.
           </p>
 
@@ -227,7 +227,7 @@ function HeroSection() {
 
             <a
               href="#intelligence"
-              className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-6 text-sm font-bold text-white/80 backdrop-blur-xl transition-all hover:border-white/20 hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070B] sm:w-auto sm:px-7"
+              className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl border border-[var(--border-1)] bg-[var(--surface-1)] px-6 text-sm font-bold text-[var(--text-1)] backdrop-blur-xl transition-all hover:border-[var(--border-1)] hover:bg-[var(--surface-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070B] sm:w-auto sm:px-7"
             >
               <Play className="h-4 w-4 fill-current" />
               Angalia jinsi inavyofanya kazi
@@ -277,11 +277,11 @@ function HeroSection() {
       <a
         href="#intelligence"
         aria-label="Sogeza hadi uelewa wa Bashiri"
-        className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-3 text-white/35 transition-colors hover:text-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-4 focus-visible:ring-offset-[#05070B] sm:bottom-7"
+        className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-3 text-[var(--text-3)] transition-colors hover:text-[var(--text-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-4 focus-visible:ring-offset-[#05070B] sm:bottom-7"
       >
         <span className="text-[9px] font-bold uppercase tracking-[0.3em]">Sogeza</span>
-        <span className="flex h-10 w-6 items-start justify-center rounded-full border border-white/20 p-1.5">
-          <span className="h-2 w-1 rounded-full bg-white/60 animate-[scrollDot_1.7s_ease-in-out_infinite] motion-reduce:animate-none" />
+        <span className="flex h-10 w-6 items-start justify-center rounded-full border border-[var(--border-1)] p-1.5">
+          <span className="h-2 w-1 rounded-full bg-[var(--text-3)] animate-[scrollDot_1.7s_ease-in-out_infinite] motion-reduce:animate-none" />
         </span>
       </a>
     </section>
@@ -301,14 +301,14 @@ function FloatingMetric({
 }) {
   return (
     <div
-      className={`absolute flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0C111B]/80 px-4 py-3 shadow-2xl backdrop-blur-xl ${className}`}
+      className={`absolute flex items-center gap-3 rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] px-4 py-3 shadow-2xl backdrop-blur-xl ${className}`}
     >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/10 text-[#67ceff]">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0369A1]/25 text-[#67ceff]">
         {icon}
       </div>
       <div className="min-w-0">
-        <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-white/35">{label}</div>
-        <div className="mt-0.5 text-sm font-bold text-white">{value}</div>
+        <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--text-3)]">{label}</div>
+        <div className="mt-0.5 text-sm font-bold text-[var(--text-1)]">{value}</div>
       </div>
     </div>
   );
@@ -339,11 +339,11 @@ function IntelligenceTrack() {
   });
 
   const wordData = [
-    { label: "Tabiri za AI", icon: <Brain />, className: "text-[#38BDF8]", iconClass: "bg-[#38BDF8] text-[#06131a]" },
-    { label: "Soko la Vidokezo", icon: <Users />, className: "text-[#86EFAC]", iconClass: "bg-[#22C55E] text-[#052E16]" },
-    { label: "Bashiri Mic", icon: <Play />, className: "text-[#F3D56A]", iconClass: "bg-[#D4A72C] text-[#17120A]" },
-    { label: "Pulse na Ishara za Moja kwa Moja", icon: <TrendingUp />, className: "text-[#C4B5FD]", iconClass: "bg-[#7C3AED] text-white" },
-    { label: "Gamification", icon: <Trophy />, className: "text-[#FDBA74]", iconClass: "bg-[#EA580C] text-white" },
+    { label: "Tabiri za AI", icon: <Brain />, className: "text-[#0369A1]", iconClass: "bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)]" },
+    { label: "Soko la Vidokezo", icon: <Users />, className: "text-[var(--status-success)]", iconClass: "bg-[#22C55E] text-[#052E16]" },
+    { label: "Bashiri Mic", icon: <Play />, className: "text-[var(--brand-gold-text)]", iconClass: "bg-[#D4A72C] text-[#17120A]" },
+    { label: "Pulse na Ishara za Moja kwa Moja", icon: <TrendingUp />, className: "text-[#C4B5FD]", iconClass: "bg-[#7C3AED] text-[var(--text-1)]" },
+    { label: "Gamification", icon: <Trophy />, className: "text-[#FDBA74]", iconClass: "bg-[#EA580C] text-[var(--text-1)]" },
   ];
 
   const cardPaths = [
@@ -564,9 +564,9 @@ function IntelligenceTrack() {
   }, []);
 
   return (
-    <section id="intelligence" ref={sectionRef} className="bashiri-track relative w-full scroll-mt-24 bg-[#05070B]">
+    <section id="intelligence" ref={sectionRef} className="bashiri-track relative w-full scroll-mt-24 bg-[var(--surface-1)]">
       <div ref={stageRef} className="bashiri-track-stage relative mx-auto flex min-h-[100svh] items-center justify-center overflow-hidden px-4 py-16 sm:px-8 lg:px-12">
-        <h2 ref={headlineRef} className="bashiri-track-head relative z-[1] mx-auto mb-8 max-w-[10ch] text-center text-[clamp(44px,7vw,132px)] font-black leading-[0.82] tracking-[-0.07em] text-[#D4A72C]">
+        <h2 ref={headlineRef} className="bashiri-track-head relative z-[1] mx-auto mb-8 max-w-[10ch] text-center text-[clamp(44px,7vw,132px)] font-black leading-[0.82] tracking-[-0.07em] text-[var(--brand-gold-text)]">
           Ona picha kamili.
         </h2>
 
@@ -574,7 +574,7 @@ function IntelligenceTrack() {
           <TrackTile data-track-card className="bg-[#1E3A8A] text-[#BFDBFE]" icon={<Brain />} label="AI TABIRI" main="Tambua kwa ujasiri." sub="Fomu, xG na ishara za uwezekano" />
           <TrackTile data-track-card className="bg-[#14532D] text-[#BBF7D0]" icon={<Users />} label="SOKO LA VIDOKEZO" main="Chaguzi zilizoathibitishwa" sub="Linganisha watendaji wakuu" />
           <TrackTile data-track-card className="bg-[#713F12] text-[#FEF08A]" icon={<Play />} label="BASHIRI MIC" main="Shiriki tukio" sub="Miitikio, klipu na sauti ya siku ya mechi" />
-          <TrackTile data-track-card className="bg-[#4C1D95] text-[#DDD6FE]" icon={<TrendingUp />} label="PULSE NA ISHARA ZA MOJA KWA MOJA" main="Fuatilia mabadiliko" sub="Viwango, pulse na arifa za kasi" />
+          <TrackTile data-track-card className="bg-[var(--surface-1)] text-[#5B21B6]" icon={<TrendingUp />} label="PULSE NA ISHARA ZA MOJA KWA MOJA" main="Fuatilia mabadiliko" sub="Viwango, pulse na arifa za kasi" />
           <TrackTile data-track-card className="bg-[#7C2D12] text-[#FED7AA]" icon={<Trophy />} label="GAMIFICATION" main="Jenga streaks" sub="Beji, nafasi na tuzo" />
         </div>
 
@@ -638,19 +638,19 @@ function TrackTile({
 
 function IntelligenceIntro() {
   return (
-    <section className="relative bg-[#05070B] px-5 py-24 sm:px-8 sm:py-28 md:py-40">
+    <section className="relative bg-[var(--surface-1)] px-5 py-24 sm:px-8 sm:py-28 md:py-40">
       <div className="mx-auto max-w-3xl text-center">
-        <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#D4A72C] sm:text-[10px]">
+        <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[var(--brand-gold-text)] sm:text-[10px]">
           INJINI YA BASHIRI
         </span>
 
-        <h2 className="mt-5 text-[clamp(30px,4vw,58px)] font-black leading-[0.94] tracking-[-0.06em] text-white">
+        <h2 className="mt-5 text-[clamp(30px,4vw,58px)] font-black leading-[0.94] tracking-[-0.06em] text-[var(--brand-blue-strong)]">
           Tabaka tano.
           <br />
-          <span className="text-white/35">Uamuzi mmoja unaoeleweka.</span>
+          <span className="text-[var(--text-3)]">Uamuzi mmoja unaoeleweka.</span>
         </h2>
 
-        <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-7 text-white/50 sm:mt-7 sm:text-lg sm:leading-8">
+        <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-7 text-[var(--text-3)] sm:mt-7 sm:text-lg sm:leading-8">
           Bashiri haulazii mechi kwa namba moja tu. Hujenga picha kutoka kwa ishara nyingi, kisha inabadilisha picha hiyo kuwa kitu unachoweza kuelewa kwa urahisi.
         </p>
       </div>
@@ -708,7 +708,7 @@ function AnalysisDeck() {
   } as const;
 
   return (
-    <section id="analysis" className="relative scroll-mt-24 overflow-hidden bg-[#05070B] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
+    <section id="analysis" className="relative scroll-mt-24 overflow-hidden bg-[var(--surface-1)] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(212,167,44,0.08),transparent_38%),radial-gradient(circle_at_right,_rgba(37,99,235,0.12),transparent_42%)]"
@@ -716,17 +716,17 @@ function AnalysisDeck() {
 
       <div className="relative mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#D4A72C] sm:text-[10px]">
+          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[var(--brand-gold-text)] sm:text-[10px]">
             INJINI YA BASHIRI
           </span>
 
-          <h2 className="mt-5 text-[clamp(30px,4vw,58px)] font-black leading-[0.94] tracking-[-0.06em] text-white">
+          <h2 className="mt-5 text-[clamp(30px,4vw,58px)] font-black leading-[0.94] tracking-[-0.06em] text-[var(--brand-blue-strong)]">
             Tabaka tano.
             <br />
-            <span className="text-white/35">Uamuzi mmoja unaoeleweka.</span>
+            <span className="text-[var(--text-3)]">Uamuzi mmoja unaoeleweka.</span>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-7 text-white/50 sm:mt-7 sm:text-lg sm:leading-8">
+          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-7 text-[var(--text-3)] sm:mt-7 sm:text-lg sm:leading-8">
             Bashiri haulazii mechi kwa namba moja tu. Hujenga picha kutoka kwa ishara nyingi, kisha inabadilisha picha hiyo kuwa kitu unachoweza kuelewa kwa urahisi.
           </p>
         </div>
@@ -743,8 +743,8 @@ function AnalysisDeck() {
                   onClick={() => setActive(index)}
                   className={`group relative w-full overflow-hidden rounded-[22px] border p-4 text-left transition-all duration-300 sm:p-5 ${
                     isActive
-                      ? "border-[#D4A72C]/40 bg-[#0F172A] shadow-[0_22px_50px_rgba(0,0,0,0.35)]"
-                      : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.12] hover:bg-white/[0.04]"
+                      ? "border-[var(--border-gold)] bg-[var(--surface-1)] shadow-[0_22px_50px_rgba(0,0,0,0.35)]"
+                      : "border-[var(--border-1)] bg-[var(--surface-1)] hover:border-[var(--border-1)] hover:bg-[var(--surface-1)]"
                   }`}
                 >
                   <div
@@ -757,26 +757,26 @@ function AnalysisDeck() {
                   <div className="relative z-10">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <span className="text-[9px] font-black tracking-[0.18em] text-[#D4A72C]">
+                        <span className="text-[9px] font-black tracking-[0.18em] text-[var(--brand-gold-text)]">
                           {step.id}
                         </span>
-                        <span className="text-[8px] font-bold uppercase tracking-[0.14em] text-white/35">
+                        <span className="text-[8px] font-bold uppercase tracking-[0.14em] text-[var(--text-3)]">
                           {step.eyebrow}
                         </span>
                       </div>
 
                       {isActive && (
-                        <span className="rounded-full border border-[#D4A72C]/35 bg-[#D4A72C]/10 px-2 py-1 text-[7px] font-black uppercase tracking-[0.14em] text-[#F3D56A]">
+                        <span className="rounded-full border border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] px-2 py-1 text-[7px] font-black uppercase tracking-[0.14em] text-[var(--brand-on-primary)]">
                           Moja kwa moja
                         </span>
                       )}
                     </div>
 
-                    <h3 className="mt-4 text-xl font-black tracking-[-0.04em] text-white">
+                    <h3 className="mt-4 text-xl font-black tracking-[-0.04em] text-[var(--brand-blue-strong)]">
                       <TypewriterText active={isActive} text={step.title} />
                     </h3>
 
-                    <p className="mt-3 text-sm leading-6 text-white/45">
+                    <p className="mt-3 text-sm leading-6 text-[var(--text-3)]">
                       {step.description}
                     </p>
                   </div>
@@ -785,37 +785,37 @@ function AnalysisDeck() {
             })}
           </div>
 
-          <div className="relative overflow-hidden rounded-[30px] border border-white/[0.08] bg-[#0B1019] shadow-[0_30px_90px_rgba(0,0,0,0.45)]">
+          <div className="relative overflow-hidden rounded-[30px] border border-[var(--border-1)] bg-[var(--surface-1)] shadow-[0_30px_90px_rgba(0,0,0,0.45)]">
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${accentStyles[activeStep.accent]}`}
             />
 
             <div className="relative z-10 flex h-full min-h-[520px] flex-col">
-              <div className="flex items-center justify-between border-b border-white/[0.08] bg-black/10 px-4 py-3.5 sm:px-6 sm:py-4">
+              <div className="flex items-center justify-between border-b border-[var(--border-1)] bg-[var(--surface-2)] px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-center gap-3">
                   <div className="h-2.5 w-2.5 rounded-full bg-[#D4A72C] shadow-[0_0_16px_rgba(212,167,44,0.7)]" />
-                  <div className="text-[8px] font-black uppercase tracking-[0.18em] text-white/45 sm:text-[9px]">
+                  <div className="text-[8px] font-black uppercase tracking-[0.18em] text-[var(--text-3)] sm:text-[9px]">
                     {activeStep.eyebrow}
                   </div>
                 </div>
-                <div className="text-[9px] font-black text-white/20 sm:text-[10px]">
+                <div className="text-[9px] font-black text-[var(--text-3)] sm:text-[10px]">
                   {activeStep.id}/05
                 </div>
               </div>
 
-              <div className="border-b border-white/[0.06] bg-white/[0.015] px-4 py-4 sm:px-6">
+              <div className="border-b border-[var(--border-1)] bg-[var(--surface-1)] px-4 py-4 sm:px-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <div className="text-[9px] font-black uppercase tracking-[0.18em] text-white/30">
+                    <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[var(--text-3)]">
                       Tabaka la sasa
                     </div>
-                    <h3 className="mt-2 text-2xl font-black tracking-[-0.05em] text-white sm:text-3xl">
+                    <h3 className="mt-2 text-2xl font-black tracking-[-0.05em] text-[var(--brand-blue-strong)] sm:text-3xl">
                       <TypewriterText active={true} text={activeStep.title} />
                     </h3>
                   </div>
 
-                  <div className="inline-flex items-center rounded-full border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-[8px] font-black uppercase tracking-[0.16em] text-white/50">
+                  <div className="inline-flex items-center rounded-full border border-[var(--border-1)] bg-[var(--surface-1)] px-3 py-1.5 text-[8px] font-black uppercase tracking-[0.16em] text-[var(--text-3)]">
                     Injini ya Bashiri
                   </div>
                 </div>
@@ -845,37 +845,37 @@ function AnalysisCard({
 }) {
   const accentGlow =
     step.accent === "blue"
-      ? "bg-[#2563EB]/20"
+      ? "bg-[#2563EB]/25"
       : step.accent === "green"
-        ? "bg-[#22C55E]/15"
+        ? "bg-[#22C55E]/25"
         : step.accent === "gold"
-          ? "bg-[#D4A72C]/20"
+          ? "bg-[var(--surface-cream)]"
           : step.accent === "purple"
-            ? "bg-[#7C3AED]/20"
-            : "bg-[#EA580C]/20";
+            ? "bg-[#7C3AED]/25"
+            : "bg-[#EA580C]/25";
 
   return (
-    <article data-analysis-card className="absolute left-1/2 top-1/2 h-full w-full max-w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-[22px] border border-white/10 bg-[#0C111B] p-3 shadow-[0_30px_90px_rgba(0,0,0,.48)] sm:rounded-[28px] sm:p-5 md:p-7">
+    <article data-analysis-card className="absolute left-1/2 top-1/2 h-full w-full max-w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-[22px] border border-[var(--border-1)] bg-[var(--surface-1)] p-3 shadow-[0_30px_90px_rgba(0,0,0,.48)] sm:rounded-[28px] sm:p-5 md:p-7">
       <div data-analysis-copy className="absolute left-5 right-5 top-5 z-30 lg:hidden">
-        <div className="text-[8px] font-black tracking-[0.18em] text-[#D4A72C] sm:text-[9px] sm:tracking-[0.2em]">
+        <div className="text-[8px] font-black tracking-[0.18em] text-[var(--brand-gold-text)] sm:text-[9px] sm:tracking-[0.2em]">
           {step.eyebrow}
         </div>
-        <h3 className="mt-2 max-w-[86%] text-lg font-black tracking-[-0.04em] text-white sm:text-xl">
+        <h3 className="mt-2 max-w-[86%] text-lg font-black tracking-[-0.04em] text-[var(--brand-blue-strong)] sm:text-xl">
           {step.title}
         </h3>
       </div>
 
-      <div className="relative flex h-full flex-col overflow-hidden rounded-[17px] border border-white/10 bg-[#080B12] sm:rounded-[22px]">
+      <div className="relative flex h-full flex-col overflow-hidden rounded-[17px] border border-[var(--border-1)] bg-[var(--surface-1)] sm:rounded-[22px]">
         <div aria-hidden="true" className={`pointer-events-none absolute -right-28 -top-28 h-64 w-64 rounded-full blur-[80px] sm:h-80 sm:w-80 sm:blur-[100px] ${accentGlow}`} />
 
-        <div className="relative z-20 flex min-w-0 items-center justify-between border-b border-white/[0.08] px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="relative z-20 flex min-w-0 items-center justify-between border-b border-[var(--border-1)] px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-2">
             <div className="h-2 w-2 shrink-0 rounded-full bg-[#22C55E] shadow-[0_0_12px_rgba(34,197,94,.6)]" />
-            <span className="truncate text-[8px] font-bold uppercase tracking-[0.12em] text-white/35 sm:text-[9px] sm:tracking-[0.16em]">
+            <span className="truncate text-[8px] font-bold uppercase tracking-[0.12em] text-[var(--text-3)] sm:text-[9px] sm:tracking-[0.16em]">
               BASHIRI / UELEWA WA MECHI
             </span>
           </div>
-          <span className="ml-3 shrink-0 text-[9px] font-black text-white/20 sm:text-[10px]">
+          <span className="ml-3 shrink-0 text-[9px] font-black text-[var(--text-3)] sm:text-[10px]">
             {step.id}/05
           </span>
         </div>
@@ -901,16 +901,16 @@ function FormPanel() {
     <div className="w-full min-w-0">
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[#60A5FA] sm:text-[10px] sm:tracking-[0.2em]">
+          <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[var(--brand-blue-strong)] sm:text-[10px] sm:tracking-[0.2em]">
             Mwangaza wa Premier League
           </div>
-          <div className="mt-2 break-words text-xl font-black tracking-[-0.04em] text-white sm:text-3xl">
+          <div className="mt-2 break-words text-xl font-black tracking-[-0.04em] text-[var(--text-1)] sm:text-3xl">
             Manchester City
-            <span className="mx-2 text-white/20 sm:mx-3">vs</span>
+            <span className="mx-2 text-[var(--text-3)] sm:mx-3">vs</span>
             Liverpool
           </div>
         </div>
-        <div className="w-fit rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-3 py-1.5 text-[8px] font-bold text-[#60A5FA] sm:text-[9px]">
+        <div className="w-fit rounded-full border border-[#2563EB]/40 bg-[#2563EB]/25 px-3 py-1.5 text-[8px] font-bold text-[var(--brand-blue-strong)] sm:text-[9px]">
           ISHARA YA UBASHIRI
         </div>
       </div>
@@ -920,12 +920,12 @@ function FormPanel() {
         <TeamForm team="Liverpool" form={["W", "W", "L", "W", "W"]} attack={88} defense={82} />
       </div>
 
-      <div className="mt-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
+      <div className="mt-4 rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4">
         <div className="flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-white/40">Uamuzi wa modeli</span>
-          <span className="font-bold text-[#60A5FA]">Manchester City kushinda</span>
+          <span className="text-[var(--text-3)]">Uamuzi wa modeli</span>
+          <span className="font-bold text-[var(--brand-blue-strong)]">Manchester City kushinda</span>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[0.08]">
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-1)]">
           <div className="h-full w-[72%] rounded-full bg-gradient-to-r from-[#2563EB] to-[#60A5FA]" />
         </div>
       </div>
@@ -945,8 +945,8 @@ function TeamForm({
   defense: number;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 sm:p-5">
-      <div className="break-words text-sm font-bold text-white">{team}</div>
+    <div className="min-w-0 rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 sm:p-5">
+      <div className="break-words text-sm font-bold text-[var(--text-1)]">{team}</div>
 
       <div className="mt-4 flex gap-1.5">
         {form.map((result, index) => (
@@ -954,10 +954,10 @@ function TeamForm({
             key={`${result}-${index}`}
             className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[9px] font-black ${
               result === "W"
-                ? "bg-[#22C55E]/15 text-[#86EFAC]"
+                ? "bg-[#22C55E]/25 text-[var(--status-success)]"
                 : result === "D"
-                  ? "bg-[#D4A72C]/15 text-[#F3D56A]"
-                  : "bg-[#EF4444]/15 text-[#FCA5A5]"
+                  ? "bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)]"
+                  : "bg-[#EF4444]/25 text-[var(--status-danger)]"
             }`}
           >
             {result}
@@ -975,10 +975,10 @@ function MiniBar({ label, value }: { label: string; value: number }) {
   return (
     <div className="mt-4">
       <div className="mb-1.5 flex justify-between text-[9px] font-bold uppercase tracking-wider">
-        <span className="text-white/35">{label}</span>
-        <span className="text-white/55">{value}</span>
+        <span className="text-[var(--text-3)]">{label}</span>
+        <span className="text-[var(--text-2)]">{value}</span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-1)]">
         <div className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#60A5FA]" style={{ width: `${value}%` }} />
       </div>
     </div>
@@ -990,16 +990,16 @@ function StrengthPanel() {
     <div className="w-full min-w-0">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[#86EFAC] sm:text-[10px] sm:tracking-[0.2em]">
+          <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[var(--status-success)] sm:text-[10px] sm:tracking-[0.2em]">
             Jamii iliyothibitishwa
           </div>
-          <div className="mt-2 text-2xl font-black tracking-[-0.05em] text-white sm:text-3xl">
+          <div className="mt-2 text-2xl font-black tracking-[-0.05em] text-[var(--text-1)] sm:text-3xl">
             Soko la Vidokezo
           </div>
         </div>
         <div className="text-left sm:text-right">
-          <div className="text-[8px] uppercase tracking-widest text-white/30">Chaguo la juu</div>
-          <div className="text-lg font-black text-[#86EFAC]">+18% faida</div>
+          <div className="text-[8px] uppercase tracking-widest text-[var(--text-3)]">Chaguo la juu</div>
+          <div className="text-lg font-black text-[var(--status-success)]">+18% faida</div>
         </div>
       </div>
 
@@ -1022,10 +1022,10 @@ function StrengthRow({ team, value, color }: { team: string; value: number; colo
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-3 text-xs">
-        <span className="min-w-0 break-words font-semibold text-white/65">{team}</span>
-        <span className="shrink-0 font-black text-white">{value}</span>
+        <span className="min-w-0 break-words font-semibold text-[var(--text-2)]">{team}</span>
+        <span className="shrink-0 font-black text-[var(--text-1)]">{value}</span>
       </div>
-      <div className="h-3 overflow-hidden rounded-full bg-white/[0.07]">
+      <div className="h-3 overflow-hidden rounded-full bg-[var(--surface-1)]">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${value}%` }} />
       </div>
     </div>
@@ -1034,9 +1034,9 @@ function StrengthRow({ team, value, color }: { team: string; value: number; colo
 
 function MetricBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3">
-      <div className="text-[8px] font-bold uppercase tracking-widest text-white/30">{label}</div>
-      <div className="mt-1 text-sm font-black text-white">{value}</div>
+    <div className="rounded-xl border border-[var(--border-1)] bg-[var(--surface-1)] p-3">
+      <div className="text-[8px] font-bold uppercase tracking-widest text-[var(--text-3)]">{label}</div>
+      <div className="mt-1 text-sm font-black text-[var(--text-1)]">{value}</div>
     </div>
   );
 }
@@ -1046,16 +1046,16 @@ function GoalsPanel() {
     <div className="w-full min-w-0">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[#F3D56A] sm:text-[10px] sm:tracking-[0.2em]">
+          <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[var(--brand-gold-text)] sm:text-[10px] sm:tracking-[0.2em]">
             Bashiri Mic
           </div>
-          <div className="mt-2 text-2xl font-black tracking-[-0.05em] text-white sm:text-3xl">
+          <div className="mt-2 text-2xl font-black tracking-[-0.05em] text-[var(--text-1)] sm:text-3xl">
             Matukio ya mechi yanayoleta hisia.
           </div>
         </div>
-        <div className="w-fit rounded-xl bg-[#D4A72C]/10 px-4 py-3 text-center">
-          <div className="text-[8px] font-bold uppercase tracking-widest text-white/30">Video mpya</div>
-          <div className="mt-1 text-2xl font-black text-[#F3D56A]">12</div>
+        <div className="w-fit rounded-xl bg-[var(--surface-cream)] px-4 py-3 text-center">
+          <div className="text-[8px] font-bold uppercase tracking-widest text-[var(--text-3)]">Video mpya</div>
+          <div className="mt-1 text-2xl font-black text-[var(--brand-gold-text)]">12</div>
         </div>
       </div>
 
@@ -1064,12 +1064,12 @@ function GoalsPanel() {
         <GoalProbability label="Ufikiaji wa miitikio" value="78%" percentage={78} />
       </div>
 
-      <div className="mt-5 rounded-2xl border border-[#D4A72C]/15 bg-[#D4A72C]/[0.04] p-4 sm:p-5">
+      <div className="mt-5 rounded-2xl border border-[var(--border-gold)] bg-[#D4A72C]/[0.04] p-4 sm:p-5">
         <div className="flex flex-col gap-2 min-[400px]:flex-row min-[400px]:items-center min-[400px]:justify-between">
-          <span className="text-xs font-semibold text-white/45">Mtiririko wa miitikio ya moja kwa moja</span>
-          <span className="text-xl font-black text-[#F3D56A]">Tazama nguvu ya hadhira</span>
+          <span className="text-xs font-semibold text-[var(--text-3)]">Mtiririko wa miitikio ya moja kwa moja</span>
+          <span className="text-xl font-black text-[var(--brand-gold-text)]">Tazama nguvu ya hadhira</span>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/[0.08]">
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-1)]">
           <div className="h-full w-[84%] rounded-full bg-[#D4A72C]" />
         </div>
       </div>
@@ -1079,13 +1079,13 @@ function GoalsPanel() {
 
 function GoalProbability({ label, value, percentage }: { label: string; value: string; percentage: number }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 sm:p-5">
-      <div className="break-words text-xs font-semibold text-white/45">{label}</div>
-      <div className="mt-2 text-3xl font-black text-white">{value}</div>
-      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+    <div className="min-w-0 rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 sm:p-5">
+      <div className="break-words text-xs font-semibold text-[var(--text-3)]">{label}</div>
+      <div className="mt-2 text-3xl font-black text-[var(--text-1)]">{value}</div>
+      <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[var(--surface-1)]">
         <div className="h-full rounded-full bg-[#D4A72C]" style={{ width: `${percentage}%` }} />
       </div>
-      <div className="mt-2 text-[9px] font-bold text-white/30">MCHANGO WA MODELI {percentage}%</div>
+      <div className="mt-2 text-[9px] font-bold text-[var(--text-3)]">MCHANGO WA MODELI {percentage}%</div>
     </div>
   );
 }
@@ -1104,22 +1104,22 @@ function MarketsPanel() {
         <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[#C4B5FD] sm:text-[10px] sm:tracking-[0.2em]">
           Pulse na ishara za moja kwa moja
         </div>
-        <div className="mt-2 text-2xl font-black tracking-[-0.05em] text-white sm:text-3xl">
+        <div className="mt-2 text-2xl font-black tracking-[-0.05em] text-[var(--text-1)] sm:text-3xl">
           Fuatilia mechi inavyosogea.
         </div>
       </div>
 
       <div className="space-y-2">
         {markets.map(([market, odds, movement]) => (
-          <div key={market} className="flex min-w-0 items-center justify-between gap-4 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3.5 sm:px-4">
-            <span className="min-w-0 break-words text-xs font-semibold text-white/65">{market}</span>
+          <div key={market} className="flex min-w-0 items-center justify-between gap-4 rounded-xl border border-[var(--border-1)] bg-[var(--surface-1)] px-3.5 py-3.5 sm:px-4">
+            <span className="min-w-0 break-words text-xs font-semibold text-[var(--text-2)]">{market}</span>
             <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-              <span className="text-sm font-black text-white">{odds}</span>
+              <span className="text-sm font-black text-[var(--text-1)]">{odds}</span>
               <span
                 className={`text-[10px] font-black ${
                   movement === "Imara" || movement === "Inakua" || movement === "Faida bora"
-                    ? "text-[#86EFAC]"
-                    : "text-[#FCA5A5]"
+                    ? "text-[var(--status-success)]"
+                    : "text-[var(--status-danger)]"
                 }`}
               >
                 {movement}
@@ -1129,10 +1129,10 @@ function MarketsPanel() {
         ))}
       </div>
 
-      <div className="mt-4 rounded-xl border border-[#7C3AED]/20 bg-[#7C3AED]/[0.06] p-4">
+      <div className="mt-4 rounded-xl border border-[#7C3AED]/40 bg-[#7C3AED]/[0.06] p-4">
         <div className="flex items-start gap-3">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#C4B5FD]" />
-          <span className="text-xs font-bold leading-5 text-[#DDD6FE]">
+          <span className="text-xs font-bold leading-5 text-[#5B21B6]">
             Ishara za moja kwa moja husaidia watumiaji kutambua mabadiliko kabla soko kubwa halijitikia.
           </span>
         </div>
@@ -1148,7 +1148,7 @@ function VerdictPanel() {
         <div className="text-[9px] font-black uppercase tracking-[0.2em] text-[#FDBA74] sm:text-[10px] sm:tracking-[0.22em]">
           Gamification
         </div>
-        <div className="mt-3 break-words text-[clamp(28px,4vw,44px)] font-black tracking-[-0.06em] text-white">
+        <div className="mt-3 break-words text-[clamp(28px,4vw,44px)] font-black tracking-[-0.06em] text-[var(--text-1)]">
           Jenga streaks.
           <span className="mt-1 block text-[#FDBA74]">Panua kiwango.</span>
         </div>
@@ -1160,10 +1160,10 @@ function VerdictPanel() {
         <VerdictMetric label="Nafasi" value="#12" />
       </div>
 
-      <div className="mx-auto mt-5 max-w-xl rounded-2xl border border-[#EA580C]/20 bg-[#EA580C]/[0.05] p-4 sm:p-5">
+      <div className="mx-auto mt-5 max-w-xl rounded-2xl border border-[#EA580C]/40 bg-[#EA580C]/[0.05] p-4 sm:p-5">
         <div className="flex items-start gap-3">
           <Brain className="mt-0.5 h-5 w-5 shrink-0 text-[#FDBA74]" />
-          <p className="text-sm leading-6 text-white/55">
+          <p className="text-sm leading-6 text-[var(--text-2)]">
             Bashiri inatupa motisha kwa uthabiti, inahimiza ushindani na kugeuza tabia za ubashiri kuwa uzoefu wa jamii wa muda mrefu.
           </p>
         </div>
@@ -1174,9 +1174,9 @@ function VerdictPanel() {
 
 function VerdictMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 text-center">
-      <div className="text-[8px] font-bold uppercase tracking-[0.16em] text-white/30">{label}</div>
-      <div className="mt-2 text-lg font-black text-white">{value}</div>
+    <div className="rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-4 text-center">
+      <div className="text-[8px] font-bold uppercase tracking-[0.16em] text-[var(--text-3)]">{label}</div>
+      <div className="mt-2 text-lg font-black text-[var(--text-1)]">{value}</div>
     </div>
   );
 }
@@ -1196,30 +1196,30 @@ function TrackRecord() {
   ];
 
   return (
-    <section id="performance" className="relative scroll-mt-24 bg-[#070A10] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
+    <section id="performance" className="relative scroll-mt-24 bg-[var(--surface-1)] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
       <div className="mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#D4A72C] sm:text-[10px] sm:tracking-[0.25em]">
+          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[var(--brand-gold-text)] sm:text-[10px] sm:tracking-[0.25em]">
             UTENDAJI
           </span>
-          <h2 className="mt-5 text-[clamp(30px,4vw,56px)] font-black leading-[0.95] tracking-[-0.06em] text-white">
+          <h2 className="mt-5 text-[clamp(30px,4vw,56px)] font-black leading-[0.95] tracking-[-0.06em] text-[var(--brand-blue-strong)]">
             Uelewa unaoweza kupimika.
           </h2>
-          <p className="mt-5 text-[15px] leading-7 text-white/45 sm:mt-6 sm:text-lg">
+          <p className="mt-5 text-[15px] leading-7 text-[var(--text-3)] sm:mt-6 sm:text-lg">
             Bashiri imejengwa ili kufanya utendaji uonekane wazi: ubora wa ubashiri, ubora wa vidokezo vya jamii, ishara za moja kwa moja na ushirikiano wa siku ya mechi vyote viko mahali mmoja.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.08] min-[500px]:grid-cols-2 md:mt-16 md:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 overflow-hidden rounded-3xl border border-[var(--border-1)] bg-[var(--surface-1)] min-[500px]:grid-cols-2 md:mt-16 md:grid-cols-3">
           {stats.map((stat) => (
-            <div key={stat.label} className="bg-[#0A0E16] p-6 text-center sm:p-8">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] text-[#D4A72C]">
+            <div key={stat.label} className="bg-[var(--surface-1)] p-6 text-center sm:p-8">
+              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--surface-1)] text-[var(--brand-gold-text)]">
                 <div className="h-5 w-5">{React.cloneElement(stat.icon as React.ReactElement)}</div>
               </div>
-              <div className="mt-5 text-3xl font-black tracking-[-0.05em] text-white sm:text-4xl">
+              <div className="mt-5 text-3xl font-black tracking-[-0.05em] text-[var(--text-1)] sm:text-4xl">
                 {stat.value}
               </div>
-              <div className="mt-2 text-[9px] font-bold uppercase tracking-[0.12em] text-white/30 sm:text-[10px]">
+              <div className="mt-2 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--text-3)] sm:text-[10px]">
                 {stat.label}
               </div>
             </div>
@@ -1243,37 +1243,37 @@ function MarketsSection() {
   ];
 
   return (
-    <section id="markets" className="relative scroll-mt-24 overflow-hidden bg-[#05070B] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
+    <section id="markets" className="relative scroll-mt-24 overflow-hidden bg-[var(--surface-1)] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(37,99,235,.07),transparent_55%)]" />
 
       <div className="relative mx-auto max-w-6xl">
         <div className="max-w-2xl">
-          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#60A5FA] sm:text-[10px] sm:tracking-[0.25em]">
+          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[var(--brand-blue-strong)] sm:text-[10px] sm:tracking-[0.25em]">
             INJINI MOJA / MASOKO MENGI
           </span>
-          <h2 className="mt-5 text-[clamp(30px,4vw,56px)] font-black leading-[0.95] tracking-[-0.06em] text-white">
+          <h2 className="mt-5 text-[clamp(30px,4vw,56px)] font-black leading-[0.95] tracking-[-0.06em] text-[var(--brand-blue-strong)]">
             Jukwaa moja.
             <br />
-            <span className="text-white/30">Njia nane za kufuatilia mchezo.</span>
+            <span className="text-[var(--text-3)]">Njia nane za kufuatilia mchezo.</span>
           </h2>
         </div>
 
         <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
           {markets.map((market, index) => (
-            <div key={market.title} className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition-all duration-500 hover:-translate-y-1 hover:border-white/[0.15] hover:bg-white/[0.04] sm:p-6">
-              <div aria-hidden="true" className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#2563EB]/10 blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+            <div key={market.title} className="group relative overflow-hidden rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] p-5 transition-all duration-500 hover:-translate-y-1 hover:border-[var(--border-1)] hover:bg-[var(--surface-1)] sm:p-6">
+              <div aria-hidden="true" className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#2563EB]/25 blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
               <div className="relative">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563EB]/10 text-[#60A5FA]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563EB]/25 text-[var(--brand-blue-strong)]">
                   <div className="h-5 w-5">{React.cloneElement(market.icon as React.ReactElement)}</div>
                 </div>
-                <div className="mt-6 text-[9px] font-black uppercase tracking-[0.2em] text-white/20">
+                <div className="mt-6 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--text-3)]">
                   0{index + 1}
                 </div>
-                <h3 className="mt-2 text-xl font-black tracking-[-0.04em] text-white">
+                <h3 className="mt-2 text-xl font-black tracking-[-0.04em] text-[var(--brand-blue-strong)]">
                   {market.title}
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-white/40">{market.text}</p>
+                <p className="mt-2 text-sm leading-6 text-[var(--text-3)]">{market.text}</p>
               </div>
             </div>
           ))}
@@ -1285,16 +1285,16 @@ function MarketsSection() {
 
 function PricingSection() {
   return (
-    <section id="pricing" className="relative scroll-mt-24 bg-[#070A10] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
+    <section id="pricing" className="relative scroll-mt-24 bg-[var(--surface-1)] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
       <div className="mx-auto max-w-5xl">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#D4A72C] sm:text-[10px] sm:tracking-[0.25em]">
+          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[var(--brand-gold-text)] sm:text-[10px] sm:tracking-[0.25em]">
             UPATIKANAJI
           </span>
-          <h2 className="mt-5 text-[clamp(30px,4vw,54px)] font-black leading-[0.95] tracking-[-0.06em] text-white">
+          <h2 className="mt-5 text-[clamp(30px,4vw,54px)] font-black leading-[0.95] tracking-[-0.06em] text-[var(--brand-blue-strong)]">
             Anza ndani ya jukwaa.
             <br />
-            <span className="text-white/30">Boresha wakati unapotaka uzoefu kamili wa Bashiri.</span>
+            <span className="text-[var(--text-3)]">Boresha wakati unapotaka uzoefu kamili wa Bashiri.</span>
           </h2>
         </div>
 
@@ -1368,35 +1368,35 @@ function PricingCard({
     <div
       className={`relative overflow-hidden rounded-3xl border p-6 sm:p-9 ${
         featured
-          ? "border-[#D4A72C]/35 bg-gradient-to-br from-[#D4A72C]/[0.08] to-[#0A0E16]"
-          : "border-white/[0.08] bg-[#0A0E16]"
+          ? "border-[var(--border-gold)] bg-gradient-to-br from-[var(--surface-cream)] to-[var(--surface-1)]"
+          : "border-[var(--border-1)] bg-[var(--surface-1)]"
       }`}
     >
       {featured && (
-        <div className="absolute right-4 top-4 rounded-full border border-[#D4A72C]/30 bg-[#D4A72C]/10 px-3 py-1 text-[8px] font-black uppercase tracking-[0.15em] text-[#F3D56A] sm:right-5 sm:top-5">
+        <div className="absolute right-4 top-4 rounded-full border border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] px-3 py-1 text-[8px] font-black uppercase tracking-[0.15em] text-[var(--brand-on-primary)] sm:right-5 sm:top-5">
           Maarufu zaidi
         </div>
       )}
 
-      <div className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30 sm:text-[10px]">
+      <div className="text-[9px] font-black uppercase tracking-[0.2em] text-[var(--text-3)] sm:text-[10px]">
         {name}
       </div>
 
       <div className="mt-5 flex items-end gap-2">
-        <span className="text-5xl font-black tracking-[-0.07em] text-white">{price}</span>
+        <span className="text-5xl font-black tracking-[-0.07em] text-[var(--text-1)]">{price}</span>
         {name !== "Bure" && (
-          <span className="pb-2 text-xs text-white/30">/ mwezi</span>
+          <span className="pb-2 text-xs text-[var(--text-3)]">/ mwezi</span>
         )}
       </div>
 
-      <p className="mt-4 max-w-sm text-sm leading-6 text-white/40">{description}</p>
+      <p className="mt-4 max-w-sm text-sm leading-6 text-[var(--text-3)]">{description}</p>
 
       <a
         href={href}
         className={`mt-7 flex min-h-12 w-full items-center justify-center rounded-xl text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A72C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070A10] ${
           featured
             ? "bg-[#D4A72C] text-[#17120A] hover:bg-[#E4B83C]"
-            : "border border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.06]"
+            : "border border-[var(--border-1)] bg-[var(--surface-1)] text-[var(--text-1)] hover:bg-[var(--surface-1)]"
         }`}
       >
         {button}
@@ -1404,8 +1404,8 @@ function PricingCard({
 
       <div className="mt-8 space-y-3">
         {features.map((feature) => (
-          <div key={feature} className="flex items-start gap-3 text-sm leading-6 text-white/65">
-            <Check className="mt-1 h-4 w-4 shrink-0 text-[#22C55E]" />
+          <div key={feature} className="flex items-start gap-3 text-sm leading-6 text-[var(--text-2)]">
+            <Check className="mt-1 h-4 w-4 shrink-0 text-[var(--status-success)]" />
             <span>{feature}</span>
           </div>
         ))}
@@ -1441,13 +1441,13 @@ function FAQSection() {
   ];
 
   return (
-    <section className="bg-[#05070B] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
+    <section className="bg-[var(--surface-1)] px-4 py-20 sm:px-8 sm:py-28 md:py-40">
       <div className="mx-auto max-w-3xl">
         <div className="text-center">
-          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[#D4A72C] sm:text-[10px] sm:tracking-[0.25em]">
+          <span className="text-[9px] font-black uppercase tracking-[0.24em] text-[var(--brand-gold-text)] sm:text-[10px] sm:tracking-[0.25em]">
             MASWALI
           </span>
-          <h2 className="mt-5 text-[clamp(30px,4vw,52px)] font-black leading-[0.95] tracking-[-0.06em] text-white">
+          <h2 className="mt-5 text-[clamp(30px,4vw,52px)] font-black leading-[0.95] tracking-[-0.06em] text-[var(--brand-blue-strong)]">
             Kabla ya kuingia.
           </h2>
         </div>
@@ -1457,21 +1457,21 @@ function FAQSection() {
             const isOpen = open === index;
 
             return (
-              <div key={faq.q} className="overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
+              <div key={faq.q} className="overflow-hidden rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)]">
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={`faq-answer-${index}`}
                   onClick={() => setOpen(isOpen ? null : index)}
-                  className="flex min-h-16 w-full items-center justify-between gap-5 px-4 py-5 text-left transition-colors hover:bg-white/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/25 sm:px-6"
+                  className="flex min-h-16 w-full items-center justify-between gap-5 px-4 py-5 text-left transition-colors hover:bg-[var(--surface-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/25 sm:px-6"
                 >
-                  <span className="min-w-0 break-words text-sm font-bold leading-6 text-white sm:text-base">
+                  <span className="min-w-0 break-words text-sm font-bold leading-6 text-[var(--text-1)] sm:text-base">
                     {faq.q}
                   </span>
 
                   <ChevronDown
                     aria-hidden="true"
-                    className={`h-5 w-5 shrink-0 text-white/30 transition-transform duration-300 ${
+                    className={`h-5 w-5 shrink-0 text-[var(--text-3)] transition-transform duration-300 ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />
@@ -1487,7 +1487,7 @@ function FAQSection() {
                   }`}
                 >
                   <div className="min-h-0 overflow-hidden">
-                    <p className="border-t border-white/[0.08] px-4 py-5 text-sm leading-7 text-white/45 sm:px-6">
+                    <p className="border-t border-[var(--border-1)] px-4 py-5 text-sm leading-7 text-[var(--text-3)] sm:px-6">
                       <TypewriterText active={isOpen} text={faq.a} />
                     </p>
                   </div>
@@ -1503,21 +1503,21 @@ function FAQSection() {
 
 function FinalCTA() {
   return (
-    <section className="relative overflow-hidden bg-[#05070B] px-4 pb-16 pt-6 sm:px-8 sm:pb-24 md:pb-32">
-      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#111A2A] via-[#0A0F19] to-[#11100A] px-5 py-16 text-center sm:rounded-[32px] sm:px-12 sm:py-20 md:py-28">
+    <section className="relative overflow-hidden bg-[var(--surface-1)] px-4 pb-16 pt-6 sm:px-8 sm:pb-24 md:pb-32">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[28px] border border-[var(--border-gold)] bg-gradient-to-br from-[var(--surface-cream)] via-[var(--surface-1)] to-[var(--brand-blue-soft)] px-5 py-16 text-center sm:rounded-[32px] sm:px-12 sm:py-20 md:py-28">
         <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[360px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2563EB]/[0.08] blur-[110px] sm:h-[500px] sm:w-[700px] sm:blur-[140px]" />
 
         <div className="relative">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4A72C]/20 bg-[#D4A72C]/10 text-[#F3D56A]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-[var(--brand-on-primary)]">
             <Brain className="h-5 w-5" />
           </div>
 
-          <h2 className="mx-auto mt-7 max-w-4xl text-[clamp(32px,5vw,72px)] font-black leading-[0.92] tracking-[-0.065em] text-white">
+          <h2 className="mx-auto mt-7 max-w-4xl text-[clamp(32px,5vw,72px)] font-black leading-[0.92] tracking-[-0.065em] text-[var(--brand-blue-strong)]">
             Jiunge na app iliyojengwa kwa
-            <span className="block text-[#D4A72C]">akili ya soka.</span>
+            <span className="block text-[var(--brand-gold-text)]">akili ya soka.</span>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-7 text-white/45 sm:mt-7 sm:text-lg">
+          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-7 text-[var(--text-3)] sm:mt-7 sm:text-lg">
             Ingia ndani ya Bashiri na uone kinachotokea wakati soka linachanganuliwa
             kama data, uwezekano na akili.
           </p>
@@ -1533,7 +1533,7 @@ function FinalCTA() {
 
             <a
               href="/login"
-              className="inline-flex min-h-14 w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-7 text-sm font-bold text-white/75 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111A2A] sm:w-auto sm:px-8"
+              className="inline-flex min-h-14 w-full items-center justify-center rounded-xl border border-[var(--border-1)] bg-[var(--surface-1)] px-7 text-sm font-bold text-[var(--text-2)] transition hover:bg-[var(--surface-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111A2A] sm:w-auto sm:px-8"
             >
               Ingia
             </a>
@@ -1546,33 +1546,33 @@ function FinalCTA() {
 
 function Footer() {
   return (
-    <footer className="border-t border-white/[0.08] bg-[#05070B] px-4 py-10 sm:px-8 sm:py-12">
+    <footer className="border-t border-[var(--border-1)] bg-[var(--surface-1)] px-4 py-10 sm:px-8 sm:py-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:items-center md:justify-between">
         <div>
-          <div className="text-xl font-black tracking-[-0.04em] text-white">
-            Bashiri<span className="text-[#D4A72C]">.</span>
+          <div className="text-xl font-black tracking-[-0.04em] text-[var(--text-1)]">
+            Bashiri<span className="text-[var(--brand-gold-text)]">.</span>
           </div>
-          <p className="mt-2 text-xs text-white/30">
+          <p className="mt-2 text-xs text-[var(--text-3)]">
             Uelewa wa soka unaoendeshwa na AI.
           </p>
         </div>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold text-white/35">
-          <a href="#intelligence" className="transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold text-[var(--text-3)]">
+          <a href="#intelligence" className="transition hover:text-[var(--text-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
             Uelewa
           </a>
-          <a href="#" className="transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
+          <a href="#" className="transition hover:text-[var(--text-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
             Faragha
           </a>
-          <a href="#" className="transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
+          <a href="#" className="transition hover:text-[var(--text-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
             Masharti
           </a>
-          <a href="#" className="transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
+          <a href="#" className="transition hover:text-[var(--text-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
             Mawasiliano
           </a>
         </nav>
 
-        <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-white/20">
+        <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--text-3)]">
           © 2026 Bashiri
         </div>
       </div>
@@ -1586,11 +1586,11 @@ function Footer() {
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen w-full max-w-full overflow-x-clip bg-[#05070B] text-white">
+    <main className="min-h-screen w-full max-w-full overflow-x-clip bg-[var(--surface-0)] text-[var(--text-1)]">
       <header
-        className="sticky top-0 z-50 border-b border-white/10 shadow-[0_12px_42px_rgba(0,0,0,0.38)]"
+        className="sticky top-0 z-50 border-b border-[var(--border-1)] shadow-[0_12px_42px_rgba(0,0,0,0.38)]"
         style={{
-          background: "rgba(255, 255, 255, 0.04)",
+          background: "var(--surface-1)",
           backdropFilter: "blur(18px) saturate(1.2)",
           WebkitBackdropFilter: "blur(18px) saturate(1.2)",
         }}
@@ -1602,32 +1602,32 @@ export default function LandingPage() {
               alt="Bashiri"
               className="h-9 w-9 object-contain sm:h-10 sm:w-10"
             />
-            <span className="text-xl font-bold text-white sm:text-2xl" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
+            <span className="text-xl font-bold text-[var(--text-1)] sm:text-2xl" style={{ fontFamily: "Space Grotesk, sans-serif" }}>
               Bashiri
             </span>
           </div>
 
           <nav className="hidden md:flex items-center gap-8">
-            <a href="#intelligence" className="text-sm text-white/70 transition-colors hover:text-white">Uelewa</a>
-            <a href="#analysis" className="text-sm text-white/70 transition-colors hover:text-white">Uchambuzi</a>
-            <a href="#markets" className="text-sm text-white/70 transition-colors hover:text-white">Masoko</a>
-            <a href="#pricing" className="text-sm text-white/70 transition-colors hover:text-white">Bei</a>
+            <a href="#intelligence" className="text-sm text-[var(--text-2)] transition-colors hover:text-[var(--text-1)]">Uelewa</a>
+            <a href="#analysis" className="text-sm text-[var(--text-2)] transition-colors hover:text-[var(--text-1)]">Uchambuzi</a>
+            <a href="#markets" className="text-sm text-[var(--text-2)] transition-colors hover:text-[var(--text-1)]">Masoko</a>
+            <a href="#pricing" className="text-sm text-[var(--text-2)] transition-colors hover:text-[var(--text-1)]">Bei</a>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <a
               href="/login"
-              className="rounded-xl px-3 py-2 text-xs font-medium text-white/90 transition-colors hover:text-white sm:px-4 sm:text-sm"
+              className="rounded-xl px-3 py-2 text-xs font-medium text-[var(--text-1)] transition-colors hover:text-[var(--text-1)] sm:px-4 sm:text-sm"
               style={{
-                background: "rgba(255, 255, 255, 0.06)",
-                border: "1px solid rgba(255, 255, 255, 0.1)",
+                background: "var(--surface-1)",
+                border: "1px solid var(--border-1)",
               }}
             >
               Ingia
             </a>
             <a
               href="/login?tab=register"
-              className="rounded-xl px-3 py-2 text-xs font-bold text-black transition-all hover:scale-[1.02] sm:px-4 sm:text-sm"
+              className="rounded-xl px-3 py-2 text-xs font-bold text-white transition-all hover:scale-[1.02] sm:px-4 sm:text-sm"
               style={{
                 background: "var(--color-gold, #D4A72C)",
               }}

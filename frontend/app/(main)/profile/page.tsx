@@ -254,7 +254,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#050508] overflow-y-auto no-scrollbar">
+    <div className="min-h-dvh bg-[var(--surface-0)] overflow-y-auto no-scrollbar">
       {/* Cover */}
       <div className="relative h-48 overflow-hidden">
         {/* User Background Image or Default Animation */}
@@ -387,7 +387,7 @@ export default function ProfilePage() {
           <motion.button
             onClick={() => { logout(); router.push("/login"); }}
             whileTap={{ scale: 0.9 }}
-            className="w-10 h-10 rounded-xl bg-red-500/20 backdrop-blur-sm flex items-center justify-center text-red-400 hover:bg-red-500/30 transition-colors"
+            className="w-10 h-10 rounded-xl bg-[#DC2626] backdrop-blur-sm flex items-center justify-center text-white hover:bg-red-500/30 transition-colors"
             title="Toka"
           >
             <Power size={18} />
@@ -395,7 +395,7 @@ export default function ProfilePage() {
           <motion.button
             onClick={() => setDeleteConfirmModal(true)}
             whileTap={{ scale: 0.9 }}
-            className="w-10 h-10 rounded-xl bg-red-500/20 backdrop-blur-sm flex items-center justify-center text-red-400 hover:bg-red-500/30 transition-colors"
+            className="w-10 h-10 rounded-xl bg-[#DC2626] backdrop-blur-sm flex items-center justify-center text-white hover:bg-red-500/30 transition-colors"
             title="Futa Akaunti"
           >
             <Trash2 size={18} />
@@ -431,7 +431,7 @@ export default function ProfilePage() {
                 {/* Overlay on hover to indicate clickable */}
                 {user.avatar_url && (
                   <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                    <Eye size={24} className="text-white" />
+                    <Eye size={24} className="text-[var(--text-1)]" />
                   </div>
                 )}
               </div>
@@ -475,7 +475,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Name + badges */}
-        <h1 className="text-2xl font-black text-white mb-1">
+        <h1 className="text-2xl font-black text-[var(--brand-blue-strong)] mb-1">
           @{user.username}
         </h1>
         <div className="flex flex-wrap gap-2 mb-3">
@@ -486,19 +486,19 @@ export default function ProfilePage() {
         </div>
 
         {/* Phone */}
-        <p className="text-white/60 text-sm leading-relaxed mb-3">
+        <p className="text-[var(--text-2)] text-sm leading-relaxed mb-3">
           {user.phone_number}
         </p>
 
         {/* Location + joined */}
-        <div className="flex flex-wrap gap-4 text-xs text-white/40">
+        <div className="flex flex-wrap gap-4 text-xs text-[var(--text-3)]">
           <div className="flex items-center gap-1.5">
             <MapPin size={12} className="text-[var(--brand-primary)]" />
-            <span className="text-white/60">Tanzania</span>
+            <span className="text-[var(--text-2)]">Tanzania</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Calendar size={12} className="text-[var(--brand-primary)]" />
-            <span className="text-white/60">Member</span>
+            <span className="text-[var(--text-2)]">Member</span>
           </div>
         </div>
       </div>
@@ -514,10 +514,10 @@ export default function ProfilePage() {
             <button 
               onClick={() => router.push("/history")}
               className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "#111111" }}
+              style={{ background: "var(--surface-1)" }}
             >
-              <Calendar size={20} style={{ color: "var(--brand-accent)" }} />
-              <span className="text-xs font-bold text-white">Video Zangu</span>
+              <Calendar size={20} style={{ color: "var(--brand-gold-text)" }} />
+              <span className="text-xs font-bold text-[var(--text-1)]">Video Zangu</span>
             </button>
           </motion.div>
 
@@ -529,10 +529,10 @@ export default function ProfilePage() {
             <button
               onClick={() => router.push("/bashiri-pick-analytics")}
               className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "#111111" }}
+              style={{ background: "var(--surface-1)" }}
             >
-              <Sparkles size={20} style={{ color: "var(--brand-accent)" }} />
-              <span className="text-xs font-bold text-white">Analytics</span>
+              <Sparkles size={20} style={{ color: "var(--brand-gold-text)" }} />
+              <span className="text-xs font-bold text-[var(--text-1)]">Analytics</span>
             </button>
           </motion.div>
 
@@ -544,10 +544,10 @@ export default function ProfilePage() {
             <button
               onClick={() => router.push("/profile/payment-history")}
               className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "#111111" }}
+              style={{ background: "var(--surface-1)" }}
             >
-              <Crown size={20} style={{ color: "#FFD600" }} />
-              <span className="text-xs font-bold text-white">Malipo</span>
+              <Crown size={20} style={{ color: "var(--status-warning)" }} />
+              <span className="text-xs font-bold text-[var(--text-1)]">Malipo</span>
             </button>
           </motion.div>
 
@@ -559,10 +559,10 @@ export default function ProfilePage() {
             <button 
               onClick={() => router.push("/settings")}
               className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "#111111" }}
+              style={{ background: "var(--surface-1)" }}
             >
-              <Settings size={20} style={{ color: "var(--brand-accent)" }} />
-              <span className="text-xs font-bold text-white">Settings</span>
+              <Settings size={20} style={{ color: "var(--brand-gold-text)" }} />
+              <span className="text-xs font-bold text-[var(--text-1)]">Settings</span>
             </button>
           </motion.div>
 
@@ -574,10 +574,10 @@ export default function ProfilePage() {
             <button
               onClick={() => router.push("/music")}
               className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "#111111" }}
+              style={{ background: "var(--surface-1)" }}
             >
-              <Music2 size={20} style={{ color: "#22C55E" }} />
-              <span className="text-xs font-bold text-white">Music</span>
+              <Music2 size={20} style={{ color: "var(--status-success)" }} />
+              <span className="text-xs font-bold text-[var(--text-1)]">Music</span>
             </button>
           </motion.div>
 
@@ -589,10 +589,10 @@ export default function ProfilePage() {
             <button
               onClick={() => router.push("/gamification")}
               className="w-full rounded-2xl p-4 flex flex-col items-center gap-2 text-center"
-              style={{ background: "#111111" }}
+              style={{ background: "var(--surface-1)" }}
             >
               <Gamepad2 size={20} style={{ color: "#A855F7" }} />
-              <span className="text-xs font-bold text-white">Mada</span>
+              <span className="text-xs font-bold text-[var(--text-1)]">Mada</span>
             </button>
           </motion.div>
         </div>
@@ -601,7 +601,7 @@ export default function ProfilePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.38 }}
-          className="relative mt-4 overflow-hidden rounded-2xl border border-white/10 bg-black"
+          className="relative mt-4 overflow-hidden rounded-2xl border border-[var(--border-1)] bg-black"
         >
           <video
             autoPlay
@@ -649,14 +649,14 @@ export default function ProfilePage() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-md bg-[#111] rounded-3xl p-6 border border-white/10"
+              className="w-full max-w-md bg-[var(--surface-1)] rounded-3xl p-6 border border-[var(--border-1)]"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-white">Hariri Profaili</h2>
+                <h2 className="text-xl font-bold text-[var(--brand-blue-strong)]">Hariri Profaili</h2>
                 <button
                   onClick={() => setEditingProfile(false)}
-                  className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                  className="w-8 h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--text-1)] hover:bg-[var(--surface-2)] transition-colors"
                 >
                   <X size={18} />
                 </button>
@@ -664,27 +664,27 @@ export default function ProfilePage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-white/60 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-2)] mb-2">
                     Username
                   </label>
                   <input
                     type="text"
                     value={editUsername}
                     onChange={(e) => setEditUsername(e.target.value)}
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-[var(--brand-primary)] transition-colors"
+                    className="w-full px-4 py-3 bg-[var(--surface-1)] border border-[var(--border-1)] rounded-xl text-[var(--text-1)] placeholder-[var(--text-3)] focus:outline-none focus:border-[var(--brand-primary)] transition-colors"
                     placeholder="Weka username"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-white/60 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-2)] mb-2">
                     Tarehe ya Kuzaliwa
                   </label>
                   <input
                     type="date"
                     value={editDob}
                     onChange={(e) => setEditDob(e.target.value)}
-                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-[var(--brand-primary)] transition-colors"
+                    className="w-full px-4 py-3 bg-[var(--surface-1)] border border-[var(--border-1)] rounded-xl text-[var(--text-1)] placeholder-[var(--text-3)] focus:outline-none focus:border-[var(--brand-primary)] transition-colors"
                   />
                 </div>
 
@@ -747,7 +747,7 @@ export default function ProfilePage() {
               />
               <button
                 onClick={() => setViewAvatarModal({ isOpen: false, imageUrl: "" })}
-                className="absolute -top-4 -right-4 w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+                className="absolute -top-4 -right-4 w-10 h-10 rounded-full bg-[var(--surface-2)] backdrop-blur-sm flex items-center justify-center text-[var(--text-1)] hover:bg-[var(--surface-2)] transition-colors"
               >
                 <X size={20} />
               </button>
@@ -780,19 +780,19 @@ export default function ProfilePage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-[#111111] rounded-2xl p-6 max-w-md w-full border border-red-500/30"
+              className="bg-[var(--surface-1)] rounded-2xl p-6 max-w-md w-full border border-[var(--status-danger)]"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
-                  <Trash2 size={24} className="text-red-400" />
+                <div className="w-12 h-12 rounded-full bg-[var(--status-danger-soft)] flex items-center justify-center">
+                  <Trash2 size={24} className="text-[var(--status-danger)]" />
                 </div>
-                <h2 className="text-xl font-bold text-white">Futa Akaunti</h2>
+                <h2 className="text-xl font-bold text-[var(--brand-blue-strong)]">Futa Akaunti</h2>
               </div>
-              <p className="text-white/70 mb-6 leading-relaxed">
+              <p className="text-[var(--text-2)] mb-6 leading-relaxed">
                 Una hakika unataka kufuta akaunti yako? Hatua hii haiwezi kurudishwa. Data yote itafutwa pamoja na:
               </p>
-              <ul className="text-white/60 mb-6 space-y-2 text-sm">
+              <ul className="text-[var(--text-2)] mb-6 space-y-2 text-sm">
                 <li className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
                   Profile na avatar
@@ -814,7 +814,7 @@ export default function ProfilePage() {
                 <button
                   onClick={() => setDeleteConfirmModal(false)}
                   disabled={isDeletingAccount}
-                  className="flex-1 px-4 py-3 rounded-xl bg-white/10 text-white font-medium hover:bg-white/20 transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-3 rounded-xl bg-[var(--surface-2)] text-[var(--text-1)] font-medium hover:bg-[var(--surface-2)] transition-colors disabled:opacity-50"
                 >
                   Ghairi
                 </button>

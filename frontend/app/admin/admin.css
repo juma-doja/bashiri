@@ -1,31 +1,31 @@
-/* Admin workspace visual system */
+/* Admin workspace visual system — light theme, shared Bashiri tokens */
 .admin-page-content {
-  --admin-surface: #101712;
-  --admin-surface-raised: #131d17;
-  --admin-line: rgba(255, 255, 255, 0.075);
-  --admin-muted: rgba(233, 241, 236, 0.48);
+  --admin-surface: var(--surface-1);
+  --admin-surface-raised: var(--surface-2);
+  --admin-line: var(--border-1);
+  --admin-muted: var(--text-3);
   min-width: 0;
-  color: #f3f7f4;
+  color: var(--text-1);
 }
 
 .admin-page-content h1 {
-  color: #f3f7f4;
+  color: var(--brand-blue-strong);
   font-size: 24px;
-  font-weight: 760;
+  font-weight: 800;
   line-height: 1.2;
 }
 
 .admin-page-content h2 {
-  color: #f3f7f4;
+  color: var(--brand-blue-strong);
   font-size: 16px;
-  font-weight: 720;
+  font-weight: 760;
   line-height: 1.3;
 }
 
 .admin-page-content h3 {
-  color: #f3f7f4;
+  color: var(--brand-blue-strong);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 720;
   line-height: 1.35;
 }
 
@@ -33,7 +33,7 @@
   background-color: var(--admin-surface) !important;
   border-color: var(--admin-line) !important;
   border-radius: 14px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow: 0 1px 2px rgba(21, 23, 19, 0.06);
 }
 
 .admin-page-content table {
@@ -42,13 +42,13 @@
 }
 
 .admin-page-content thead tr {
-  background: rgba(255, 255, 255, 0.025) !important;
+  background: var(--surface-3) !important;
 }
 
 .admin-page-content th {
-  color: rgba(226, 237, 230, 0.48) !important;
+  color: var(--text-2) !important;
   font-size: 10px;
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: 0.08em;
   padding: 13px 16px;
   text-transform: uppercase;
@@ -66,30 +66,43 @@
 }
 
 .admin-page-content tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.025);
+  background-color: var(--surface-2);
 }
 
-.admin-page-content input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-.admin-page-content textarea,
-.admin-page-content select {
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 10px;
-  background-color: #0b100d !important;
-  color: #f3f7f4;
+/* Standalone fields only. Inputs that sit inside an already-styled wrapper
+   (search pills, labelled selects) opt out with bg-transparent / border-0. */
+.admin-page-content input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):not(.bg-transparent):not(.border-0),
+.admin-page-content textarea:not(.bg-transparent):not(.border-0) {
+  min-height: 42px;
+  border: 1px solid var(--field-border, var(--border-2));
+  border-radius: 12px;
+  background-color: var(--field-bg, #fff);
+  color: var(--field-text, var(--text-1));
   outline: none;
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
-.admin-page-content input:focus,
-.admin-page-content textarea:focus,
-.admin-page-content select:focus {
-  border-color: rgba(97, 215, 165, 0.55);
-  box-shadow: 0 0 0 3px rgba(97, 215, 165, 0.08);
+.admin-page-content :is(input, textarea, select).bg-transparent,
+.admin-page-content :is(input, textarea, select).border-0 {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.admin-page-content input:not(.bg-transparent):not(.border-0):focus,
+.admin-page-content textarea:not(.bg-transparent):not(.border-0):focus,
+.admin-page-content select:not(.bg-transparent):not(.border-0):focus {
+  border-color: var(--brand-blue-strong);
+  box-shadow: 0 0 0 3px var(--brand-blue-soft);
+}
+
+.admin-page-content label:focus-within {
+  border-color: var(--brand-blue-strong);
 }
 
 .admin-page-content input::placeholder,
 .admin-page-content textarea::placeholder {
-  color: rgba(231, 239, 234, 0.32);
+  color: var(--text-3);
 }
 
 .admin-page-content button {
@@ -98,12 +111,12 @@
 
 .admin-page-content button:focus-visible,
 .admin-page-content a:focus-visible {
-  outline: 2px solid rgba(97, 215, 165, 0.7);
+  outline: 3px solid var(--brand-blue-strong);
   outline-offset: 2px;
 }
 
 .admin-page-content video {
-  background: #080d0b;
+  background: #151713;
 }
 
 @media (max-width: 640px) {

@@ -273,18 +273,14 @@ class CreateTipSerializer(serializers.ModelSerializer):
         
         # Capture AI snapshot
         try:
-            from predictions.ml.poisson_model import predict_fixture
+            from predictions.match_prediction import predict_match
             from predictions.recommendation_engine import generate_recommendation
             from predictions.ml.poisson_model import load_models
             
-            # Get prediction for this match
-            prediction = predict_fixture(
-                match.league.code,
-                match.home_team.name,
-                match.away_team.name,
-                elo_scaled=None,  # Use production Elo
-                neutral_venue=match.neutral_venue,
-            )
+            # Same prediction the user saw (market-anchored when odds exist).
+            # Previously used match.league.code ("PL"), which the model does
+            # not know, so every AI snapshot silently failed.
+            prediction = predict_match(match)
             
             # Get model version
             artifact = load_models()

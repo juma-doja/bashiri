@@ -73,42 +73,42 @@ export function CommandPalette() {
           />
           <motion.div
             className="fixed top-20 left-4 right-4 z-50 rounded-3xl overflow-hidden max-w-lg mx-auto"
-            style={{ background: "#111111", border: "2px solid rgba(212,175,55,0.3)" }}
+            style={{ background: "var(--surface-1)", border: "2px solid rgba(212,175,55,0.3)" }}
             initial={{ opacity: 0, y: -20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 350, damping: 30 }}
           >
-            <div className="flex items-center gap-3 px-4 py-3 border-b" style={{ borderColor: "rgba(212,175,55,0.15)" }}>
-              <Search size={18} style={{ color: "#D4AF37" }} />
+            <div className="flex items-center gap-3 px-4 py-3 border-b" style={{ borderColor: "var(--border-gold)" }}>
+              <Search size={18} style={{ color: "var(--brand-gold-text)" }} />
               <input
                 ref={inputRef}
-                className="flex-1 bg-transparent outline-none text-sm text-white"
+                className="flex-1 bg-transparent outline-none text-sm text-[var(--text-1)]"
                 placeholder="Tafuta timu, ligi, au mechi..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
-              <button onClick={close}><X size={16} style={{ color: "#D4AF37" }} /></button>
+              <button onClick={close}><X size={16} style={{ color: "var(--brand-gold-text)" }} /></button>
             </div>
 
             <div className="max-h-96 overflow-y-auto">
-              {loading && <p className="text-xs text-center py-6" style={{ color: "rgba(255,255,255,0.4)" }}>Inatafuta...</p>}
+              {loading && <p className="text-xs text-center py-6" style={{ color: "var(--text-3)" }}>Inatafuta...</p>}
 
               {!loading && query.length >= 2 && !hasResults && (
-                <p className="text-xs text-center py-6" style={{ color: "rgba(255,255,255,0.4)" }}>Hakuna matokeo.</p>
+                <p className="text-xs text-center py-6" style={{ color: "var(--text-3)" }}>Hakuna matokeo.</p>
               )}
 
               {results && results.teams.length > 0 && (
                 <div className="px-2 py-2">
-                  <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "rgba(255,255,255,0.35)" }}>Timu</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "var(--text-3)" }}>Timu</p>
                   {results.teams.map((t) => (
                     <button
                       key={t.id}
                       onClick={() => goToTeam(t.id)}
                       className="w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all hover:scale-[1.02] text-left"
-                      style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
+                      style={{ background: "var(--brand-highlight)", border: "1px solid var(--border-gold)" }}
                     >
-                      <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "rgba(212,175,55,0.15)" }}>
+                      <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "var(--brand-highlight)" }}>
                         {t.crest_url ? (
                           <img 
                             src={t.crest_url} 
@@ -120,7 +120,7 @@ export function CommandPalette() {
                             }}
                           />
                         ) : null}
-                        <Target size={16} style={{ color: "#D4AF37" }} className={t.crest_url ? 'hidden' : ''} />
+                        <Target size={16} style={{ color: "var(--brand-gold-text)" }} className={t.crest_url ? 'hidden' : ''} />
                       </div>
                       <div>
                         <div className="font-medium text-sm" style={{ color: "var(--text-primary)" }}>{t.name}</div>
@@ -132,16 +132,16 @@ export function CommandPalette() {
               )}
 
               {results && results.leagues.length > 0 && (
-                <div className="px-2 py-2 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-                  <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "rgba(255,255,255,0.35)" }}>Ligi</p>
+                <div className="px-2 py-2 border-t" style={{ borderColor: "var(--border-1)" }}>
+                  <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "var(--text-3)" }}>Ligi</p>
                   {results.leagues.map((l) => (
                     <button
                       key={l.id}
                       onClick={() => goToLeague(l.id, l.code)}
                       className="w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all hover:scale-[1.02] text-left"
-                      style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
+                      style={{ background: "var(--brand-highlight)", border: "1px solid var(--border-gold)" }}
                     >
-                      <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "rgba(212,175,55,0.15)" }}>
+                      <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "var(--brand-highlight)" }}>
                         {l.logo_url ? (
                           <img 
                             src={l.logo_url} 
@@ -153,7 +153,7 @@ export function CommandPalette() {
                             }}
                           />
                         ) : null}
-                        <Target size={16} style={{ color: "#D4AF37" }} className={l.logo_url ? 'hidden' : ''} />
+                        <Target size={16} style={{ color: "var(--brand-gold-text)" }} className={l.logo_url ? 'hidden' : ''} />
                       </div>
                       <div>
                         <div className="font-medium text-sm" style={{ color: "var(--text-primary)" }}>{l.name}</div>
@@ -164,17 +164,17 @@ export function CommandPalette() {
               )}
 
               {results && results.matches.length > 0 && (
-                <div className="px-2 py-2 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-                  <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "rgba(255,255,255,0.35)" }}>Mechi</p>
+                <div className="px-2 py-2 border-t" style={{ borderColor: "var(--border-1)" }}>
+                  <p className="text-[10px] font-bold uppercase tracking-widest px-2 mb-1" style={{ color: "var(--text-3)" }}>Mechi</p>
                   {results.matches.map((m) => (
                     <button
                       key={m.id}
                       onClick={() => goToMatch(m.id)}
                       className="w-full flex items-center gap-3 px-3 py-3 rounded-xl transition-all hover:scale-[1.02] text-left"
-                      style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.1)" }}
+                      style={{ background: "var(--brand-highlight)", border: "1px solid var(--border-gold)" }}
                     >
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "rgba(212,175,55,0.15)" }}>
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "var(--brand-highlight)" }}>
                           {m.home_team.crest_url ? (
                             <img 
                               src={m.home_team.crest_url} 
@@ -186,10 +186,10 @@ export function CommandPalette() {
                               }}
                             />
                           ) : null}
-                          <Target size={12} style={{ color: "#D4AF37" }} className={m.home_team.crest_url ? 'hidden' : ''} />
+                          <Target size={12} style={{ color: "var(--brand-gold-text)" }} className={m.home_team.crest_url ? 'hidden' : ''} />
                         </div>
                         <span className="text-xs" style={{ color: "var(--text-secondary)" }}>vs</span>
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "rgba(212,175,55,0.15)" }}>
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden" style={{ background: "var(--brand-highlight)" }}>
                           {m.away_team.crest_url ? (
                             <img 
                               src={m.away_team.crest_url} 
@@ -201,7 +201,7 @@ export function CommandPalette() {
                               }}
                             />
                           ) : null}
-                          <Target size={12} style={{ color: "#D4AF37" }} className={m.away_team.crest_url ? 'hidden' : ''} />
+                          <Target size={12} style={{ color: "var(--brand-gold-text)" }} className={m.away_team.crest_url ? 'hidden' : ''} />
                         </div>
                       </div>
                       <div className="flex-1">

@@ -88,7 +88,7 @@ export default function MatchIdPage() {
       <span className="mb-2 inline-flex rounded-full border border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--brand-on-primary)]">
         {match.league.name}
       </span>
-      <h1 className="mb-5 text-xl font-black text-[var(--text-1)]">{match.home_team.name} vs {match.away_team.name}</h1>
+      <h1 className="mb-5 text-xl font-black text-[var(--brand-blue-strong)]">{match.home_team.name} vs {match.away_team.name}</h1>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
         <PremiumCard variant="brand" hover className="mb-4">

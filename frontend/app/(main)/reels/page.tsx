@@ -52,12 +52,12 @@ function Avatar({ src, name, size = 42 }: { src: string; name: string; size?: nu
     <img
       src={src}
       alt={name}
-      className="shrink-0 rounded-full border border-white/15 object-cover"
+      className="shrink-0 rounded-full border border-[var(--border-1)] object-cover"
       style={{ width: size, height: size }}
     />
   ) : (
     <div
-      className="grid shrink-0 place-items-center rounded-full border border-white/15 bg-gradient-to-br from-amber-300 to-orange-600 font-black text-black"
+      className="grid shrink-0 place-items-center rounded-full border border-[var(--border-gold)] bg-[var(--brand-highlight)] font-black text-[var(--brand-charcoal)]"
       style={{ width: size, height: size }}
       aria-label={name}
     >
@@ -99,24 +99,24 @@ function ReelCard({
   }, [post.media_type]);
 
   return (
-    <article className="overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#101115] shadow-[0_24px_70px_rgba(0,0,0,0.42)]">
+    <article className="overflow-hidden rounded-[28px] border border-[var(--brand-blue)]/30 bg-[var(--brand-blue-strong)] text-white shadow-[var(--shadow-surface)]">
       <div className="flex items-center gap-3 px-4 py-4">
         <Avatar src={post.avatar_url} name={post.username} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-bold text-white">@{post.username}</span>
-            <span className="h-1 w-1 rounded-full bg-white/30" />
-            <span className="text-xs text-white/45">{relativeTime(post.created_at)}</span>
+            <span className="h-1 w-1 rounded-full bg-white/50" />
+            <span className="text-xs text-white/80">{relativeTime(post.created_at)}</span>
           </div>
           {post.match_details ? (
-            <p className="mt-0.5 truncate text-xs text-amber-200/80">
+            <p className="mt-0.5 truncate text-xs text-[var(--brand-highlight)]">
               {post.match_details.home_team} {post.match_details.status === "LIVE" ? "· LIVE ·" : "vs"} {post.match_details.away_team}
               {post.match_details.status === "LIVE" && post.match_details.home_score !== null
                 ? `  ${post.match_details.home_score}–${post.match_details.away_score}`
                 : ""}
             </p>
           ) : (
-            <p className="mt-0.5 text-xs text-white/40">Bashiri community</p>
+            <p className="mt-0.5 text-xs text-white/80">Bashiri community</p>
           )}
         </div>
       </div>
@@ -138,7 +138,7 @@ function ReelCard({
             />
             {!playing && (
               <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                <span className="grid h-14 w-14 place-items-center rounded-full border border-white/30 bg-black/35 text-white backdrop-blur">
+                <span className="grid h-14 w-14 place-items-center rounded-full border border-white/40 bg-black/45 text-white backdrop-blur">
                   <Play size={24} fill="currentColor" />
                 </span>
               </div>
@@ -150,7 +150,7 @@ function ReelCard({
         )}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent" />
         {post.match_details?.status === "LIVE" && (
-          <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-red-300/25 bg-red-950/75 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-red-100">
+          <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-red-300/25 bg-red-950/75 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-red-50">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" /> Live match
           </div>
         )}
@@ -161,7 +161,7 @@ function ReelCard({
             </p>
           ) : <span />}
           {post.match_details && (
-            <span className="shrink-0 rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-[10px] font-semibold text-white/80 backdrop-blur">
+            <span className="shrink-0 rounded-full border border-white/25 bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur">
               {post.match_details.league}
             </span>
           )}
@@ -173,8 +173,8 @@ function ReelCard({
           type="button"
           onClick={() => onLike(post)}
           aria-label={post.user_liked ? "Toa like" : "Like"}
-          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold transition-colors hover:bg-white/[0.06]"
-          style={{ color: post.user_liked ? "#ff5c83" : "rgba(255,255,255,0.8)" }}
+          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold transition-colors hover:bg-white/10"
+          style={{ color: post.user_liked ? "#FFB3C4" : "#FFFFFF" }}
         >
           <Heart size={20} fill={post.user_liked ? "currentColor" : "none"} />
           <span>{post.likes_count}</span>
@@ -183,7 +183,7 @@ function ReelCard({
           type="button"
           onClick={() => onComment(post)}
           aria-label="Fungua maoni"
-          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-white/80 transition-colors hover:bg-white/[0.06]"
+          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
         >
           <MessageCircle size={20} />
           <span>{post.comments_count}</span>
@@ -192,12 +192,12 @@ function ReelCard({
           type="button"
           onClick={() => onShare(post)}
           aria-label="Share post"
-          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-white/80 transition-colors hover:bg-white/[0.06]"
+          className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
         >
           <Share2 size={20} />
           <span>{post.shares_count}</span>
         </button>
-        <span className="ml-auto rounded-full bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+        <span className="ml-auto rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white">
           {post.media_type === "VIDEO" ? `${post.duration_seconds}s reel` : "Photo"}
         </span>
       </div>
@@ -279,14 +279,14 @@ function CreateReelModal({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 25 }}
         onSubmit={submit}
-        className="max-h-[92svh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-white/10 bg-[#111218] p-5 sm:rounded-[28px] sm:p-6"
+        className="max-h-[92svh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-[var(--border-2)] bg-[var(--surface-1)] p-5 text-[var(--text-1)] shadow-[var(--shadow-surface)] sm:rounded-[28px] sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Your moment</p>
-            <h2 className="mt-1 text-xl font-black text-white">Share to Bashiri Reels</h2>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand-blue)]">Your moment</p>
+            <h2 className="mt-1 text-xl font-black text-[var(--brand-blue-strong)]">Share to Bashiri Reels</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Funga" className="rounded-full bg-white/[0.06] p-2 text-white/70"><X size={19} /></button>
+          <button type="button" onClick={onClose} aria-label="Funga" className="rounded-full bg-[var(--surface-2)] p-2 text-[var(--text-2)]"><X size={19} /></button>
         </div>
 
         <input
@@ -310,15 +310,15 @@ function CreateReelModal({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="mb-4 flex min-h-44 w-full flex-col items-center justify-center rounded-2xl border border-dashed border-amber-300/30 bg-amber-300/[0.04] px-5 text-center transition-colors hover:bg-amber-300/[0.08]"
+            className="mb-4 flex min-h-44 w-full flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-gold)] bg-[var(--surface-nav)] px-5 text-center transition-colors hover:bg-[var(--surface-2)]"
           >
-            <span className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-amber-300/10 text-amber-200"><ImagePlus size={24} /></span>
-            <span className="font-bold text-white">Chagua picha, screenshot au video</span>
-            <span className="mt-1 text-xs text-white/45">Picha hadi 20MB · Video sekunde 1–60, hadi 50MB</span>
+            <span className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-[var(--brand-blue-strong)] text-white"><ImagePlus size={24} /></span>
+            <span className="font-bold text-[var(--text-1)]">Chagua picha, screenshot au video</span>
+            <span className="mt-1 text-xs text-[var(--text-2)]">Picha hadi 20MB · Video sekunde 1–60, hadi 50MB</span>
           </button>
         )}
         {file && (
-          <button type="button" onClick={() => fileInputRef.current?.click()} className="mb-4 flex items-center gap-2 text-xs font-semibold text-amber-200">
+          <button type="button" onClick={() => fileInputRef.current?.click()}           className="mb-4 flex items-center gap-2 text-xs font-semibold text-[var(--brand-blue)]">
             {file.type.startsWith("video/") ? <Video size={15} /> : <Camera size={15} />}
             Badilisha faili
           </button>
@@ -329,15 +329,15 @@ function CreateReelModal({
           maxLength={500}
           rows={3}
           placeholder="Andika caption yako…"
-          className="w-full resize-none rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-300/40"
+          className="w-full resize-none rounded-2xl border border-[var(--border-2)] bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)] focus:border-[var(--brand-blue)]"
         />
         <div className="mt-3">
-          <label htmlFor="reel-match" className="mb-1.5 block text-xs font-semibold text-white/55">Unganisha na mechi ya live (hiari)</label>
+          <label htmlFor="reel-match" className="mb-1.5 block text-xs font-semibold text-[var(--text-2)]">Unganisha na mechi ya live (hiari)</label>
           <select
             id="reel-match"
             value={matchId}
             onChange={(event) => setMatchId(event.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-[#18191f] px-3 py-3 text-sm text-white outline-none"
+            className="w-full rounded-xl border border-[var(--border-2)] bg-[var(--surface-2)] px-3 py-3 text-sm text-[var(--text-1)] outline-none"
           >
             <option value="">Hakuna mechi maalum</option>
             {matches.map((match) => (
@@ -349,17 +349,17 @@ function CreateReelModal({
         </div>
         {busy && (
           <div className="mt-4">
-            <div className="mb-1.5 flex justify-between text-xs text-white/60">
+            <div className="mb-1.5 flex justify-between text-xs text-[var(--text-2)]">
               <span>{progress >= 100 ? "Inatengeneza post…" : "Inapakia media…"}</span><span>{progress}%</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-amber-300 transition-all" style={{ width: `${progress}%` }} /></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]"><div className="h-full rounded-full bg-[var(--brand-blue)] transition-all" style={{ width: `${progress}%` }} /></div>
           </div>
         )}
-        {error && <p role="alert" className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
+        {error && <p role="alert" className="mt-3 rounded-xl bg-[var(--status-danger-soft)] px-3 py-2 text-sm text-[var(--status-danger)]">{error}</p>}
         <button
           type="submit"
           disabled={busy}
-          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-600 px-4 font-black text-black disabled:cursor-wait disabled:opacity-60"
+          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-blue-strong)] px-4 font-black text-white disabled:cursor-wait disabled:opacity-60"
         >
           {busy ? <><LoaderCircle size={18} className="animate-spin" /> Inatuma…</> : <><Send size={17} /> Share post</>}
         </button>
@@ -413,28 +413,28 @@ function CommentsSheet({
     <div className="fixed inset-0 z-[85] flex items-end justify-center bg-black/70 sm:items-center sm:p-4" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
-      <section className="flex max-h-[82svh] w-full max-w-lg flex-col rounded-t-[28px] border border-white/10 bg-[#111218] sm:rounded-[28px]">
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
-          <div><h2 className="font-black text-white">Maoni</h2><p className="text-xs text-white/45">@{post.username}</p></div>
-          <button type="button" aria-label="Funga maoni" onClick={onClose} className="rounded-full bg-white/[0.06] p-2 text-white/70"><X size={18} /></button>
+      <section className="flex max-h-[82svh] w-full max-w-lg flex-col rounded-t-[28px] border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-1)] shadow-[var(--shadow-surface)] sm:rounded-[28px]">
+        <div className="flex items-center justify-between border-b border-[var(--border-2)] px-5 py-4">
+          <div><h2 className="font-black text-[var(--brand-blue-strong)]">Maoni</h2><p className="text-xs text-[var(--text-3)]">@{post.username}</p></div>
+          <button type="button" aria-label="Funga maoni" onClick={onClose} className="rounded-full bg-[var(--surface-2)] p-2 text-[var(--text-2)]"><X size={18} /></button>
         </div>
         <div className="min-h-32 flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          {loading ? <div className="flex justify-center py-8"><LoaderCircle className="animate-spin text-amber-300" /></div>
-            : comments.length === 0 ? <p className="py-10 text-center text-sm text-white/40">Bado hakuna maoni. Anza mazungumzo!</p>
+          {loading ? <div className="flex justify-center py-8"><LoaderCircle className="animate-spin text-[var(--brand-blue)]" /></div>
+            : comments.length === 0 ? <p className="py-10 text-center text-sm text-[var(--text-3)]">Bado hakuna maoni. Anza mazungumzo!</p>
               : comments.map((comment) => (
                 <div key={comment.id} className="flex gap-3">
                   <Avatar src={comment.avatar_url} name={comment.username} size={34} />
-                  <div className="min-w-0 flex-1 rounded-2xl bg-white/[0.04] px-3 py-2.5">
-                    <div className="flex items-baseline justify-between gap-2"><span className="truncate text-xs font-bold text-white">@{comment.username}</span><span className="shrink-0 text-[10px] text-white/35">{relativeTime(comment.created_at)}</span></div>
-                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/80">{comment.content}</p>
+                  <div className="min-w-0 flex-1 rounded-2xl bg-[var(--surface-2)] px-3 py-2.5">
+                    <div className="flex items-baseline justify-between gap-2"><span className="truncate text-xs font-bold text-[var(--text-1)]">@{comment.username}</span><span className="shrink-0 text-[10px] text-[var(--text-3)]">{relativeTime(comment.created_at)}</span></div>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text-2)]">{comment.content}</p>
                   </div>
                 </div>
               ))}
         </div>
-        {error && <p role="alert" className="px-5 pb-2 text-xs text-red-300">{error}</p>}
-        <form onSubmit={submit} className="flex gap-2 border-t border-white/[0.08] p-4">
-          <input value={text} onChange={(event) => setText(event.target.value)} maxLength={500} placeholder="Andika comment…" className="min-w-0 flex-1 rounded-full border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-amber-300/40" />
-          <button disabled={sending || !text.trim()} type="submit" aria-label="Tuma comment" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amber-300 text-black disabled:opacity-40"><Send size={17} /></button>
+        {error && <p role="alert" className="px-5 pb-2 text-xs text-[var(--status-danger)]">{error}</p>}
+        <form onSubmit={submit} className="flex gap-2 border-t border-[var(--border-2)] p-4">
+          <input value={text} onChange={(event) => setText(event.target.value)} maxLength={500} placeholder="Andika comment…" className="min-w-0 flex-1 rounded-full border border-[var(--border-2)] bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--text-1)] outline-none placeholder:text-[var(--text-3)] focus:border-[var(--brand-blue)]" />
+          <button disabled={sending || !text.trim()} type="submit" aria-label="Tuma comment" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--brand-highlight)] text-[var(--brand-charcoal)] disabled:opacity-40"><Send size={17} /></button>
         </form>
       </section>
     </div>
@@ -575,15 +575,15 @@ export default function ReelsPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#090a0c] pb-28 text-white">
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#090a0c]/90 px-4 pb-3 pt-safe backdrop-blur-xl sm:px-6">
+    <main className="bashiri-light-page pb-28">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-2)] bg-[var(--surface-nav)] px-4 pb-3 pt-safe text-[var(--text-1)] shadow-[var(--shadow-surface)] backdrop-blur-xl sm:px-6">
         <div className="mx-auto flex max-w-7xl items-center gap-3 pt-3">
-          <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="rounded-full bg-white/[0.05] p-2 text-white/75"><ArrowLeft size={19} /></button>
+          <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] p-2 text-[var(--text-2)]"><ArrowLeft size={19} /></button>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2"><Sparkles size={16} className="text-amber-300" /><h1 className="text-lg font-black tracking-tight">Bashiri Reels</h1></div>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-white/40">Moments za mpira. Sauti za mashabiki.</p>
+            <div className="flex items-center gap-2"><Sparkles size={16} className="text-[var(--brand-gold-text)]" /><h1 className="text-lg font-black tracking-tight text-[var(--brand-blue-strong)]">Bashiri Reels</h1></div>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">Moments za mpira. Sauti za mashabiki.</p>
           </div>
-          <button type="button" onClick={() => { if (requireAuth("Ingia ili kushare post yako.")) setShowCreate(true); }} className="flex min-h-10 items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-yellow-600 px-3.5 text-xs font-black text-black shadow-[0_6px_24px_rgba(212,175,55,0.2)]">
+          <button type="button" onClick={() => { if (requireAuth("Ingia ili kushare post yako.")) setShowCreate(true); }} className="flex min-h-10 items-center gap-2 rounded-full bg-[var(--brand-blue-strong)] px-3.5 text-xs font-black text-white shadow-[var(--shadow-surface)]">
             <Plus size={16} /> <span className="hidden xs:inline">Create</span>
           </button>
         </div>
@@ -592,41 +592,41 @@ export default function ReelsPage() {
       <div className="mx-auto grid max-w-7xl gap-7 px-3 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)_minmax(220px,280px)] lg:pt-7">
         <aside className="hidden lg:block">
           <div className="sticky top-28 space-y-5">
-            <section className="rounded-3xl border border-white/[0.07] bg-white/[0.025] p-4">
-              <div className="mb-4 flex items-center gap-2"><Radio size={16} className="text-red-400" /><h2 className="text-sm font-black">Live pulse</h2></div>
-              {liveMatches.length === 0 ? <p className="text-xs leading-relaxed text-white/45">Hakuna mechi inayoendelea kwa sasa. Mechi za live zitaonekana hapa moja kwa moja.</p>
+            <section className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]">
+              <div className="mb-4 flex items-center gap-2"><Radio size={16} className="text-[var(--status-success)]" /><h2 className="text-sm font-black text-[var(--brand-blue-strong)]">Live pulse</h2></div>
+              {liveMatches.length === 0 ? <p className="text-xs leading-relaxed text-[var(--text-2)]">Hakuna mechi inayoendelea kwa sasa. Mechi za live zitaonekana hapa moja kwa moja.</p>
                 : <div className="space-y-2">{liveMatches.slice(0, 5).map((match) => (
-                  <button key={match.id} type="button" onClick={() => router.push(`/match/${match.id}/overview`)} className="w-full rounded-2xl border border-red-300/10 bg-red-500/[0.04] p-3 text-left transition-colors hover:bg-red-500/[0.08]">
-                    <div className="mb-1 flex items-center justify-between"><span className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-red-300"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" />Live</span><span className="font-mono text-sm font-black text-white">{match.home_score ?? 0}–{match.away_score ?? 0}</span></div>
-                    <p className="truncate text-xs font-semibold text-white/85">{match.home_team.name} vs {match.away_team.name}</p>
-                    <p className="mt-1 truncate text-[10px] text-white/40">{match.league.name}</p>
+                  <button key={match.id} type="button" onClick={() => router.push(`/match/${match.id}/overview`)} className="w-full rounded-2xl border border-[var(--status-success)]/40 bg-[var(--status-success-soft)] p-3 text-left transition-colors hover:brightness-95">
+                    <div className="mb-1 flex items-center justify-between"><span className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-[var(--status-success)]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--status-success)]" />Live</span><span className="font-mono text-sm font-black text-[var(--text-1)]">{match.home_score ?? 0}–{match.away_score ?? 0}</span></div>
+                    <p className="truncate text-xs font-semibold text-[var(--text-1)]">{match.home_team.name} vs {match.away_team.name}</p>
+                    <p className="mt-1 truncate text-[10px] text-[var(--text-2)]">{match.league.name}</p>
                   </button>
                 ))}</div>}
             </section>
 
             {trendingTags.length > 0 && (
-              <section className="rounded-3xl border border-white/[0.07] bg-white/[0.025] p-4">
-                <h2 className="mb-3 text-sm font-black">Trending kwa jamii</h2>
-                <div className="flex flex-wrap gap-2">{trendingTags.map((tag) => <span key={tag} className="rounded-full border border-amber-200/10 bg-amber-200/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-amber-100/75">{tag}</span>)}</div>
+              <section className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]">
+                <h2 className="mb-3 text-sm font-black text-[var(--brand-blue-strong)]">Trending kwa jamii</h2>
+                <div className="flex flex-wrap gap-2">{trendingTags.map((tag) => <span key={tag} className="rounded-full border border-[var(--border-gold)] bg-[var(--surface-nav)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--brand-blue-strong)]">{tag}</span>)}</div>
               </section>
             )}
-            <p className="px-1 text-[10px] leading-relaxed text-white/30">Shiriki moments za mpira kwa heshima. Bashiri ni burudani na uchambuzi—cheza kwa uwajibikaji.</p>
+            <p className="px-1 text-[10px] leading-relaxed text-[var(--text-3)]">Shiriki moments za mpira kwa heshima. Bashiri ni burudani na uchambuzi—cheza kwa uwajibikaji.</p>
           </div>
         </aside>
 
         <section className="min-w-0">
           <div className="mb-4 flex items-center justify-between px-1">
-            <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">For you</p><h2 className="text-lg font-black">Community feed</h2></div>
-            <button type="button" onClick={() => void loadPage(0, true)} className="rounded-full border border-white/10 px-3 py-2 text-xs font-semibold text-white/65 hover:bg-white/[0.05]">Refresh</button>
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--brand-blue)]">For you</p><h2 className="text-lg font-black text-[var(--brand-blue-strong)]">Community feed</h2></div>
+            <button type="button" onClick={() => void loadPage(0, true)} className="rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] px-3 py-2 text-xs font-semibold text-[var(--text-2)] hover:bg-[var(--surface-2)]">Refresh</button>
           </div>
 
           {creators.length > 0 && (
-            <div className="mb-5 overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.025] px-3 py-3">
-              <div className="mb-2 flex items-center gap-2 px-1"><Sparkles size={13} className="text-amber-300" /><span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">Creators in the feed</span></div>
+            <div className="mb-5 overflow-hidden rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] px-3 py-3 shadow-[var(--shadow-surface)]">
+              <div className="mb-2 flex items-center gap-2 px-1"><Sparkles size={13} className="text-[var(--brand-gold-text)]" /><span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-2)]">Creators in the feed</span></div>
               <div className="flex gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {creators.map((post) => <button key={post.user} type="button" onClick={() => document.getElementById(`reel-${post.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
-                  <span className="rounded-full bg-gradient-to-br from-amber-300 via-orange-500 to-pink-500 p-[2px]"><span className="block rounded-full bg-[#101115] p-[2px]"><Avatar src={post.avatar_url} name={post.username} size={42} /></span></span>
-                  <span className="w-full truncate text-center text-[10px] font-semibold text-white/70">@{post.username}</span>
+                  <span className="rounded-full bg-[var(--brand-highlight)] p-[2px]"><span className="block rounded-full bg-[var(--surface-1)] p-[2px]"><Avatar src={post.avatar_url} name={post.username} size={42} /></span></span>
+                  <span className="w-full truncate text-center text-[10px] font-semibold text-[var(--text-2)]">@{post.username}</span>
                 </button>)}
               </div>
             </div>
@@ -634,22 +634,22 @@ export default function ReelsPage() {
 
           {liveMatches.length > 0 && (
             <button type="button" onClick={() => router.push("/matches")} className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-red-300/15 bg-gradient-to-r from-red-500/[0.10] to-transparent px-4 py-3 text-left lg:hidden">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-300"><Radio size={17} /></span>
-              <span className="min-w-0 flex-1"><span className="block text-xs font-black text-white">{liveMatches.length} {liveMatches.length === 1 ? "mechi live" : "mechi live sasa hivi"}</span><span className="mt-0.5 block truncate text-[10px] text-white/45">{liveMatches.slice(0, 2).map((match) => `${match.home_team.name} ${match.home_score ?? 0}–${match.away_score ?? 0} ${match.away_team.name}`).join("  ·  ")}</span></span>
-              <ArrowUpRight size={16} className="shrink-0 text-white/45" />
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#15803D] text-white"><Radio size={17} /></span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-black text-[var(--text-1)]">{liveMatches.length} {liveMatches.length === 1 ? "mechi live" : "mechi live sasa hivi"}</span><span className="mt-0.5 block truncate text-[10px] text-[var(--text-2)]">{liveMatches.slice(0, 2).map((match) => `${match.home_team.name} ${match.home_score ?? 0}–${match.away_score ?? 0} ${match.away_team.name}`).join("  ·  ")}</span></span>
+              <ArrowUpRight size={16} className="shrink-0 text-[var(--text-2)]" />
             </button>
           )}
 
           {loading && posts.length === 0 ? (
-            <div className="space-y-4">{[0, 1].map((item) => <div key={item} className="h-[520px] animate-pulse rounded-[28px] border border-white/[0.06] bg-white/[0.03]" />)}</div>
+            <div className="space-y-4">{[0, 1].map((item) => <div key={item} className="h-[520px] animate-pulse rounded-[28px] border border-[var(--border-2)] bg-[var(--surface-1)]" />)}</div>
           ) : error && posts.length === 0 ? (
-            <div className="rounded-3xl border border-red-300/15 bg-red-500/[0.05] p-6 text-center"><p className="text-sm text-red-200">{error}</p><button type="button" onClick={() => void loadPage(0, true)} className="mt-4 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-white">Jaribu tena</button></div>
+            <div className="rounded-3xl border border-[var(--status-danger)]/40 bg-[var(--status-danger-soft)] p-6 text-center"><p className="text-sm text-[var(--status-danger)]">{error}</p><button type="button" onClick={() => void loadPage(0, true)} className="mt-4 rounded-full bg-[var(--brand-blue-strong)] px-4 py-2 text-xs font-bold text-white">Jaribu tena</button></div>
           ) : posts.length === 0 ? (
-            <div className="rounded-[28px] border border-dashed border-white/10 bg-white/[0.02] px-6 py-14 text-center">
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-amber-300/10 text-amber-200"><ImagePlus size={28} /></span>
-              <h3 className="mt-5 text-xl font-black">Jamii inaanza na wewe</h3>
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-white/45">Shiriki screenshot ya mkeka, picha ya ushindi au video fupi ya reaction. Post itakuwa live baada ya upload kufanikiwa.</p>
-              <button type="button" onClick={() => { if (requireAuth("Ingia ili uwe creator wa kwanza.")) setShowCreate(true); }} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-amber-300 px-5 text-sm font-black text-black"><Plus size={17} /> Create first post</button>
+            <div className="rounded-[28px] border border-dashed border-[var(--border-gold)] bg-[var(--surface-1)] px-6 py-14 text-center shadow-[var(--shadow-surface)]">
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-[var(--brand-blue-strong)] text-white"><ImagePlus size={28} /></span>
+              <h3 className="mt-5 text-xl font-black text-[var(--brand-blue-strong)]">Jamii inaanza na wewe</h3>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[var(--text-2)]">Shiriki screenshot ya mkeka, picha ya ushindi au video fupi ya reaction. Post itakuwa live baada ya upload kufanikiwa.</p>
+              <button type="button" onClick={() => { if (requireAuth("Ingia ili uwe creator wa kwanza.")) setShowCreate(true); }} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--brand-blue-strong)] px-5 text-sm font-black text-white"><Plus size={17} /> Create first post</button>
             </div>
           ) : (
             <div className="space-y-5">
@@ -659,23 +659,23 @@ export default function ReelsPage() {
                 </div>
               ))}
               <div ref={loadMoreRef} className="h-8" />
-              {loadingMore && <div className="flex justify-center py-5"><LoaderCircle className="animate-spin text-amber-300" /></div>}
-              {nextOffset === null && posts.length > 0 && <p className="py-5 text-center text-xs text-white/35">Umefika mwisho wa posts zilizopo kwa sasa.</p>}
+              {loadingMore && <div className="flex justify-center py-5"><LoaderCircle className="animate-spin text-[var(--brand-blue)]" /></div>}
+              {nextOffset === null && posts.length > 0 && <p className="py-5 text-center text-xs text-[var(--text-3)]">Umefika mwisho wa posts zilizopo kwa sasa.</p>}
             </div>
           )}
         </section>
 
         <aside className="hidden lg:block">
           <div className="sticky top-28 space-y-4">
-            <button type="button" onClick={() => { if (requireAuth("Ingia ili uweze kushare.")) setShowCreate(true); }} className="w-full rounded-3xl border border-amber-200/15 bg-gradient-to-br from-amber-300/[0.13] to-orange-500/[0.04] p-5 text-left transition-transform hover:-translate-y-0.5">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-300 text-black"><Plus size={23} /></span>
-              <h2 className="mt-4 text-lg font-black">Moment yako, jamii yako.</h2>
-              <p className="mt-1 text-xs leading-relaxed text-white/55">Post screenshot, picha au video fupi hadi sekunde 60.</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-black text-amber-200">Create a Reel <ArrowUpRight size={14} /></span>
+            <button type="button" onClick={() => { if (requireAuth("Ingia ili uweze kushare.")) setShowCreate(true); }} className="w-full rounded-3xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-5 text-left shadow-[var(--shadow-surface)] transition-transform hover:-translate-y-0.5">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--brand-highlight)] text-[var(--brand-charcoal)]"><Plus size={23} /></span>
+              <h2 className="mt-4 text-lg font-black text-[var(--brand-blue-strong)]">Moment yako, jamii yako.</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-2)]">Post screenshot, picha au video fupi hadi sekunde 60.</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-black text-[var(--brand-blue)]">Create a Reel <ArrowUpRight size={14} /></span>
             </button>
-            <section className="rounded-3xl border border-white/[0.07] bg-white/[0.025] p-4">
-              <div className="flex items-center gap-2"><Trophy size={15} className="text-amber-300" /><h2 className="text-sm font-black">Community actions</h2></div>
-              <p className="mt-2 text-xs leading-relaxed text-white/45">Like, comment na share post. Creator na jamii wanaweza kuendelea na story ya kila mechi.</p>
+            <section className="rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-surface)]">
+              <div className="flex items-center gap-2"><Trophy size={15} className="text-[var(--brand-gold-text)]" /><h2 className="text-sm font-black text-[var(--brand-blue-strong)]">Community actions</h2></div>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-2)]">Like, comment na share post. Creator na jamii wanaweza kuendelea na story ya kila mechi.</p>
             </section>
           </div>
         </aside>
@@ -686,7 +686,7 @@ export default function ReelsPage() {
         {commentPost && <CommentsSheet post={commentPost} onClose={() => setCommentPost(null)} onAdded={() => setPosts((current) => current.map((post) => post.id === commentPost.id ? { ...post, comments_count: post.comments_count + 1 } : post))} />}
       </AnimatePresence>
       <AnimatePresence>
-        {notice && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="fixed bottom-24 left-1/2 z-[90] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-[#202127] px-4 py-3 text-xs font-semibold text-white shadow-2xl" role="status"><Check size={15} className="shrink-0 text-emerald-300" /><span>{notice}</span><button type="button" aria-label="Funga ujumbe" onClick={() => setNotice("")}><X size={14} /></button></motion.div>}
+        {notice && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="fixed bottom-24 left-1/2 z-[90] flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] px-4 py-3 text-xs font-semibold text-[var(--text-1)] shadow-[var(--shadow-surface)]" role="status"><Check size={15} className="shrink-0 text-[var(--status-success)]" /><span>{notice}</span><button type="button" aria-label="Funga ujumbe" onClick={() => setNotice("")}><X size={14} /></button></motion.div>}
       </AnimatePresence>
     </main>
   );

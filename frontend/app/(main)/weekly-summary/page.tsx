@@ -65,15 +65,15 @@ export default function WeeklySummaryPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#050508] px-5 pt-safe pb-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
+    <div className="min-h-dvh bg-[var(--surface-0)] px-5 pt-safe pb-6" style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 32px)" }}>
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <button onClick={() => router.back()} aria-label="Rudi nyuma">
-          <ArrowLeft size={20} style={{ color: "rgba(255,255,255,0.6)" }} />
+          <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
         </button>
         <div className="flex items-center gap-2">
-          <TrendingUp size={20} style={{ color: "#00C878" }} />
-          <h1 className="text-xl font-bold text-white">Weekly Summary</h1>
+          <TrendingUp size={20} style={{ color: "var(--status-success)" }} />
+          <h1 className="text-xl font-bold text-[var(--brand-blue-strong)]">Weekly Summary</h1>
         </div>
       </div>
 
@@ -85,13 +85,13 @@ export default function WeeklySummaryPage() {
         </div>
       ) : !summaryData ? (
         <div className="flex flex-col items-center justify-center h-full text-center py-20">
-          <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
-            <TrendingUp size={24} className="text-white/30" />
+          <div className="w-16 h-16 rounded-full bg-[var(--surface-1)] flex items-center justify-center mb-4">
+            <TrendingUp size={24} className="text-[var(--text-3)]" />
           </div>
-          <h2 className="text-lg font-semibold text-white mb-2">
+          <h2 className="text-lg font-semibold text-[var(--brand-blue-strong)] mb-2">
             Hakuna Summary bado
           </h2>
-          <p className="text-sm text-white/50">
+          <p className="text-sm text-[var(--text-3)]">
             Summary ya wiki itaonekana hapa baada ya kufanya predictions
           </p>
         </div>
@@ -104,8 +104,8 @@ export default function WeeklySummaryPage() {
           >
             <GlassCard hover className="p-4">
               <div className="flex items-center gap-2">
-                <Calendar size={16} style={{ color: "rgba(255,255,255,0.5)" }} />
-                <p className="text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
+                <Calendar size={16} style={{ color: "var(--text-3)" }} />
+                <p className="text-sm" style={{ color: "var(--text-3)" }}>
                   {summaryData.week_start} - {summaryData.week_end}
                 </p>
               </div>
@@ -123,7 +123,7 @@ export default function WeeklySummaryPage() {
                 className="p-4 rounded-3xl backdrop-blur-md hover:scale-[1.02] transition-all duration-300"
                 style={{ 
                   background: "linear-gradient(135deg, rgba(212,175,55,0.2) 0%, rgba(212,175,55,0.05) 100%)",
-                  border: "1px solid rgba(212,175,55,0.3)",
+                  border: "1px solid var(--border-gold)",
                   boxShadow: "0 3px 18px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05)"
                 }}
               >
@@ -132,8 +132,8 @@ export default function WeeklySummaryPage() {
                     <Award size={24} style={{ color: "var(--brand-primary)" }} />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">Wiki hii ulikuwa top 10%! 🏆</h3>
-                    <p className="text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
+                    <h3 className="text-lg font-bold text-[var(--brand-blue-strong)]">Wiki hii ulikuwa top 10%! 🏆</h3>
+                    <p className="text-sm" style={{ color: "var(--text-3)" }}>
                       Performance yako ni miongoni mwa bora zaidi
                     </p>
                   </div>
@@ -150,26 +150,26 @@ export default function WeeklySummaryPage() {
           >
             <GlassCard hover className="p-6">
               <div className="text-center mb-4">
-                <div className="text-5xl font-black mb-2" style={{ color: "#00C878" }}>
+                <div className="text-5xl font-black mb-2" style={{ color: "var(--status-success)" }}>
                   {summaryData.accuracy}%
                 </div>
-                <p className="text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
+                <p className="text-sm" style={{ color: "var(--text-3)" }}>
                   Weekly Accuracy
                 </p>
               </div>
               
               <div className="grid grid-cols-2 gap-4 mt-6">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-white">{summaryData.total}</div>
-                  <div className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+                  <div className="text-2xl font-bold text-[var(--text-1)]">{summaryData.total}</div>
+                  <div className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
                     Total Predictions
                   </div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold" style={{ color: "#00C878" }}>
+                  <div className="text-2xl font-bold" style={{ color: "var(--status-success)" }}>
                     {summaryData.correct}
                   </div>
-                  <div className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
+                  <div className="text-xs mt-1" style={{ color: "var(--text-3)" }}>
                     Sahihi
                   </div>
                 </div>
@@ -186,28 +186,28 @@ export default function WeeklySummaryPage() {
             <GlassCard hover className="p-4">
               <div className="flex items-center gap-2 mb-4">
                 <Target size={18} style={{ color: "var(--brand-primary)" }} />
-                <h3 className="text-sm font-bold text-white">Daily Breakdown</h3>
+                <h3 className="text-sm font-bold text-[var(--brand-blue-strong)]">Daily Breakdown</h3>
               </div>
               
               <div className="space-y-3">
                 {summaryData.daily_breakdown.map((day: any, index: number) => (
                   <div key={index} className="flex items-center gap-3">
-                    <div className="w-20 text-xs font-medium" style={{ color: "rgba(255,255,255,0.5)" }}>
+                    <div className="w-20 text-xs font-medium" style={{ color: "var(--text-3)" }}>
                       {day.day}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs text-white">{day.correct}/{day.predictions}</span>
-                        <span className="text-xs font-bold" style={{ color: day.accuracy >= 70 ? "#00C878" : day.accuracy >= 50 ? "var(--brand-primary)" : "var(--danger)" }}>
+                        <span className="text-xs text-[var(--text-1)]">{day.correct}/{day.predictions}</span>
+                        <span className="text-xs font-bold" style={{ color: day.accuracy >= 70 ? "var(--status-success)" : day.accuracy >= 50 ? "var(--brand-primary)" : "var(--danger)" }}>
                           {day.accuracy}%
                         </span>
                       </div>
-                      <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.1)" }}>
+                      <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: "var(--surface-2)" }}>
                         <div 
                           className="h-full rounded-full transition-all duration-500"
                           style={{ 
                             width: `${day.accuracy}%`,
-                            background: day.accuracy >= 70 ? "#00C878" : day.accuracy >= 50 ? "var(--brand-primary)" : "var(--danger)"
+                            background: day.accuracy >= 70 ? "var(--status-success)" : day.accuracy >= 50 ? "var(--brand-primary)" : "var(--danger)"
                           }}
                         />
                       </div>
@@ -225,14 +225,14 @@ export default function WeeklySummaryPage() {
             transition={{ delay: 0.4 }}
           >
             <GlassCard hover className="p-4">
-              <h3 className="text-sm font-bold text-white mb-3">Achievements</h3>
+              <h3 className="text-sm font-bold text-[var(--brand-blue-strong)] mb-3">Achievements</h3>
               <div className="space-y-3">
                 {summaryData.achievements.map((achievement: any, index: number) => (
-                  <div key={index} className="flex items-start gap-3 p-3 rounded-xl" style={{ background: "rgba(255,255,255,0.05)" }}>
+                  <div key={index} className="flex items-start gap-3 p-3 rounded-xl" style={{ background: "var(--surface-1)" }}>
                     <div className="text-2xl">{achievement.icon}</div>
                     <div>
-                      <p className="text-sm font-semibold text-white">{achievement.title}</p>
-                      <p className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>{achievement.description}</p>
+                      <p className="text-sm font-semibold text-[var(--text-1)]">{achievement.title}</p>
+                      <p className="text-xs" style={{ color: "var(--text-3)" }}>{achievement.description}</p>
                     </div>
                   </div>
                 ))}
