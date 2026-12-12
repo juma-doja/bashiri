@@ -105,7 +105,6 @@ export function useCreateTip() {
       try {
         setIsLoading(true)
         setError(null)
-        console.log('[useCreateTip] Creating tip with data:', JSON.stringify(data, null, 2))
         const newTip = await createTip(data)
         
         // Add to store

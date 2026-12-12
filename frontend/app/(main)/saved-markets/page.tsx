@@ -194,7 +194,7 @@ export default function TicketPage() {
               )}
             </div>
 
-            <div className="mt-4 flex min-h-[220px] flex-col-reverse gap-2">
+            <div className="mt-4 flex min-h-[220px] flex-col-reverse gap-2 overflow-x-clip">
               <AnimatePresence>
                 {hydrated && picks.length === 0 && (
                   <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -265,12 +265,12 @@ export default function TicketPage() {
                     <span className="truncate">{f.league}</span>
                     <span className="shrink-0">{kickoffLabel(f.kickoff)}</span>
                   </div>
-                  <div className="grid grid-cols-[1fr_auto] items-center gap-3">
+                  <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-3">
                     <button type="button" onClick={() => router.push(`/create/${f.id}/predict`)} className="min-w-0 space-y-1 text-left">
                       <span className="flex min-w-0 items-center gap-2"><Crest url={f.home.crest_url} name={f.home.name} /><span className="truncate text-sm font-extrabold text-[var(--text-1)]">{short(f.home.name)}</span></span>
                       <span className="flex min-w-0 items-center gap-2"><Crest url={f.away.crest_url} name={f.away.name} /><span className="truncate text-sm font-extrabold text-[var(--text-1)]">{short(f.away.name)}</span></span>
                     </button>
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-3 gap-1.5 sm:w-[210px] sm:shrink-0">
                       {(["1", "X", "2"] as const).map((tag, i) => {
                         const key = ["HOME", "DRAW", "AWAY"][i];
                         const active = chosen?.id === `${f.id}:1X2_${key}`;
@@ -282,7 +282,7 @@ export default function TicketPage() {
                             onClick={() => toggleFixturePick(f, i as 0 | 1 | 2)}
                             aria-pressed={active}
                             aria-label={`${tag}: odds ${f.odds[i].toFixed(2)}`}
-                            className={`flex w-[56px] flex-col items-center rounded-2xl border-2 px-1 py-1.5 transition sm:w-[66px] ${active ? "border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-[#FFF8EC]" : "border-[var(--border-2)] bg-white text-[var(--text-1)]"}`}
+                            className={`flex w-full min-w-0 flex-col items-center rounded-2xl border-2 px-1 py-1.5 transition ${active ? "border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] text-[#FFF8EC]" : "border-[var(--border-2)] bg-white text-[var(--text-1)]"}`}
                           >
                             <span className={`text-[10px] font-black ${active ? "text-[var(--brand-highlight)]" : "text-[var(--brand-gold-text)]"}`}>{tag}</span>
                             <span className="text-sm font-black tabular-nums">{f.odds[i].toFixed(2)}</span>

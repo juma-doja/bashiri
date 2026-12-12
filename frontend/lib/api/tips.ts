@@ -58,7 +58,6 @@ export async function getTipsByMatch(matchId: number) {
  * Create a new tip (authenticated)
  */
 export async function createTip(data: CreateTipRequest) {
-  console.log('[CreateTip] Sending data:', JSON.stringify(data, null, 2))
   return apiClient<UserTip>(`${BASE_URL}/`, {
     method: 'POST',
     body: JSON.stringify(data),

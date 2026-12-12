@@ -4,8 +4,7 @@
  */
 import { useAuthStore } from "@/stores/auth.store";
 import { useBackendStore } from "@/stores/backend.store";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
+import { API_BASE_URL } from "./config";
 
 interface ApiOptions extends RequestInit {
   skipAuth?: boolean;
@@ -157,7 +156,11 @@ export async function apiClient<T = Record<string, unknown>>(
   // Check if response body is empty before parsing JSON
   const text = await res.text();
   if (!text) return undefined as T;
-  return JSON.parse(text) as Promise<T>;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error(`Invalid JSON response from ${endpoint}`);
+  }
 }
 
 export function trackVisit(visitorKey: string, path: string) {

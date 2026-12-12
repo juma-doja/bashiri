@@ -25,7 +25,6 @@ export default function AdminDerbiesPage() {
     load();
     getTeams().then((data) => setTeams(data as unknown as any[]));
     getMatches().then((data) => {
-      console.log('Matches data:', data);
       setMatches(data as unknown as any[]);
     });
   }, []);

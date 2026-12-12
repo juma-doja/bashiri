@@ -108,7 +108,8 @@ export default function LeagueDetailPage() {
         {activeTab === "standings" && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             {standings.length > 0 ? (
-              <GlassCard texture className="overflow-hidden">
+              <GlassCard texture className="overflow-x-auto">
+                <div className="min-w-[560px]">
                 <div className="grid grid-cols-9 gap-2 px-3 py-2 bg-[var(--surface-1)] text-[10px] font-bold text-[var(--text-3)] uppercase tracking-wider">
                   <div className="col-span-1">#</div>
                   <div className="col-span-3">Team</div>
@@ -138,6 +139,7 @@ export default function LeagueDetailPage() {
                     <div className="col-span-1 text-center text-sm font-bold text-[var(--brand-gold-text)]">{standing.points}</div>
                   </div>
                 ))}
+                </div>
               </GlassCard>
             ) : (
               <div className="text-center py-8 text-[var(--text-3)]">Standings not available</div>

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useAuthStore } from "@/stores/auth.store";
 import type { RoomMessage } from "@/lib/api/matchroom";
+import { API_BASE_URL } from "@/lib/api/config";
 
 interface WSMessage {
   type: "message" | "presence" | "error";
@@ -11,7 +12,7 @@ interface WSMessage {
   detail?: string;
 }
 
-const WS_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api")
+const WS_BASE_URL = API_BASE_URL
   .replace("http://", "ws://")
   .replace("https://", "wss://")
   .replace("/api", "");

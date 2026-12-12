@@ -68,7 +68,18 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
   }, [access, hasHydrated, isUserLoading, pathname, router, user]);
 
   if (!hasHydrated || (access && (isUserLoading || !user))) {
-    return <div className="min-h-dvh bg-background flex items-center justify-center" aria-label="Loading" />;
+    return (
+      <div className="min-h-dvh bg-background pb-24" aria-label="Inapakia">
+        <div className="mx-auto w-full max-w-3xl animate-pulse px-4 pt-8 sm:px-6">
+          <div className="mb-6 h-8 w-40 rounded-xl bg-[var(--surface-2)]" />
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-24 rounded-3xl border border-[var(--border-1)] bg-[var(--surface-1)]" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

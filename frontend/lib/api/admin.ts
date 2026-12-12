@@ -1,7 +1,6 @@
 "use client";
 import { useAdminAuthStore } from "@/stores/admin-auth.store";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api";
+import { API_BASE_URL } from "./config";
 
 let adminRefreshPromise: Promise<string | null> | null = null;
 
@@ -44,14 +43,19 @@ async function adminFetch<T = Record<string, unknown>>(
   _isRetry = false
 ): Promise<T> {
   const token = useAdminAuthStore.getState().access;
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers as Record<string, string>),
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers as Record<string, string>),
+      },
+    });
+  } catch {
+    throw new Error("backend-unreachable");
+  }
 
   if (res.status === 401 && !_isRetry) {
     const newAccess = await refreshAdminAccessToken();

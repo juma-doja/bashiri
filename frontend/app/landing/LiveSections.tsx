@@ -164,12 +164,12 @@ export function LiveArena() {
                     <span className="truncate">{f.league}</span>
                     <span className="shrink-0">{kickoffLabel(f.kickoff)}</span>
                   </div>
-                  <div className="grid grid-cols-[1fr_auto] items-center gap-3">
+                  <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex min-w-0 items-center gap-2"><Crest team={f.home} /><span className="truncate text-sm font-extrabold" style={{ color: INK }}>{short(f.home.name)}</span></div>
                       <div className="flex min-w-0 items-center gap-2"><Crest team={f.away} /><span className="truncate text-sm font-extrabold" style={{ color: INK }}>{short(f.away.name)}</span></div>
                     </div>
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-3 gap-1.5 sm:w-[204px] sm:shrink-0">
                       {(["1", "X", "2"] as const).map((tag, i) => {
                         const active = chosen?.idx === i;
                         return (
@@ -179,7 +179,7 @@ export function LiveArena() {
                             whileTap={{ scale: 0.92 }}
                             onClick={() => toggle(f, i as 0 | 1 | 2)}
                             aria-pressed={!!active}
-                            className="flex w-[58px] flex-col items-center rounded-2xl border-2 px-1 py-1.5 transition sm:w-[66px]"
+                            className="flex w-full min-w-0 flex-col items-center rounded-2xl border-2 px-1 py-1.5 transition"
                             style={active ? { background: INK, borderColor: INK, color: CREAM_TEXT } : { background: "#FFFFFF", borderColor: LINE, color: INK }}
                           >
                             <span className="text-[10px] font-black" style={{ color: active ? AMBER : "#8A4B0B" }}>{tag}</span>
@@ -226,7 +226,7 @@ export function LiveArena() {
                 )}
               </div>
 
-              <div className="mt-4 flex min-h-[260px] flex-col-reverse justify-start gap-2">
+              <div className="mt-4 flex min-h-[260px] flex-col-reverse justify-start gap-2 overflow-x-clip">
                 <AnimatePresence>
                   {picks.length === 0 && (
                     <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -287,7 +287,7 @@ export function LiveArena() {
 
 const SHOTS = [
   { src: "/landing/app-matches.webp", label: "Mechi na odds za soko" },
-  { src: "/landing/app-predict.webp", label: "Bashiri Pick na asilimia" },
+  { src: "/landing/app-prediction.webp", label: "Bashiri Pick na asilimia" },
   { src: "/landing/app-confidence.webp", label: "High Confidence" },
 ];
 

@@ -143,7 +143,7 @@ export function MarketRow({ market, onLockedClick, matchId, isSaved = false, onS
 
             return (
               <div key={opt.key} className="flex items-center gap-3 rounded-lg px-2 py-1.5">
-                <span className="w-20 truncate text-xs font-medium blur-[2px]" aria-hidden="true">
+                <span className="w-16 truncate text-xs font-medium blur-[2px]" aria-hidden="true">
                   {opt.label}
                 </span>
                 <div className="flex-1">
@@ -184,7 +184,7 @@ export function MarketRow({ market, onLockedClick, matchId, isSaved = false, onS
                   #{opt.extra.rank}
                 </motion.span>
               )}
-              <span className="w-20 truncate text-xs font-medium" style={{
+              <span className="w-16 truncate text-xs font-medium" style={{
                 color: isAIPick ? colorForOption : "var(--text-2)",
                 fontWeight: isAIPick ? 600 : 400
               }}>
@@ -199,7 +199,7 @@ export function MarketRow({ market, onLockedClick, matchId, isSaved = false, onS
                 />
               </div>
               <motion.span
-                className={`text-xs font-bold ${prob === null ? "w-20" : "w-10"} text-right`}
+                className={`text-xs font-bold ${prob === null ? "w-16 sm:w-20" : "w-10"} text-right`}
                 style={{ color: colorForOption }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}

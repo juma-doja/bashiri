@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server'
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
+  // Bust caches on every deploy: Vercel exposes the commit SHA at runtime;
+  // fall back to a manual bump for local/dev.
+  const swCacheVersion = `bashiri-${(process.env.VERCEL_GIT_COMMIT_SHA || "dev").slice(0, 12)}`;
+
   const firebaseConfig = {
     apiKey:
       process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
@@ -57,7 +61,7 @@ export async function GET() {
  * ============================================================
  */
 
-const CACHE_VERSION = "bashiri-v8";
+const CACHE_VERSION = "${swCacheVersion}";
 const STATIC_CACHE = \`\${CACHE_VERSION}-static\`;
 const OFFLINE_URL = "/offline.html";
 

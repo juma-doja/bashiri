@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { useAuthStore } from '@/stores/auth.store'
+import { API_BASE_URL } from '@/lib/api/config'
 
 interface WebSocketMessage {
   type: string
@@ -12,7 +13,7 @@ type MessageHandler = (message: WebSocketMessage) => void
 
 // Sockets live on the Django/ASGI backend, not on the Next.js host
 // (localhost:8000 in dev, the Railway API in production).
-const WS_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api')
+const WS_BASE_URL = API_BASE_URL
   .replace('http://', 'ws://')
   .replace('https://', 'wss://')
   .replace(/\/api\/?$/, '')
@@ -37,7 +38,6 @@ export function useWebSocket(url: string) {
       ws.current = new WebSocket(wsUrl)
 
       ws.current.onopen = () => {
-        console.log('WebSocket connected')
         setIsConnected(true)
         setError(null)
       }
@@ -59,7 +59,6 @@ export function useWebSocket(url: string) {
       }
 
       ws.current.onclose = () => {
-        console.log('WebSocket disconnected')
         setIsConnected(false)
       }
 
