@@ -57,28 +57,33 @@ export default function BashiriPickAnalyticsPage() {
     }
   };
 
-  const getAccuracyColor = (accuracy: number) => {
+  const getAccuracyColor = (accuracy: number | null) => {
+    if (accuracy === null) return "var(--text-3)";
     if (accuracy >= 70) return "var(--status-success)";
     if (accuracy >= 50) return "var(--status-warning)";
     return "var(--status-danger)";
   };
 
   const formatMarketLabel = (market: string) => {
+    const normalized = market.trim().toUpperCase();
     const labels: Record<string, string> = {
-      "1x2": "1X2",
-      btts: "BTTS",
-      over_under: "O/U 2.5",
-      over_under_15: "O/U 1.5",
-      double_chance: "Double Chance",
-      home_goals: "Home Goals",
-      away_goals: "Away Goals",
+      "1X2": "1X2",
+      BTTS: "BTTS",
+      OVER_UNDER_0_5: "Goals · Over/Under 0.5",
+      OVER_UNDER_1_5: "Goals · Over/Under 1.5",
+      OVER_UNDER_2_5: "Goals · Over/Under 2.5",
+      DOUBLE_CHANCE: "Double Chance",
+      HOME_GOALS_OVER_0_5: "Home goals · Over 0.5",
+      HOME_GOALS_OVER_1_5: "Home goals · Over 1.5",
+      AWAY_GOALS_OVER_0_5: "Away goals · Over 0.5",
+      AWAY_GOALS_OVER_1_5: "Away goals · Over 1.5",
     };
-    if (labels[market]) return labels[market];
-    return market
+    if (labels[normalized]) return labels[normalized];
+    return normalized.toLowerCase()
       .split("_")
       .map((part) => (/^\d+$/.test(part) ? part : part.charAt(0).toUpperCase() + part.slice(1)))
       .join(" ")
-      .replace(/(Over|Under) (\d+) (\d+)/, "$1 $2.$3");
+      .replace(/(Over|Under) (\d+) (\d+)/i, (_match, direction: string, whole: string, fraction: string) => `${direction} ${whole}.${fraction}`);
   };
 
   if (loading) {
@@ -134,8 +139,8 @@ export default function BashiriPickAnalyticsPage() {
   const summaryCards = [
     {
       label: "Accuracy",
-      value: `${analytics.summary.accuracy}%`,
-      detail: `${analytics.summary.won}/${analytics.summary.settled_picks} picks`,
+      value: analytics.summary.accuracy === null ? "—" : `${analytics.summary.accuracy}%`,
+      detail: analytics.summary.accuracy === null ? "No settled decisions" : `${analytics.summary.won}/${analytics.summary.decision_picks} decisions`,
       tint: accuracyColor,
       icon: BarChart3,
     },
@@ -165,10 +170,19 @@ export default function BashiriPickAnalyticsPage() {
   const fieldClass =
     "w-full rounded-2xl border border-[var(--border-1)] bg-[var(--surface-1)] px-3 py-2.5 text-sm text-[var(--text-1)] placeholder:text-[var(--text-3)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--surface-1)]";
 
-  const marketMastery = analytics.market_breakdown.map((market) => ({
-    market: formatMarketLabel(market.market),
-    accuracy: market.total > 0 ? market.accuracy : null,
-    predictions: market.total,
+  const marketMasteryByLabel = new Map<string, { total: number; won: number }>();
+  for (const market of analytics.market_breakdown) {
+    const label = formatMarketLabel(market.market);
+    const current = marketMasteryByLabel.get(label) || { total: 0, won: 0 };
+    current.total += market.total;
+    current.won += market.won;
+    marketMasteryByLabel.set(label, current);
+  }
+  const marketMastery = Array.from(marketMasteryByLabel, ([market, stats]) => ({
+    key: market.toLocaleLowerCase(),
+    market,
+    accuracy: stats.total > 0 ? Math.round((stats.won / stats.total) * 1000) / 10 : null,
+    predictions: stats.total,
   }));
 
   return (
@@ -227,6 +241,10 @@ export default function BashiriPickAnalyticsPage() {
               </select>
             </div>
           </div>
+          <p className="mt-3 text-xs leading-5 text-[var(--text-2)]">
+            Accuracy = wins ÷ (wins + losses). Void, push na picks ambazo bado hazijatulia hazijumuishwi.
+            {" "}Maamuzi: {analytics.summary.decision_picks}; void: {analytics.summary.void}; push: {analytics.summary.push}; pending: {analytics.summary.total_picks - analytics.summary.settled_picks}.
+          </p>
         </section>
 
         <section className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -259,7 +277,9 @@ export default function BashiriPickAnalyticsPage() {
               <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">3D visualization</span>
             </div>
             <div className="flex justify-center">
-              <AccuracySphere accuracy={analytics.summary.accuracy} size={220} />
+              {analytics.summary.accuracy === null ? (
+                <p className="py-20 text-sm text-[var(--text-2)]">Hakuna matokeo yaliyotulia kwenye kipindi hiki.</p>
+              ) : <AccuracySphere accuracy={analytics.summary.accuracy} size={220} />}
             </div>
           </article>
 
@@ -300,9 +320,9 @@ export default function BashiriPickAnalyticsPage() {
                     }}
                     labelStyle={{ color: "var(--text-1)" }}
                     itemStyle={{ color: "var(--brand-blue-strong)" }}
-                    formatter={(value) => [`${Number(value ?? 0)}%`, "Accuracy"]}
+                    formatter={(value) => [value == null ? "Hakuna maamuzi" : `${Number(value)}%`, "Accuracy"]}
                   />
-                  <Line type="monotone" dataKey="accuracy" stroke="var(--brand-blue-strong)" strokeWidth={3} dot={{ fill: "var(--brand-blue-strong)", r: 3 }} />
+                  <Line type="monotone" dataKey="accuracy" stroke="var(--brand-blue-strong)" strokeWidth={3} dot={{ fill: "var(--brand-blue-strong)", r: 3 }} connectNulls={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -338,11 +358,11 @@ export default function BashiriPickAnalyticsPage() {
               <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Market Breakdown</h2>
             </div>
             <div className="space-y-3">
-              {analytics.market_breakdown.slice(0, 5).map((market) => (
-                <div key={market.market} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
+              {analytics.market_breakdown.slice(0, 5).map((market, index) => (
+                <div key={`${market.market}-${index}`} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
-                    <p className="text-xs font-bold text-[var(--text-1)]">{market.market}</p>
-                    <p className="text-[10px] text-[var(--text-3)]">{market.won}/{market.total} picks</p>
+                    <p className="text-xs font-bold text-[var(--text-1)]">{formatMarketLabel(market.market)}</p>
+                    <p className="text-[10px] text-[var(--text-3)]">{market.won}/{market.total} decisions</p>
                   </div>
                   <p className="text-sm font-black" style={{ color: getAccuracyColor(market.accuracy) }}>{market.accuracy}%</p>
                 </div>
@@ -360,7 +380,7 @@ export default function BashiriPickAnalyticsPage() {
                 <div key={league.league} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{league.league}</p>
-                    <p className="text-[10px] text-[var(--text-3)]">{league.won}/{league.total} picks</p>
+                    <p className="text-[10px] text-[var(--text-3)]">{league.won}/{league.total} decisions</p>
                   </div>
                   <p className="text-sm font-black" style={{ color: getAccuracyColor(league.accuracy) }}>{league.accuracy}%</p>
                 </div>
@@ -378,9 +398,9 @@ export default function BashiriPickAnalyticsPage() {
                 <div key={conf.label} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{conf.label}</p>
-                    <p className="text-[10px] text-[var(--text-3)]">{conf.won}/{conf.total} picks</p>
+                    <p className="text-[10px] text-[var(--text-3)]">{conf.total} decisions</p>
                   </div>
-                  <p className="text-sm font-black" style={{ color: getAccuracyColor(conf.accuracy) }}>{conf.accuracy}%</p>
+                  <p className="text-sm font-black" style={{ color: getAccuracyColor(conf.accuracy) }}>{conf.accuracy === null ? "—" : `${conf.accuracy}%`}</p>
                 </div>
               ))}
             </div>

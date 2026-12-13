@@ -51,10 +51,11 @@ export function getFinishedMatches(limit = 20, offset = 0, league?: string, team
   if (date) params.append("date", date);
   return apiClient<{ count: number; results: Match[] }>(`/predictions/finished/?${params}`, { skipAuth: true });
 }
-export function searchMatches(q: string, date?: string, league?: string) {
+export function searchMatches(q: string, date?: string, league?: string, status?: "fixtures" | "live" | "finished") {
   const params = new URLSearchParams({ q });
   if (date) params.append("date", date);
   if (league) params.append("league", league);
+  if (status) params.append("status", status);
   return apiClient<{ results: Match[] }>(`/predictions/search/?${params}`, { skipAuth: true });
 }
 
@@ -483,11 +484,12 @@ export function getLeagueDetail(leagueCode: string) {
 export interface BashiriPickAnalyticsSummary {
   total_picks: number;
   settled_picks: number;
+  decision_picks: number;
   won: number;
   lost: number;
   push: number;
   void: number;
-  accuracy: number;
+  accuracy: number | null;
   current_streak: number;
   best_streak: number;
   date_range: {
@@ -523,12 +525,12 @@ export interface ConfidenceBreakdown {
   total: number;
   won: number;
   lost: number;
-  accuracy: number;
+  accuracy: number | null;
 }
 
 export interface DailyTrend {
   date: string;
-  accuracy: number;
+  accuracy: number | null;
   total: number;
   won: number;
   lost: number;
@@ -583,10 +585,11 @@ export function getBashiriPickAnalytics(params?: {
 export interface HighConfidenceAnalyticsSummary {
   total_picks: number;
   settled_picks: number;
+  decision_picks: number;
   won: number;
   lost: number;
   void: number;
-  accuracy: number;
+  accuracy: number | null;
   current_streak: number;
   best_streak: number;
   date_range: {
@@ -614,12 +617,12 @@ export interface HighConfidenceConfidenceBreakdown {
   total: number;
   won: number;
   lost: number;
-  accuracy: number;
+  accuracy: number | null;
 }
 
 export interface HighConfidenceDailyTrend {
   date: string;
-  accuracy: number;
+  accuracy: number | null;
   total: number;
   won: number;
   lost: number;

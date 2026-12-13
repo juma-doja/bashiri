@@ -3,7 +3,7 @@ predictions/views.py
 """
 import datetime
 import math
-from django.db.models import Count, F, Q, Sum, Max
+from django.db.models import Case, Count, F, IntegerField, Q, Sum, Value, When, Max
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -89,7 +89,7 @@ class FixturesView(APIView):
                 start_of_day = timezone.make_aware(datetime.combine(target_date, datetime.min.time()))
                 end_of_day = timezone.make_aware(datetime.combine(target_date, datetime.max.time()))
                 
-                cache_key = f"fixtures_upcoming_list_{date_str}_{offset}_{limit}"
+                cache_key = f"fixtures_upcoming_list_{date_str}_{league_filter or 'all'}_{offset}_{limit}"
                 cached_data = cache.get(cache_key)
                 
                 if cached_data is not None:
@@ -100,11 +100,17 @@ class FixturesView(APIView):
                         status="SCHEDULED",
                         kickoff_at__gt=timezone.now(),
                         kickoff_at__gte=start_of_day,
-                        kickoff_at__lte=end_of_day
+                        kickoff_at__lte=end_of_day,
                     )
                     .select_related("league", "home_team", "away_team")
-                    .order_by("kickoff_at")[offset:offset + limit]
+                    .order_by("kickoff_at")
                 )
+                if league_filter:
+                    matches = matches.filter(
+                        Q(league__code__iexact=league_filter)
+                        | Q(league__poisson_key__iexact=league_filter)
+                    )
+                matches = matches[offset:offset + limit]
                 data = MatchListSerializer(matches, many=True).data
                 cache.set(cache_key, data, timeout=300)  # 5 minutes cache for specific date
                 
@@ -146,12 +152,16 @@ class FixturesView(APIView):
         # Build query with optional league filter
         query = Match.objects.filter(
             status="SCHEDULED",
+            kickoff_at__gt=now,
             kickoff_at__gte=start_date,
             kickoff_at__lte=end_date
         )
         
         if league_filter:
-            query = query.filter(league__poisson_key=league_filter)
+            query = query.filter(
+                Q(league__code__iexact=league_filter)
+                | Q(league__poisson_key__iexact=league_filter)
+            )
         
         matches = (
             query
@@ -227,7 +237,10 @@ class FinishedMatchesView(APIView):
 
         # Filter by league if provided
         if league_code:
-            matches = matches.filter(league__code=league_code)
+            matches = matches.filter(
+                Q(league__code__iexact=league_code)
+                | Q(league__poisson_key__iexact=league_code)
+            )
 
         # Filter by team if provided
         if team_name:
@@ -316,6 +329,38 @@ class MatchDashboardView(APIView):
         return Response(dashboard)
 
 
+def _rank_match_search_queryset(queryset, query):
+    """Put exact and prefix team-name matches ahead of partial-name matches."""
+    return queryset.annotate(
+        search_rank=Case(
+            When(home_team__name__iexact=query, then=Value(0)),
+            When(away_team__name__iexact=query, then=Value(0)),
+            When(home_team__name__istartswith=query, then=Value(1)),
+            When(away_team__name__istartswith=query, then=Value(1)),
+            default=Value(2),
+            output_field=IntegerField(),
+        )
+    )
+
+
+def _rank_matches_by_status(queryset, now, limit):
+    """Return live first, nearest scheduled next, then the latest finished games."""
+    results = list(queryset.filter(status="LIVE").order_by("search_rank", "kickoff_at")[:limit])
+    remaining = limit - len(results)
+    if remaining:
+        upcoming = list(
+            queryset.filter(status="SCHEDULED", kickoff_at__gt=now)
+            .order_by("search_rank", "kickoff_at")[:remaining]
+        )
+        results.extend(upcoming)
+        remaining -= len(upcoming)
+    if remaining:
+        results.extend(
+            queryset.filter(status="FINISHED").order_by("search_rank", "-kickoff_at")[:remaining]
+        )
+    return results
+
+
 class SearchView(APIView):
     """GET /search/?q=...&date=YYYY-MM-DD — tafuta mechi kwa jina la timu, optionally by date."""
     permission_classes = [AllowAny]
@@ -329,10 +374,18 @@ class SearchView(APIView):
 
         date_str = request.query_params.get("date", None)
         league_code = request.query_params.get("league", None)
+        status_scope = request.query_params.get("status", "all")
+        status_filters = {
+            "fixtures": "SCHEDULED",
+            "live": "LIVE",
+            "finished": "FINISHED",
+        }
+        if status_scope not in {"all", *status_filters}:
+            return Response({"detail": "status must be fixtures, live, finished, or all."}, status=400)
 
-        matches = Match.objects.filter(
+        matches = _rank_match_search_queryset(Match.objects.filter(
             Q(home_team__name__icontains=query) | Q(away_team__name__icontains=query)
-        ).select_related("league", "home_team", "away_team")
+        ).select_related("league", "home_team", "away_team"), query)
 
         # Filter by date if provided
         if date_str:
@@ -346,9 +399,20 @@ class SearchView(APIView):
 
         # Filter by league if provided
         if league_code:
-            matches = matches.filter(league__code=league_code)
+            matches = matches.filter(
+                Q(league__code__iexact=league_code)
+                | Q(league__poisson_key__iexact=league_code)
+            )
 
-        matches = matches.order_by("-kickoff_at")[:20]
+        now = timezone.now()
+        if status_scope == "fixtures":
+            matches = matches.filter(status="SCHEDULED", kickoff_at__gt=now).order_by("search_rank", "kickoff_at")[:20]
+        elif status_scope == "live":
+            matches = matches.filter(status="LIVE").order_by("search_rank", "kickoff_at")[:20]
+        elif status_scope == "finished":
+            matches = matches.filter(status="FINISHED").order_by("search_rank", "-kickoff_at")[:20]
+        else:
+            matches = _rank_matches_by_status(matches, now, 20)
 
         return Response({"results": MatchListSerializer(matches, many=True).data})
 
@@ -1052,13 +1116,28 @@ class CommandSearchView(APIView):
         if len(query) < 2:
             return Response({"matches": [], "teams": [], "leagues": []})
 
-        matches = (
+        match_queryset = _rank_match_search_queryset(
             Match.objects.filter(Q(home_team__name__icontains=query) | Q(away_team__name__icontains=query))
-            .select_related("league", "home_team", "away_team")
-            .order_by("-kickoff_at")[:5]
+            .select_related("league", "home_team", "away_team"),
+            query,
         )
-        teams = Team.objects.filter(name__icontains=query).select_related("league")[:5]
-        leagues = League.objects.filter(name__icontains=query, is_active=True)[:3]
+        matches = _rank_matches_by_status(match_queryset, timezone.now(), 5)
+        teams = Team.objects.filter(name__icontains=query).select_related("league").annotate(
+            search_rank=Case(
+                When(name__iexact=query, then=Value(0)),
+                When(name__istartswith=query, then=Value(1)),
+                default=Value(2),
+                output_field=IntegerField(),
+            )
+        ).order_by("search_rank", "name")[:5]
+        leagues = League.objects.filter(name__icontains=query, is_active=True).annotate(
+            search_rank=Case(
+                When(name__iexact=query, then=Value(0)),
+                When(name__istartswith=query, then=Value(1)),
+                default=Value(2),
+                output_field=IntegerField(),
+            )
+        ).order_by("search_rank", "name")[:3]
 
         return Response({
             "matches": MatchListSerializer(matches, many=True).data,
@@ -1408,13 +1487,13 @@ class BashiriPickAnalyticsView(APIView):
         end_date = None
 
         if range_filter == "last_7_days":
-            start_date = today - timedelta(days=7)
+            start_date = today - timedelta(days=6)
             end_date = today
         elif range_filter == "last_30_days":
-            start_date = today - timedelta(days=30)
+            start_date = today - timedelta(days=29)
             end_date = today
         elif range_filter == "last_90_days":
-            start_date = today - timedelta(days=90)
+            start_date = today - timedelta(days=89)
             end_date = today
         elif range_filter == "custom":
             if not start_date_str or not end_date_str:
@@ -1521,7 +1600,7 @@ class BashiriPickAnalyticsView(APIView):
         decision_snapshots = all_snapshots.filter(status__in=['WON', 'LOST'])
         
         decisions = won_snapshots + lost_snapshots
-        accuracy = round((won_snapshots / decisions * 100), 1) if decisions > 0 else 0.0
+        accuracy = round((won_snapshots / decisions * 100), 1) if decisions > 0 else None
 
         # Calculate current/best streak in deterministic match order.
         current_streak = 0
@@ -1537,7 +1616,7 @@ class BashiriPickAnalyticsView(APIView):
 
         # Market breakdown
         market_breakdown = []
-        market_stats = decision_snapshots.values('market_key').annotate(
+        market_stats = decision_snapshots.order_by().values('market_key').annotate(
             total=Count('pk'),
             won=Count('pk', filter=Q(status='WON')),
             lost=Count('pk', filter=Q(status='LOST')),
@@ -1558,7 +1637,7 @@ class BashiriPickAnalyticsView(APIView):
 
         # League breakdown
         league_breakdown = []
-        league_stats = decision_snapshots.values('match__league__name').annotate(
+        league_stats = decision_snapshots.order_by().values('match__league__name').annotate(
             total=Count('pk'),
             won=Count('pk', filter=Q(status='WON')),
             lost=Count('pk', filter=Q(status='LOST')),
@@ -1604,11 +1683,11 @@ class BashiriPickAnalyticsView(APIView):
                 'total': values['total'],
                 'won': values['won'],
                 'lost': values['lost'],
-                'accuracy': round(values['won'] / decisions_in_bin * 100, 1) if decisions_in_bin else 0.0,
+                'accuracy': round(values['won'] / decisions_in_bin * 100, 1) if decisions_in_bin else None,
             })
 
         # Aggregate daily decisions in one query, then fill missing dates in Python.
-        trend_rows = decision_snapshots.annotate(day=TruncDate('created_at')).values('day').annotate(
+        trend_rows = decision_snapshots.order_by().annotate(day=TruncDate('created_at')).values('day').annotate(
             total=Count('pk'),
             won=Count('pk', filter=Q(status='WON')),
             lost=Count('pk', filter=Q(status='LOST')),
@@ -1622,7 +1701,7 @@ class BashiriPickAnalyticsView(APIView):
             day_won = day_row.get('won', 0)
             day_lost = day_row.get('lost', 0)
             day_decisions = day_won + day_lost
-            day_accuracy = round((day_won / day_decisions * 100), 1) if day_decisions > 0 else 0.0
+            day_accuracy = round((day_won / day_decisions * 100), 1) if day_decisions > 0 else None
             
             daily_trend.append({
                 'date': current_date.isoformat(),
@@ -1659,6 +1738,7 @@ class BashiriPickAnalyticsView(APIView):
             'summary': {
                 'total_picks': total_snapshots,
                 'settled_picks': total_settled,
+                'decision_picks': decisions,
                 'won': won_snapshots,
                 'lost': lost_snapshots,
                 'push': push_snapshots,
@@ -1713,13 +1793,13 @@ class HighConfidenceAnalyticsView(APIView):
         end_date = None
 
         if range_filter == "last_7_days":
-            start_date = today - timedelta(days=7)
+            start_date = today - timedelta(days=6)
             end_date = today
         elif range_filter == "last_30_days":
-            start_date = today - timedelta(days=30)
+            start_date = today - timedelta(days=29)
             end_date = today
         elif range_filter == "last_90_days":
-            start_date = today - timedelta(days=90)
+            start_date = today - timedelta(days=89)
             end_date = today
         elif range_filter == "custom":
             if not start_date_str or not end_date_str:
@@ -1821,7 +1901,7 @@ class HighConfidenceAnalyticsView(APIView):
         settled_snapshots = all_snapshots.filter(status__in=['WON', 'LOST'])
 
         decisions = won_snapshots + lost_snapshots
-        accuracy = round((won_snapshots / decisions * 100), 1) if decisions > 0 else 0.0
+        accuracy = round((won_snapshots / decisions * 100), 1) if decisions > 0 else None
 
         # Streaks follow kickoff order; current streak is the final run,
         # separate from the best run inside this date window.
@@ -1838,7 +1918,7 @@ class HighConfidenceAnalyticsView(APIView):
 
         # League breakdown
         league_breakdown = []
-        league_stats = settled_snapshots.values('match__league__name').annotate(
+        league_stats = settled_snapshots.order_by().values('match__league__name').annotate(
             total=Count('pk'),
             won=Count('pk', filter=Q(status='WON')),
             lost=Count('pk', filter=Q(status='LOST')),
@@ -1884,11 +1964,11 @@ class HighConfidenceAnalyticsView(APIView):
                 'total': values['total'],
                 'won': values['won'],
                 'lost': values['lost'],
-                'accuracy': round(values['won'] / decisions_in_bin * 100, 1) if decisions_in_bin else 0.0,
+                'accuracy': round(values['won'] / decisions_in_bin * 100, 1) if decisions_in_bin else None,
             })
 
         # Daily decisions are aggregated in one query, then missing dates are filled in Python.
-        trend_rows = settled_snapshots.annotate(day=TruncDate('created_at')).values('day').annotate(
+        trend_rows = settled_snapshots.order_by().annotate(day=TruncDate('created_at')).values('day').annotate(
             total=Count('pk'),
             won=Count('pk', filter=Q(status='WON')),
             lost=Count('pk', filter=Q(status='LOST')),
@@ -1902,7 +1982,7 @@ class HighConfidenceAnalyticsView(APIView):
             day_won = day_row.get('won', 0)
             day_lost = day_row.get('lost', 0)
             day_decisions = day_won + day_lost
-            day_accuracy = round((day_won / day_decisions * 100), 1) if day_decisions > 0 else 0.0
+            day_accuracy = round((day_won / day_decisions * 100), 1) if day_decisions > 0 else None
 
             daily_trend.append({
                 'date': current_date.isoformat(),
@@ -1936,6 +2016,7 @@ class HighConfidenceAnalyticsView(APIView):
             'summary': {
                 'total_picks': total_snapshots,
                 'settled_picks': total_settled,
+                'decision_picks': decisions,
                 'won': won_snapshots,
                 'lost': lost_snapshots,
                 'void': void_snapshots,

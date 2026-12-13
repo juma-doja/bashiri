@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { ChevronDown, ListMusic, Music2, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
+import { DraggableFloatingActions } from "@/components/navigation/DraggableFloatingActions";
 import { getMyMusicTracks, MusicTrack } from "@/lib/api/music";
 
 export type Track = {
@@ -76,29 +77,41 @@ function GlobalMiniPlayer() {
 
   if (!isVisible) {
     return (
-      <button
-        onClick={() => setIsVisible(true)}
-        aria-label="Onyesha music player"
-        className="fixed bottom-20 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border-2 border-[var(--brand-highlight)] bg-[var(--brand-orange)] text-[var(--brand-on-primary)] transition hover:scale-110 sm:bottom-5 sm:right-5"
-        style={{ boxShadow: "0 0 20px color-mix(in srgb, var(--brand-blue) 30%, transparent)" }}
+      <DraggableFloatingActions
+        storageKey="bashiri:music-player-position:v1"
+        defaultCorner="right"
+        ariaLabel="Music player inayohamishika. Buruta kuisogeza; tumia mishale au Home kwa keyboard."
       >
-        <Music2 size={16} className={isPlaying ? "animate-pulse" : ""} />
-        {isPlaying && <span className="absolute inset-0 rounded-full border border-[var(--brand-orange)]" />}
-      </button>
+        <button
+          onClick={() => setIsVisible(true)}
+          aria-label="Onyesha music player"
+          className="relative flex h-10 w-10 items-center justify-center rounded-full border-2 border-[var(--brand-highlight)] bg-[var(--brand-orange)] text-[var(--brand-on-primary)] transition hover:scale-110"
+          style={{ boxShadow: "0 0 20px color-mix(in srgb, var(--brand-blue) 30%, transparent)" }}
+        >
+          <Music2 size={16} className={isPlaying ? "animate-pulse" : ""} />
+          {isPlaying && <span className="absolute inset-0 rounded-full border border-[var(--brand-orange)]" />}
+        </button>
+      </DraggableFloatingActions>
     );
   }
 
   return (
-    <div
-      className="fixed bottom-[5.75rem] left-3 right-3 z-40 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-3 shadow-[var(--shadow-surface)] sm:bottom-5 sm:left-auto sm:right-5 sm:w-[min(27rem,calc(100vw-2rem))] sm:p-4"
+    <DraggableFloatingActions
+      storageKey="bashiri:music-player-position:v1"
+      defaultCorner="right"
+      ariaLabel="Music player inayohamishika. Buruta sehemu ya jina la wimbo; tumia mishale au Home kwa keyboard."
+      dragHandleSelector=".music-player-drag-handle"
     >
+    <div className="w-[min(27rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[var(--border-gold)] bg-[var(--surface-1)] p-3 shadow-[var(--shadow-surface)] sm:p-4">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-blue)]">
-          <Music2 size={18} className="text-[var(--brand-on-primary)]" />
-        </div>
-        <button onClick={() => setExpanded((value) => !value)} className="min-h-10 min-w-0 flex-1 text-left" aria-label="Fungua music controls">
-          <p className="truncate text-xs font-extrabold text-[var(--text-1)]">{currentTrack.title}</p>
-          <p className="truncate text-[10px] text-[var(--text-3)]">{currentTrack.artist}</p>
+        <button onClick={() => setExpanded((value) => !value)} className="music-player-drag-handle flex min-h-10 min-w-0 flex-1 touch-none cursor-grab items-center gap-3 text-left active:cursor-grabbing" aria-label="Fungua controls au buruta music player">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-blue)]">
+            <Music2 size={18} className="text-[var(--brand-on-primary)]" />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-xs font-extrabold text-[var(--text-1)]">{currentTrack.title}</span>
+            <span className="block truncate text-[10px] text-[var(--text-3)]">{currentTrack.artist}</span>
+          </span>
         </button>
         <button onClick={() => stepTrack(-1)} aria-label="Wimbo uliopita" className="flex min-h-10 min-w-10 items-center justify-center text-[var(--text-2)] hover:text-[var(--brand-orange-strong)]"><SkipBack size={16} fill="currentColor" /></button>
         <button onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-orange)] text-[var(--brand-on-primary)]">
@@ -120,6 +133,7 @@ function GlobalMiniPlayer() {
         </div>
       )}
     </div>
+    </DraggableFloatingActions>
   );
 }
 

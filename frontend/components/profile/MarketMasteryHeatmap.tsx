@@ -8,6 +8,7 @@
 import { motion } from 'framer-motion';
 
 interface MarketData {
+  key: string;
   market: string;
   accuracy: number | null;
   predictions: number;
@@ -41,7 +42,7 @@ export const MarketMasteryHeatmap: React.FC<MarketMasteryHeatmapProps> = ({ data
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {data.map((item, index) => (
           <motion.div
-            key={item.market}
+            key={item.key}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: index * 0.1 }}
@@ -57,7 +58,9 @@ export const MarketMasteryHeatmap: React.FC<MarketMasteryHeatmapProps> = ({ data
               <div className="relative z-10">
                 <p className={`mb-1 break-words text-[11px] font-bold sm:text-xs ${item.accuracy === null ? 'text-[var(--text-2)]' : getTextColor(item.accuracy)}`}>{item.market}</p>
                 <p className={`text-xl font-black sm:text-2xl ${item.accuracy === null ? 'text-[var(--text-3)]' : getTextColor(item.accuracy)}`}>{item.accuracy === null ? "—" : `${item.accuracy.toFixed(1)}%`}</p>
-                <p className={`text-[10px] mt-1 opacity-90 ${item.accuracy === null ? "text-[var(--text-3)]" : getTextColor(item.accuracy)}`}>{item.predictions} picks</p>
+                <p className={`text-[10px] mt-1 opacity-90 ${item.accuracy === null ? "text-[var(--text-3)]" : getTextColor(item.accuracy)}`}>
+                  {item.predictions} {item.predictions === 1 ? "pick" : "picks"}
+                </p>
               </div>
               
               {/* Glow effect on hover */}

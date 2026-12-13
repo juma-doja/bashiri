@@ -63,19 +63,20 @@ export default function MatchesPage() {
 
     const hydrationTimeout = window.setTimeout(() => {
       const savedTab = localStorage.getItem('matches_tab');
-      if (savedTab) setTab(savedTab as "fixtures" | "live" | "finished");
+      if (!searchParams.has("tab") && savedTab && ["fixtures", "live", "finished"].includes(savedTab)) {
+        setTab(savedTab as "fixtures" | "live" | "finished");
+      }
 
-      const savedQuery = localStorage.getItem('matches_query');
-      if (savedQuery) setQuery(savedQuery);
+      localStorage.removeItem('matches_query');
 
       const savedDate = localStorage.getItem('matches_date');
-      if (savedDate) setSelectedDate(new Date(savedDate));
+      if (!searchParams.has("date") && savedDate) setSelectedDate(new Date(savedDate));
 
       const savedUseDate = localStorage.getItem('matches_useDate');
-      if (savedUseDate) setUseDateInSearch(savedUseDate === 'true');
+      if (!searchParams.has("useDate") && savedUseDate) setUseDateInSearch(savedUseDate === 'true');
 
       const savedLeague = localStorage.getItem('matches_league');
-      if (savedLeague) setSelectedLeague(savedLeague);
+      if (!searchParams.has("league") && savedLeague) setSelectedLeague(savedLeague);
 
       const savedRecentSearches = localStorage.getItem('matches_recent_searches');
       if (savedRecentSearches) {
@@ -88,7 +89,7 @@ export default function MatchesPage() {
     }, 0);
 
     return () => window.clearTimeout(hydrationTimeout);
-  }, []);
+  }, [searchParams]);
 
   // Intelligent search handler
   useEffect(() => {
@@ -181,6 +182,11 @@ export default function MatchesPage() {
     updateURLParams({ league: newLeague || null });
   };
 
+  const updateUseDateInSearch = (enabled: boolean) => {
+    setUseDateInSearch(enabled);
+    updateURLParams({ useDate: enabled ? "true" : null });
+  };
+
   const leagueOptions = [
     { value: "", label: "All Leagues" },
     ...leagues.map((league) => ({ value: league.code, label: league.name })),
@@ -194,13 +200,12 @@ export default function MatchesPage() {
     try {
       if (query.trim().length >= 2) {
         const dateStr = useDateInSearch ? format(selectedDate, 'yyyy-MM-dd') : undefined;
-        const data = await searchMatches(query.trim(), dateStr, selectedLeague || undefined);
+        const data = await searchMatches(query.trim(), dateStr, selectedLeague || undefined, tab);
         setMatches(data.results);
       } else if (tab === "fixtures") {
         const dateStr = format(selectedDate, 'yyyy-MM-dd');
-        const data = await getFixtures(dateStr);
-        const filtered = selectedLeague ? data.filter(m => m.league.code === selectedLeague) : data;
-        setMatches(filtered);
+        const data = await getFixtures(dateStr, undefined, 0, 100, selectedLeague || undefined);
+        setMatches(data);
       } else if (tab === "live") {
         const data = await getLiveMatches();
         const filtered = selectedLeague ? data.filter(m => m.league.code === selectedLeague) : data;
@@ -238,14 +243,6 @@ export default function MatchesPage() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('matches_query', query);
-    }
-  }, [query]);
-
-
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
       localStorage.setItem('matches_useDate', useDateInSearch.toString());
     }
   }, [useDateInSearch]);
@@ -267,15 +264,15 @@ export default function MatchesPage() {
       try {
         if (query.trim().length >= 2) {
           const dateStr = useDateInSearch ? format(selectedDate, 'yyyy-MM-dd') : undefined;
-          const data = await searchMatches(query.trim(), dateStr, selectedLeague || undefined);
+          const data = await searchMatches(query.trim(), dateStr, selectedLeague || undefined, tab);
           if (!cancelled) setMatches(data.results);
           return;
         }
 
         if (tab === "fixtures") {
           const dateStr = format(selectedDate, 'yyyy-MM-dd');
-          const data = await getFixtures(dateStr);
-          if (!cancelled) setMatches(selectedLeague ? data.filter(m => m.league.code === selectedLeague) : data);
+          const data = await getFixtures(dateStr, undefined, 0, 100, selectedLeague || undefined);
+          if (!cancelled) setMatches(data);
         } else if (tab === "live") {
           const data = await getLiveMatches();
           if (!cancelled) setMatches(selectedLeague ? data.filter(m => m.league.code === selectedLeague) : data);
@@ -311,9 +308,8 @@ export default function MatchesPage() {
       try {
         if (tab === "fixtures") {
           const dateStr = format(selectedDate, 'yyyy-MM-dd');
-          const data = await getFixtures(dateStr);
-          const filtered = selectedLeague ? data.filter(m => m.league.code === selectedLeague) : data;
-          setMatches(filtered);
+          const data = await getFixtures(dateStr, undefined, 0, 100, selectedLeague || undefined);
+          setMatches(data);
         } else if (tab === "live") {
           const data = await getLiveMatches();
           const filtered = selectedLeague ? data.filter(m => m.league.code === selectedLeague) : data;
@@ -577,7 +573,10 @@ export default function MatchesPage() {
                                     <span className="block truncate text-sm font-medium text-[var(--text-1)]">
                                       {match.home_team.name} vs {match.away_team.name}
                                     </span>
-                                    <span className="block truncate text-xs text-[var(--text-3)]">{match.league.name}</span>
+                                    <span className="block truncate text-xs text-[var(--text-3)]">
+                                      {match.league.name} · {formatMatchDate(match.kickoff_at)}
+                                      {match.status === "LIVE" ? " · LIVE" : match.status === "FINISHED" ? " · FT" : " · Inakuja"}
+                                    </span>
                                   </span>
                                 </button>
                               ))}
@@ -595,6 +594,21 @@ export default function MatchesPage() {
               )}
             </AnimatePresence>
           </div>
+
+          {query.trim().length >= 2 && tab !== "live" && (
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={useDateInSearch}
+                onClick={() => updateUseDateInSearch(!useDateInSearch)}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${useDateInSearch ? "border-[var(--brand-orange)] bg-[var(--brand-orange-soft)] text-[var(--text-1)]" : "border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)] hover:border-[var(--border-gold)]"}`}
+              >
+                <Calendar size={14} />
+                {useDateInSearch ? `Tarehe: ${format(selectedDate, "d MMM yyyy")}` : "Tarehe zote"}
+              </button>
+              <span className="text-xs text-[var(--text-3)]">{tab === "fixtures" ? "Mechi zijazo, za karibu kwanza" : "Matokeo mapya kwanza"}</span>
+            </div>
+          )}
 
           <div className="matches-filters">
             {(tab === "fixtures" || tab === "finished") && (
@@ -648,7 +662,11 @@ export default function MatchesPage() {
                 <Calendar size={24} className="mx-auto text-[var(--brand-orange-strong)]" aria-hidden="true" />
                 <strong className="mt-3 text-sm">
                   {query.trim().length >= 2
-                    ? "Hakuna mechi zinazolingana na utafutaji wako."
+                    ? tab === "fixtures"
+                      ? "Hakuna mechi zijazo zinazolingana na utafutaji huu."
+                      : tab === "live"
+                        ? "Hakuna mechi live zinazolingana na utafutaji huu."
+                        : "Hakuna matokeo ya mechi yanayolingana na utafutaji huu."
                     : tab === "live"
                       ? "Hakuna mechi zinazoendelea sasa."
                       : tab === "finished"
@@ -740,6 +758,7 @@ export default function MatchesPage() {
                     <div className="matches-card-detail mb-3 flex flex-wrap items-center gap-2 text-xs">
                       {match.matchday && <span className="matches-card-tag rounded-full px-2.5 py-1">Matchday {match.matchday}</span>}
                       {match.status === "LIVE" && <span className="matches-live-tag rounded-full px-2.5 py-1 font-bold">LIVE</span>}
+                      {match.status === "FINISHED" && <span className="matches-card-tag rounded-full px-2.5 py-1 font-bold">FT</span>}
                       {match.stage_display && <span className="matches-stage-tag rounded-full px-2.5 py-1">{match.stage_display}</span>}
                       {match.group_name && <span className="matches-card-tag rounded-full px-2.5 py-1">{match.group_name}</span>}
                     </div>

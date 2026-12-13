@@ -56,7 +56,8 @@ export default function HighConfidenceAnalyticsPage() {
     }
   };
 
-  const getAccuracyColor = (accuracy: number) => {
+  const getAccuracyColor = (accuracy: number | null) => {
+    if (accuracy === null) return "var(--text-3)";
     if (accuracy >= 70) return "var(--status-success)";
     if (accuracy >= 50) return "var(--status-warning)";
     return "var(--status-danger)";
@@ -115,8 +116,8 @@ export default function HighConfidenceAnalyticsPage() {
   const summaryCards = [
     {
       label: "Accuracy",
-      value: `${analytics.summary.accuracy}%`,
-      detail: `${analytics.summary.won}/${analytics.summary.won + analytics.summary.lost} decisions`,
+      value: analytics.summary.accuracy === null ? "—" : `${analytics.summary.accuracy}%`,
+      detail: analytics.summary.accuracy === null ? "No settled decisions" : `${analytics.summary.won}/${analytics.summary.decision_picks} decisions`,
       tint: accuracyColor,
       icon: BarChart3,
     },
@@ -202,6 +203,10 @@ export default function HighConfidenceAnalyticsPage() {
               </select>
             </div>
           </div>
+          <p className="mt-3 text-xs leading-5 text-[var(--text-2)]">
+            Accuracy = wins ÷ (wins + losses). Void na picks ambazo bado hazijatulia hazijumuishwi.
+            {" "}Maamuzi: {analytics.summary.decision_picks}; void: {analytics.summary.void}; pending: {analytics.summary.total_picks - analytics.summary.settled_picks}.
+          </p>
         </section>
 
         <section className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -234,7 +239,9 @@ export default function HighConfidenceAnalyticsPage() {
               <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">3D visualization</span>
             </div>
             <div className="flex justify-center">
-              <AccuracySphere accuracy={analytics.summary.accuracy} size={220} />
+              {analytics.summary.accuracy === null ? (
+                <p className="py-20 text-sm text-[var(--text-2)]">Hakuna matokeo yaliyotulia kwenye kipindi hiki.</p>
+              ) : <AccuracySphere accuracy={analytics.summary.accuracy} size={220} />}
             </div>
           </article>
         </section>
@@ -264,9 +271,9 @@ export default function HighConfidenceAnalyticsPage() {
                     }}
                     labelStyle={{ color: "var(--text-1)" }}
                     itemStyle={{ color: "var(--brand-blue-strong)" }}
-                    formatter={(value) => [`${Number(value ?? 0)}%`, "Accuracy"]}
+                    formatter={(value) => [value == null ? "Hakuna maamuzi" : `${Number(value)}%`, "Accuracy"]}
                   />
-                  <Line type="monotone" dataKey="accuracy" stroke="var(--brand-blue-strong)" strokeWidth={3} dot={{ fill: "var(--brand-blue-strong)", r: 3 }} />
+                  <Line type="monotone" dataKey="accuracy" stroke="var(--brand-blue-strong)" strokeWidth={3} dot={{ fill: "var(--brand-blue-strong)", r: 3 }} connectNulls={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -284,7 +291,7 @@ export default function HighConfidenceAnalyticsPage() {
                 <div key={league.league} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{league.league}</p>
-                    <p className="text-[10px] text-[var(--text-3)]">{league.won}/{league.total} picks</p>
+                    <p className="text-[10px] text-[var(--text-3)]">{league.won}/{league.total} decisions</p>
                   </div>
                   <p className="text-sm font-black" style={{ color: getAccuracyColor(league.accuracy) }}>{league.accuracy}%</p>
                 </div>
@@ -302,9 +309,9 @@ export default function HighConfidenceAnalyticsPage() {
                 <div key={conf.label} className="flex items-center justify-between rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-3 shadow-[var(--card-shadow)]">
                   <div>
                     <p className="text-xs font-bold text-[var(--text-1)]">{conf.label}</p>
-                    <p className="text-[10px] text-[var(--text-3)]">{conf.won}/{conf.total} picks</p>
+                    <p className="text-[10px] text-[var(--text-3)]">{conf.total} decisions</p>
                   </div>
-                  <p className="text-sm font-black" style={{ color: getAccuracyColor(conf.accuracy) }}>{conf.accuracy}%</p>
+                  <p className="text-sm font-black" style={{ color: getAccuracyColor(conf.accuracy) }}>{conf.accuracy === null ? "—" : `${conf.accuracy}%`}</p>
                 </div>
               ))}
             </div>
