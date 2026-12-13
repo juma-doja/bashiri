@@ -11,8 +11,9 @@ class Command(BaseCommand):
         summary = sync_free_odds()
         self.stdout.write(self.style.SUCCESS(
             f"Rows: {summary['rows']} | matched: {summary['matched']} "
-            f"(new {summary['created']}, updated {summary['updated']}) | "
-            f"unmatched: {len(summary['unmatched'])}"
+            f"(new {summary['created']}, changed {summary['updated']}, "
+            f"unchanged {summary['unchanged']}) | "
+            f"unmatched: {len(summary['unmatched'])} {summary['unmatched_reasons']}"
         ))
         for line in summary["unmatched"][:30]:
             self.stdout.write(f"  - {line}")

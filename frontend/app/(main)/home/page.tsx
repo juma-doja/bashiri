@@ -62,6 +62,7 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<CommandSearchResults | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -94,17 +95,28 @@ export default function HomePage() {
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (searchQuery.trim().length < 2) {
+      setSearchLoading(false);
+      setSearchError(false);
       const clearResultsTimeout = window.setTimeout(() => setSearchResults(null), 0);
       return () => window.clearTimeout(clearResultsTimeout);
     }
+    let active = true;
     debounceRef.current = setTimeout(() => {
       setSearchLoading(true);
-      commandSearch(searchQuery).then((data) => {
-        setSearchResults(data);
-        setSearchLoading(false);
-      });
+      setSearchError(false);
+      commandSearch(searchQuery)
+        .then((data) => { if (active) setSearchResults(data); })
+        .catch((error) => {
+          console.error("Home search failed:", error);
+          if (active) {
+            setSearchResults(null);
+            setSearchError(true);
+          }
+        })
+        .finally(() => { if (active) setSearchLoading(false); });
     }, 300);
     return () => {
+      active = false;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [searchQuery]);
@@ -133,17 +145,26 @@ export default function HomePage() {
   };
 
   const handleRefresh = async () => {
-    // Force refresh of feed and notifications
+    // Refresh every data-backed Home section from the user's pull gesture.
     setRefreshKey(prev => prev + 1);
+    setHighConfidenceRetryKey((key) => key + 1);
+    setReelPreviewLoading(true);
+    setReelPreviewError(false);
+    setReelPreviewRetryKey((key) => key + 1);
     if (user) {
-      const data = await getNotifications();
-      if (Array.isArray(data)) {
-        setUnreadCount(data.filter((notification) => !notification.is_read).length);
+      try {
+        const data = await getNotifications();
+        if (Array.isArray(data)) {
+          setUnreadCount(data.filter((notification) => !notification.is_read).length);
+        }
+      } catch (error) {
+        console.error("Home notification refresh failed:", error);
       }
     }
   };
 
   useEffect(() => {
+    if (!user) return;
     // Show review modal after 5 seconds if user hasn't seen it
     const hasSeenReviewPrompt = localStorage.getItem('hasSeenReviewPrompt');
     if (!hasSeenReviewPrompt) {
@@ -152,7 +173,7 @@ export default function HomePage() {
       }, 5000);
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (!user) {
@@ -516,9 +537,9 @@ export default function HomePage() {
         <ReviewPromptModal
           isOpen={showReviewModal}
           onClose={() => setShowReviewModal(false)}
-          onWriteReview={() => {
+          onWriteReview={(rating) => {
             setShowReviewModal(false);
-            router.push("/review");
+            router.push(rating > 0 ? `/review?rating=${rating}` : "/review");
           }}
         />
 
@@ -647,10 +668,17 @@ export default function HomePage() {
                     {!searchLoading && searchQuery.trim().length >= 2 && !searchResults && (
                       <div className="flex items-center justify-center py-8">
                         <div className="text-sm text-[var(--text-2)]">
-                          No results found
+                          {searchError ? "Search imefeli. Jaribu tena." : "No results found"}
                         </div>
                       </div>
                     )}
+
+                    {!searchLoading && searchResults &&
+                      searchResults.teams.length === 0 && searchResults.leagues.length === 0 && searchResults.matches.length === 0 && (
+                        <div className="flex items-center justify-center py-8 text-sm text-[var(--text-2)]">
+                          Hakuna matokeo yaliyopatikana.
+                        </div>
+                      )}
                     
                     {!searchLoading && searchResults && (
                       <div className="space-y-1">

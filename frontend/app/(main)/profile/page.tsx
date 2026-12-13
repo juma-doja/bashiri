@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { Crown, Target, TrendingUp, Zap, Settings, LogOut, Award, Calendar, Camera, Loader2, Edit2, Share2, MapPin, ChevronLeft, ChevronRight, X, Flame, Sparkles, Power, Eye, Trash2, Trophy, Music2, Gamepad2, ImagePlus, Ticket } from "lucide-react";
+import { Crown, Target, TrendingUp, Zap, Settings, LogOut, Award, Calendar, Camera, Loader2, Edit2, Share2, MapPin, ChevronLeft, ChevronRight, X, Flame, BarChart3, Power, Eye, Trash2, Trophy, Music2, Gamepad2, ImagePlus, Ticket } from "lucide-react";
 import { useAuthStore } from "@/stores/auth.store";
 import { PremiumButton } from "@/components/ui/Button";
 import { PremiumCard, GlassCard } from "@/components/ui/GlassCard";
@@ -259,7 +259,7 @@ export default function ProfilePage() {
 
   const quickActions = [
     { label: "Tiketi yangu", hint: "Tiketi na machaguo yako", href: "/saved-markets", icon: Ticket, tone: "#F2A52F", ink: "#1C1712" },
-    { label: "Analytics", hint: "Rekodi ya Bashiri Pick", href: "/bashiri-pick-analytics", icon: Sparkles, tone: "#1C1712", ink: "#F2A52F" },
+    { label: "Analytics", hint: "Rekodi ya Bashiri Pick", href: "/bashiri-pick-analytics", icon: BarChart3, tone: "#1C1712", ink: "#F2A52F" },
     { label: "Video Zangu", hint: "Mic na reels zako", href: "/history", icon: Calendar, tone: "#C2410C", ink: "#FFFFFF" },
     { label: "Malipo", hint: "Historia ya PRO", href: "/profile/payment-history", icon: Crown, tone: "#B86A12", ink: "#FFFFFF" },
     { label: "Music", hint: "Nyimbo za siku ya mechi", href: "/music", icon: Music2, tone: "#15803D", ink: "#FFFFFF" },

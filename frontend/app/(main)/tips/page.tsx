@@ -8,7 +8,7 @@ import { FootballFieldLoader } from '@/components/ui/Skeleton'
 import { TipFilter } from '@/components/tips/TipFilter'
 import { TipstersLeaderboard } from '@/components/tips/TipstersLeaderboard'
 import { useRouter } from 'next/navigation'
-import { Loader, ArrowLeft, Plus, TrendingUp, Flame, Brain, Users, Target, Zap, Clock, Sparkles, Trophy, ChevronDown, ChevronUp, Filter, Star } from 'lucide-react'
+import { Loader, ArrowLeft, Plus, TrendingUp, Flame, Brain, Users, Target, Zap, Clock, Trophy, ChevronDown, ChevronUp, Filter, Star } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth.store'
 
 export default function TipsPage() {

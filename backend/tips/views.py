@@ -6,6 +6,7 @@ from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 from django.shortcuts import get_object_or_404
 from django.db.models import Q, Count, F, Case, When
+from django.db import transaction
 from django.db import models
 from django.core.cache import cache
 from django.utils import timezone
@@ -44,21 +45,60 @@ class TipListView(APIView):
             'league': request.query_params.get('league'),
             'market': request.query_params.get('market'),
             'user': request.query_params.get('user'),
-            'following': request.query_params.get('following'),  # Filter by followed users
+            'match': request.query_params.get('match'),
+            'following': request.query_params.get('following', '').lower() in {'1', 'true', 'yes'},
             'status': request.query_params.get('status', 'PENDING'),
             'sort': request.query_params.get('sort', '-created_at'),
             'page_size': request.query_params.get('page_size', 20),
+            'limit': request.query_params.get('limit'),
+            'offset': request.query_params.get('offset', 0),
         }
 
-        # Try to get from cache
-        cached_data = TipsCache.get_cached_tips_list(filters)
-        if cached_data:
-            return Response(cached_data)
+        if filters['match'] is not None:
+            try:
+                filters['match'] = int(filters['match'])
+                if filters['match'] <= 0:
+                    raise ValueError
+            except (TypeError, ValueError):
+                return Response(
+                    {'match': 'Provide a positive match ID.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        try:
+            filters['page_size'] = int(filters['page_size'])
+        except (TypeError, ValueError):
+            return Response(
+                {'page_size': 'Provide a whole number between 1 and 100.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not 1 <= filters['page_size'] <= 100:
+            return Response(
+                {'page_size': 'Provide a whole number between 1 and 100.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        allowed_statuses = {choice[0] for choice in UserTip.STATUS_CHOICES}
+        if filters['status'] not in allowed_statuses:
+            return Response(
+                {'status': f"Choose one of: {', '.join(sorted(allowed_statuses))}."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if filters['following'] and not request.user.is_authenticated:
+            return Response(
+                {'detail': 'Authentication required to filter followed tipsters.'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        # `following` is user-specific; do not share a cache entry across users.
+        if not filters['following']:
+            cached_data = TipsCache.get_cached_tips_list(filters)
+            if cached_data:
+                return Response(cached_data)
 
         # Query if not cached with optimized selects
         tips = UserTip.objects.filter(
             visibility="PUBLIC",
-            status="PENDING",
+            status=filters['status'],
             is_active=True  # Only show active tips in main feed
         ).select_related('user', 'match', 'user__tip_performance').prefetch_related('ai_snapshot')
 
@@ -69,6 +109,8 @@ class TipListView(APIView):
             tips = tips.filter(market_key__iexact=filters['market'])
         if filters['user']:
             tips = tips.filter(user__username__iexact=filters['user'])
+        if filters['match'] is not None:
+            tips = tips.filter(match_id=filters['match'])
         
         # Filter by followed users (only for authenticated users)
         if filters['following'] and request.user.is_authenticated:
@@ -117,7 +159,8 @@ class TipListView(APIView):
 
         # Pagination
         paginator = LimitOffsetPagination()
-        paginator.page_size = filters['page_size']
+        paginator.default_limit = filters['page_size']
+        paginator.max_limit = 100
         result = paginator.paginate_queryset(tips, request)
 
         serializer = UserTipListSerializer(
@@ -126,8 +169,8 @@ class TipListView(APIView):
         )
         response_data = paginator.get_paginated_response(serializer.data)
 
-        # Cache the response
-        TipsCache.cache_tips_list(filters, response_data.data)
+        if not filters['following']:
+            TipsCache.cache_tips_list(filters, response_data.data)
 
         return response_data
     
@@ -207,11 +250,6 @@ class TipDetailView(APIView):
     
     def get(self, request, tip_id):
         """Get tip details with caching"""
-        # Try to get from cache
-        cached_data = TipsCache.get_cached_tip_detail(tip_id)
-        if cached_data:
-            return Response(cached_data)
-
         tip = get_object_or_404(UserTip, pk=tip_id)
 
         # Check visibility permissions
@@ -235,6 +273,14 @@ class TipDetailView(APIView):
                     status=status.HTTP_404_NOT_FOUND
                 )
 
+        # Detail serialization includes user-specific `user_vote`. Only serve
+        # shared cached data to anonymous readers, and only after confirming
+        # the tip is public. Authenticated readers must see their own vote.
+        if tip.visibility == "PUBLIC" and not request.user.is_authenticated:
+            cached_data = TipsCache.get_cached_tip_detail(tip_id)
+            if cached_data:
+                return Response(cached_data)
+
         # Increment view count (async, no refresh needed)
         UserTip.objects.filter(pk=tip_id).update(
             views_count=F('views_count') + 1
@@ -244,8 +290,9 @@ class TipDetailView(APIView):
         serializer = UserTipSerializer(tip, context={'request': request})
         response_data = serializer.data
 
-        # Cache the response
-        TipsCache.cache_tip_detail(tip_id, response_data)
+        # Never put user-specific vote data in a response shared by accounts.
+        if tip.visibility == "PUBLIC" and not request.user.is_authenticated:
+            TipsCache.cache_tip_detail(tip_id, response_data)
 
         return Response(response_data)
     
@@ -275,26 +322,29 @@ class TipDetailView(APIView):
         if serializer.is_valid():
             serializer.save()
             cache.delete_pattern("tips:list:*")
+            TipsCache.invalidate_tip_detail(tip_id)
             return Response(UserTipSerializer(tip, context={'request': request}).data)
         
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
     def delete(self, request, tip_id):
         """Delete tip"""
-        tip = get_object_or_404(UserTip, pk=tip_id)
-        
-        # Check ownership or admin
-        if tip.user != request.user and not request.user.is_staff:
-            return Response(
-                {'detail': 'Not authorized'},
-                status=status.HTTP_403_FORBIDDEN
-            )
-        
-        tip.delete()
-        
-        # Update user stats
-        request.user.tip_count = max(0, request.user.tip_count - 1)
-        request.user.save(update_fields=['tip_count'])
+        with transaction.atomic():
+            tip = get_object_or_404(UserTip.objects.select_for_update(), pk=tip_id)
+
+            # Check ownership or admin
+            if tip.user_id != request.user.id and not request.user.is_staff:
+                return Response(
+                    {'detail': 'Not authorized'},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+
+            owner_id = tip.user_id
+            tip.delete()
+
+            # Staff may delete another user's tip; adjust the author's count,
+            # not the staff account. The guarded F update avoids negative counts.
+            User.objects.filter(pk=owner_id, tip_count__gt=0).update(tip_count=F('tip_count') - 1)
         
         # Invalidate cache
         TipsCache.invalidate_tips_lists()
@@ -607,14 +657,15 @@ class LeaderboardView(APIView):
         
         # For "all" period, use TipPerformance model
         queryset = TipPerformance.objects.select_related('user').annotate(
+            settled_tips=F('correct_tips') + F('incorrect_tips'),
             # Composite score: accuracy (60%) + tips_count (20%) + streak (20%)
             composite_score=(
                 F('accuracy_percentage') * 0.6 +
                 Case(
-                    When(total_tips__gte=100, then=100),
-                    When(total_tips__gte=50, then=80),
-                    When(total_tips__gte=20, then=60),
-                    When(total_tips__gte=10, then=40),
+                    When(settled_tips__gte=100, then=100),
+                    When(settled_tips__gte=50, then=80),
+                    When(settled_tips__gte=20, then=60),
+                    When(settled_tips__gte=10, then=40),
                     default=20,
                     output_field=models.FloatField()
                 ) * 0.2 +
@@ -631,7 +682,7 @@ class LeaderboardView(APIView):
         
         # Apply minimum tip filter
         if market == 'all':
-            queryset = queryset.filter(total_tips__gte=min_tips)
+            queryset = queryset.filter(settled_tips__gte=min_tips)
         else:
             # Market-specific minimum tips
             market_field = market_field_map.get(market, 'total_tips')
@@ -639,7 +690,7 @@ class LeaderboardView(APIView):
         
         # Ordering by composite score, then accuracy, then tips count
         if market == 'all':
-            order_by = ['-composite_score', '-accuracy_percentage', '-total_tips']
+            order_by = ['-composite_score', '-accuracy_percentage', '-settled_tips']
         else:
             market_accuracy_field = accuracy_field_map.get(market, 'accuracy_percentage')
             market_tips_field = market_field_map.get(market, 'total_tips')
@@ -703,8 +754,10 @@ class TipStarsView(APIView):
         offset = max(int(request.query_params.get("offset", 0)), 0)
         verified_only = request.query_params.get("verified") == "true"
 
-        performances = TipPerformance.objects.filter(
-            total_tips__gte=10,
+        performances = TipPerformance.objects.annotate(
+            settled_tips=F("correct_tips") + F("incorrect_tips")
+        ).filter(
+            settled_tips__gte=10,
             tipster_score__gt=0,
             user__is_active=True,
         ).select_related("user")
@@ -715,7 +768,7 @@ class TipStarsView(APIView):
         results = performances.order_by(
             "-tipster_score",
             "-accuracy_percentage",
-            "-total_tips",
+            "-settled_tips",
             "-user__verified_tipster",
             "user__username",
         )[offset:offset + limit]

@@ -14,8 +14,9 @@ interface AIRecommendation {
   market_key: string
   selection: string
   selection_label?: string
-  confidence: number
   probability: number
+  probability_basis?: "MARKET_ANCHORED_MODEL" | "MODEL_ONLY"
+  has_direct_market_odds?: boolean | null
   status: string
   data_quality?: string
   model_version?: string
@@ -64,9 +65,10 @@ export default function CreateTipPage() {
         // Extract AI recommendation from dashboard
         if (dashboard.top_pick && dashboard.top_pick.status === 'STRONG') {
           // Find the market with the AI pick
-          const aiMarket = dashboard.markets.find(m => m.key === dashboard.top_pick.market_label)
-          if (aiMarket && aiMarket.ai_pick) {
-            const aiOption = aiMarket.options.find(o => o.key === aiMarket.ai_pick)
+          const aiMarket = dashboard.markets.find(m => m.key === dashboard.top_pick.market_key)
+          const aiOptionKey = dashboard.top_pick.option_key || aiMarket?.ai_pick
+          if (aiMarket && aiOptionKey) {
+            const aiOption = aiMarket.options.find(o => o.key === aiOptionKey)
             const homeWinProb = dashboard.markets.find(m => m.key === '1X2')?.options.find(o => o.key === 'home_win')?.prob
             const drawProb = dashboard.markets.find(m => m.key === '1X2')?.options.find(o => o.key === 'draw')?.prob
             const awayWinProb = dashboard.markets.find(m => m.key === '1X2')?.options.find(o => o.key === 'away_win')?.prob
@@ -75,10 +77,11 @@ export default function CreateTipPage() {
             
             setAiRecommendation({
               market_key: aiMarket.key,
-              selection: aiMarket.ai_pick,
+              selection: aiOptionKey,
               selection_label: aiOption?.label,
-              confidence: dashboard.top_pick.confidence,
               probability: aiOption?.prob || 0,
+              probability_basis: dashboard.top_pick.probability_basis,
+              has_direct_market_odds: dashboard.top_pick.has_direct_market_odds,
               status: dashboard.top_pick.status,
               data_quality: dashboard.top_pick.data_quality,
               model_version: dashboard.top_pick.model_version,

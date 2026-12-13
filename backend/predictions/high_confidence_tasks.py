@@ -10,12 +10,14 @@ from celery import shared_task
 
 from .models import Match, HighConfidenceSnapshot
 from .match_prediction import predict_match
+from .tasks import prevent_task_overlap
 from feed.models import Card
 
 logger = logging.getLogger(__name__)
 
 
 @shared_task
+@prevent_task_overlap("generate-high-confidence-matches", timeout_seconds=30 * 60)
 def generate_high_confidence_matches():
     """
     Generate cards for matches with home/away win >= 50%
@@ -146,6 +148,12 @@ def remove_finished_high_confidence_cards():
     """
     today = timezone.localdate()
 
+    # Cancelled fixtures have no outcome; close their tracking snapshots and
+    # remove their stale cards alongside finished fixtures.
+    HighConfidenceSnapshot.objects.filter(
+        status="PENDING", match__status="CANCELLED"
+    ).update(status="VOID", settled_at=timezone.now())
+
     # Get finished matches
     finished_matches = Match.objects.filter(
         status="FINISHED",
@@ -159,8 +167,8 @@ def remove_finished_high_confidence_cards():
         snapshot = HighConfidenceSnapshot.objects.filter(match=match).first()
         if snapshot and snapshot.status == "PENDING":
             # Determine if prediction was correct
-            actual_home = match.home_score
-            actual_away = match.away_score
+            actual_home = match.outcome_home_score
+            actual_away = match.outcome_away_score
 
             if actual_home is not None and actual_away is not None:
                 # Check if prediction was correct
@@ -179,9 +187,11 @@ def remove_finished_high_confidence_cards():
                 logger.info(f"Settled high confidence snapshot for {match}: {snapshot.status}")
 
     # Delete cards for finished matches
+    terminal_match_ids = Match.objects.filter(
+        status__in=["FINISHED", "CANCELLED"], kickoff_at__date__lte=today
+    ).values_list("id", flat=True)
     deleted_count = Card.objects.filter(
-        type="HIGH_CONFIDENCE",
-        match_id__in=finished_matches.values_list("id", flat=True)
+        type="HIGH_CONFIDENCE", match_id__in=terminal_match_ids
     ).delete()[0]
 
     logger.info(f"Settled {settled_count} high confidence snapshots, removed {deleted_count} cards")

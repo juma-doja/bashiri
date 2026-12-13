@@ -107,7 +107,7 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
             )}
           </div>
           <div>
-            <p className="text-[15px] font-bold text-[var(--text-1)] group-hover:text-[var(--status-warning)] transition flex items-center gap-2">
+            <div className="flex items-center gap-2 text-[15px] font-bold text-[var(--text-1)] transition group-hover:text-[var(--status-warning)]">
               @{tip.user.username}
               {tip.user.tipster_score > 0 && (
                 <div className="flex items-center gap-1 px-1.5 py-0.5 bg-[var(--status-warning-soft)] rounded-full border border-[var(--status-warning)]">
@@ -115,7 +115,7 @@ export function TipCard({ tip, onClick, showTeams = true }: TipCardProps) {
                   <span className="text-[11px] font-bold text-[var(--status-warning)]">{tip.user.tipster_score}</span>
                 </div>
               )}
-            </p>
+            </div>
             <div className="flex items-center gap-2 mt-1">
               {tip.user.verified_tipster && (
                 <span className="text-[12px] text-[var(--brand-blue-strong)] flex items-center gap-1 font-medium">

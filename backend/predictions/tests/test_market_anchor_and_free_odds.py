@@ -141,7 +141,7 @@ class TestFreeOddsSync:
         _, match = league_and_match
         fo.sync_free_odds(self._csv_for(match))
         summary = fo.sync_free_odds(self._csv_for(match))
-        assert summary["updated"] == 1 and summary["created"] == 0
+        assert summary["updated"] == 0 and summary["unchanged"] == 1 and summary["created"] == 0
         assert OddsBookmaker.objects.filter(match=match, market_type="1X2").count() == 1
 
     def test_market_probabilities_are_devigged(self, league_and_match):

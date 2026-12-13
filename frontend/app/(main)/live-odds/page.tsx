@@ -28,40 +28,47 @@ function groupOddsByMatch(odds: OddsBookmaker[]) {
   }));
 }
 
-// Get best odds for each market type from multiple bookmakers
+// Choose one complete source row per market; never select one outcome from a
+// market average and another from a bookmaker.
 function getBestOddsForMatch(matchOdds: OddsBookmaker[]) {
   const bestOdds: Record<string, any> = {};
-  
-  matchOdds.forEach(odd => {
-    if (odd.market_type === "1X2") {
-      if (!bestOdds["1X2"] || (odd.home_win_odds && odd.home_win_odds > bestOdds["1X2"].home)) {
-        bestOdds["1X2"] = { 
-          home: odd.home_win_odds, 
-          draw: odd.draw_odds, 
-          away: odd.away_win_odds,
-          bookmaker: odd.bookmaker_name
-        };
-      }
-    } else if (odd.market_type === "OVER_UNDER_2_5") {
-      if (!bestOdds["OVER_UNDER_2_5"] || (odd.over_odds && odd.over_odds > bestOdds["OVER_UNDER_2_5"].over)) {
-        bestOdds["OVER_UNDER_2_5"] = { 
-          over: odd.over_odds, 
-          under: odd.under_odds,
-          bookmaker: odd.bookmaker_name
-        };
-      }
-    } else if (odd.market_type === "BTTS") {
-      if (!bestOdds["BTTS"] || (odd.btts_yes_odds && odd.btts_yes_odds > bestOdds["BTTS"].yes)) {
-        bestOdds["BTTS"] = { 
-          yes: odd.btts_yes_odds, 
-          no: odd.btts_no_odds,
-          bookmaker: odd.bookmaker_name
-        };
-      }
-    }
-  });
-  
+  const sourcePriority: Record<OddsBookmaker["source_kind"], number> = {
+    MARKET_AVERAGE: 0,
+    BET365: 1,
+    UNKNOWN: 2,
+  };
+  const preferredRow = (market: string, isComplete: (odd: OddsBookmaker) => boolean) =>
+    matchOdds
+      .filter((odd) => odd.market_type === market && isComplete(odd))
+      .sort((a, b) => sourcePriority[a.source_kind] - sourcePriority[b.source_kind]
+        || new Date(b.last_updated).getTime() - new Date(a.last_updated).getTime())[0];
+
+  const result = preferredRow("1X2", (odd) =>
+    odd.home_win_odds != null && odd.draw_odds != null && odd.away_win_odds != null);
+  if (result) bestOdds["1X2"] = {
+    home: result.home_win_odds, draw: result.draw_odds, away: result.away_win_odds,
+    sourceKind: result.source_kind,
+  };
+
+  const totals = preferredRow("OVER_UNDER_2_5", (odd) =>
+    odd.over_odds != null && odd.under_odds != null);
+  if (totals) bestOdds["OVER_UNDER_2_5"] = {
+    over: totals.over_odds, under: totals.under_odds, sourceKind: totals.source_kind,
+  };
+
+  const btts = preferredRow("BTTS", (odd) =>
+    odd.btts_yes_odds != null && odd.btts_no_odds != null);
+  if (btts) bestOdds.BTTS = {
+    yes: btts.btts_yes_odds, no: btts.btts_no_odds, sourceKind: btts.source_kind,
+  };
+
   return bestOdds;
+}
+
+function marketSourceLabel(sourceKind: OddsBookmaker["source_kind"], language: "en" | "sw") {
+  if (sourceKind === "MARKET_AVERAGE") return language === "en" ? "Market average" : "Wastani wa soko";
+  if (sourceKind === "BET365") return "Bet365";
+  return language === "en" ? "Unverified legacy price" : "Bei ya zamani, chanzo hakijathibitishwa";
 }
 
 export default function LiveOddsPage() {
@@ -190,9 +197,9 @@ export default function LiveOddsPage() {
               <ArrowLeft size={20} style={{ color: "var(--text-2)" }} />
             </button>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-black">Live Odds</h1>
+              <h1 className="text-2xl font-black">{language === "en" ? "Market Odds" : "Odds za Soko"}</h1>
               <div className="px-2 py-1 rounded-full text-xs font-bold" style={{ background: "var(--brand-highlight)", color: "var(--brand-primary)" }}>
-                LIVE
+                {language === "en" ? "PRE-MATCH" : "KABLA YA MECHI"}
               </div>
             </div>
           </div>
@@ -234,10 +241,10 @@ export default function LiveOddsPage() {
             style={{ background: "var(--brand-highlight)", border: "1px solid var(--border-gold)" }}
           >
             <div className="text-2xl font-black" style={{ color: "var(--brand-primary)" }}>
-              {groupedMatches.filter(m => m.isLive).length || 0}
+              {new Set((odds ?? []).map((odd) => odd.source_kind)).size}
             </div>
             <div className="text-xs" style={{ color: "var(--text-3)" }}>
-              {language === "en" ? "Live" : "Inayoendelea"}
+              {language === "en" ? "Price sources" : "Vyanzo vya bei"}
             </div>
           </motion.div>
           <motion.div
@@ -348,16 +355,6 @@ export default function LiveOddsPage() {
               {language === "en" ? "Upcoming" : "Zinazofuata"}
             </button>
             <button
-              onClick={() => setSelectedStatus("live")}
-              className={`flex-1 sm:flex-none sm:w-32 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
-                selectedStatus === "live"
-                  ? "bg-[var(--brand-accent)] text-black shadow-lg shadow-[var(--brand-accent)]/20"
-                  : "bg-[var(--surface-1)] text-[var(--text-2)] hover:bg-[var(--surface-2)]"
-              }`}
-            >
-              {language === "en" ? "Live" : "Inayoendelea"}
-            </button>
-            <button
               onClick={() => setSelectedStatus("all")}
               className={`flex-1 sm:flex-none sm:w-32 py-3 px-4 rounded-2xl text-sm font-bold transition-all ${
                 selectedStatus === "all"
@@ -432,7 +429,12 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
   });
 
   const bestOdds = getBestOddsForMatch(matchData.odds);
-  const availableBookmakers = Array.from(new Set(matchData.odds.map(o => o.bookmaker_name)));
+  const availableSources = Array.from(new Set(matchData.odds.map(o => o.source_kind)));
+  const sourceLabels = availableSources.map((source) =>
+    source === "MARKET_AVERAGE" ? (language === "en" ? "Market average" : "Wastani wa soko")
+      : source === "BET365" ? "Bet365"
+        : (language === "en" ? "Unverified legacy price" : "Bei ya zamani, chanzo hakijathibitishwa")
+  );
 
   return (
     <GlassCard hover texture className="p-4">
@@ -468,12 +470,12 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full" style={{ background: "var(--brand-primary)" }} />
           <div className="text-xs" style={{ color: "var(--text-3)" }}>
-            {availableBookmakers.length} {language === "en" ? "bookmakers" : "wasimamizi"}
+            {sourceLabels.length} {language === "en" ? "price sources" : "vyanzo vya bei"}
           </div>
         </div>
         <div className="text-xs" style={{ color: "var(--text-3)" }}>
-          {availableBookmakers.slice(0, 2).join(", ")}
-          {availableBookmakers.length > 2 && ` +${availableBookmakers.length - 2}`}
+          {sourceLabels.slice(0, 2).join(", ")}
+          {sourceLabels.length > 2 && ` +${sourceLabels.length - 2}`}
         </div>
       </div>
 
@@ -483,7 +485,7 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
         {bestOdds["1X2"] && (
           <div>
             <div className="text-xs font-bold mb-2" style={{ color: "var(--text-3)" }}>
-              1X2 ({language === "en" ? "Match Result" : "Matokeo ya Mechi"})
+              1X2 ({language === "en" ? "Match Result" : "Matokeo ya Mechi"}) · {marketSourceLabel(bestOdds["1X2"].sourceKind, language)}
             </div>
             <div className="grid grid-cols-3 gap-2">
               <OddValue
@@ -515,7 +517,7 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
         {bestOdds["OVER_UNDER_2_5"] && (
           <div>
             <div className="text-xs font-bold mb-2" style={{ color: "var(--text-3)" }}>
-              {language === "en" ? "Over/Under 2.5 Goals" : "Zaidi/Chini ya Magoli 2.5"}
+              {language === "en" ? "Over/Under 2.5 Goals" : "Zaidi/Chini ya Magoli 2.5"} · {marketSourceLabel(bestOdds["OVER_UNDER_2_5"].sourceKind, language)}
             </div>
             <div className="grid grid-cols-2 gap-2">
               <OddValue
@@ -540,7 +542,7 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
         {bestOdds["BTTS"] && (
           <div>
             <div className="text-xs font-bold mb-2" style={{ color: "var(--text-3)" }}>
-              {language === "en" ? "Both Teams to Score" : "Timu Zote Kufunga"}
+              {language === "en" ? "Both Teams to Score" : "Timu Zote Kufunga"} · {marketSourceLabel(bestOdds.BTTS.sourceKind, language)}
             </div>
             <div className="grid grid-cols-2 gap-2">
               <OddValue
@@ -570,7 +572,7 @@ function MatchOddsCard({ matchData, language }: { matchData: { matchId: number; 
         <div className="flex items-center gap-1">
           <div className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--brand-primary)" }} />
           <div className="text-xs" style={{ color: "var(--text-3)" }}>
-            {language === "en" ? "Live" : "Live"}
+            {language === "en" ? "Pre-match" : "Kabla ya mechi"}
           </div>
         </div>
       </div>

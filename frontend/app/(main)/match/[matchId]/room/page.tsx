@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Clock3, Send, Smile, Sparkles } from "lucide-react";
+import { ArrowLeft, Clock3, Send, Smile, MessageCircle } from "lucide-react";
 import { DerbyThemeProvider } from "@/components/match-hub/DerbyThemeProvider";
 import { MatchHubTabs } from "@/components/match-hub/MatchHubTabs";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -220,7 +220,7 @@ export default function MatchRoomPage() {
               </button>
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-blue-strong)] text-white">
-                  <Sparkles size={18} />
+                  <MessageCircle size={18} />
                 </div>
                 <div className="min-w-0">
                   <h1 className="truncate text-base font-black text-[var(--brand-charcoal)] sm:text-lg">{roomTitle}</h1>

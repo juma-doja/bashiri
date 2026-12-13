@@ -1,5 +1,7 @@
 from rest_framework import serializers
 from django.utils import timezone
+from django.db import IntegrityError, transaction
+from django.db.models import F
 from django.core.cache import cache
 import logging
 
@@ -258,6 +260,7 @@ class CreateTipSerializer(serializers.ModelSerializer):
         
         return attrs
     
+    @transaction.atomic
     def create(self, validated_data):
         """Create tip, capture AI snapshot, and update user stats"""
         user = self.context['request'].user
@@ -265,11 +268,22 @@ class CreateTipSerializer(serializers.ModelSerializer):
         market_key = validated_data['market_key']
         selection = validated_data['selection']
         
-        # Create tip
-        tip = UserTip.objects.create(
-            user=user,
-            **validated_data
-        )
+        # Serializer validation gives a friendly early error. The DB constraint
+        # is authoritative for concurrent requests racing past that validation.
+        try:
+            with transaction.atomic():
+                tip = UserTip.objects.create(user=user, **validated_data)
+        except IntegrityError:
+            if UserTip.objects.filter(
+                user=user,
+                match=match,
+                market_key=market_key,
+                selection=selection,
+            ).exists():
+                raise serializers.ValidationError(
+                    "You have already created this exact tip for this match."
+                )
+            raise
         
         # Capture AI snapshot
         try:
@@ -333,18 +347,17 @@ class CreateTipSerializer(serializers.ModelSerializer):
             # Log error but don't fail tip creation
             logger.warning(f"Failed to capture AI snapshot for tip {tip.id}: {str(e)}")
         
-        # Update user tip count
-        user.tip_count += 1
-        user.save(update_fields=['tip_count'])
+        # F expressions keep concurrent creations from overwriting counters.
+        User.objects.filter(pk=user.pk).update(tip_count=F('tip_count') + 1)
+        user.refresh_from_db(fields=['tip_count'])
         
         # Get or create performance record
-        perf, _ = TipPerformance.objects.get_or_create(user=user)
-        perf.total_tips += 1
-        perf.save(update_fields=['total_tips'])
+        performance, _ = TipPerformance.objects.get_or_create(user=user)
+        TipPerformance.objects.filter(pk=performance.pk).update(total_tips=F('total_tips') + 1)
         
         # Invalidate cache
-        cache.delete_pattern("tips:list:*")
-        cache.delete("tips:leaderboard")
+        transaction.on_commit(lambda: cache.delete_pattern("tips:list:*"))
+        transaction.on_commit(lambda: cache.delete("tips:leaderboard"))
         
         return tip
 
@@ -417,8 +430,10 @@ class TipPerformanceSerializer(serializers.ModelSerializer):
         rank = cache.get(cache_key)
         
         if rank is None:
-            rank = TipPerformance.objects.filter(
-                total_tips__gte=10,
+            rank = TipPerformance.objects.annotate(
+                settled_tips=F('correct_tips') + F('incorrect_tips')
+            ).filter(
+                settled_tips__gte=10,
                 accuracy_percentage__gte=obj.accuracy_percentage
             ).count()
             cache.set(cache_key, rank, 300)  # 5 min cache

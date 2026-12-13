@@ -27,8 +27,9 @@ interface TipFormProps {
     market_key: string
     selection: string
     selection_label?: string
-    confidence: number
     probability: number
+    probability_basis?: "MARKET_ANCHORED_MODEL" | "MODEL_ONLY"
+    has_direct_market_odds?: boolean | null
     status: string
     data_quality?: string
     model_version?: string
@@ -235,7 +236,7 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
         <div className="bg-gradient-to-r from-[var(--brand-blue-strong)] to-[#2B221B] rounded-lg p-4 border border-[var(--brand-blue)]">
           <div className="flex items-center gap-2 mb-3">
             <Brain className="text-[var(--brand-blue-strong)]" size={20} />
-            <p className="text-sm font-bold text-[var(--text-1)]">Bashiri AI Strong Pick</p>
+            <p className="text-sm font-bold text-[var(--text-1)]">Bashiri model suggestion</p>
           </div>
           <div className="flex items-center justify-between mb-2">
             <div>
@@ -246,18 +247,16 @@ export function TipForm({ match, onSubmit, isLoading, aiRecommendation, isLocked
               </p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-[var(--text-3)]">AI Confidence</p>
-              <p className="text-sm font-bold text-[var(--brand-blue-strong)]">{aiRecommendation.confidence.toFixed(1)}%</p>
+              <p className="text-xs text-[var(--text-3)]">Estimated probability</p>
+              <p className="text-sm font-bold text-[var(--brand-blue-strong)]">{(aiRecommendation.probability * 100).toFixed(1)}%</p>
             </div>
           </div>
-          {aiRecommendation.probability && (
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs text-[var(--text-3)]">Model Probability</p>
-              <p className="text-sm font-bold text-[var(--text-1)]">{(aiRecommendation.probability * 100).toFixed(1)}%</p>
-            </div>
-          )}
           <p className="text-xs text-[var(--text-3)] mt-2">
-            This is a high-confidence Bashiri Pick based on historical data and model analysis.
+            {aiRecommendation.has_direct_market_odds
+              ? "Model estimate using direct odds for this market. It is not a certainty or a measure of profit."
+              : aiRecommendation.probability_basis === "MARKET_ANCHORED_MODEL"
+                ? "Model estimate anchored to other market prices; this selection has no direct bookmaker odds. It is not a certainty or a measure of profit."
+                : "Model estimate without market odds. It is not a certainty or a measure of profit."}
           </p>
         </div>
       )}

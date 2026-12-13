@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { getTipLeaderboard } from '@/lib/api/tips'
 import { TipPerformance } from '@/lib/types/tips'
-import { Trophy, Loader, ArrowLeft, TrendingUp, Calendar, Award, Flame, Target, Shield, Crown, Medal, Users, Star, Zap, Sparkles, Activity } from 'lucide-react'
+import { Trophy, Loader, ArrowLeft, TrendingUp, Calendar, Award, Flame, Target, Shield, Crown, Medal, Users, Star, Zap, ThumbsUp, Activity } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 
@@ -273,7 +273,7 @@ export default function LeaderboardPage() {
                   </div>
                   <div className="bg-[var(--surface-1)] rounded-xl p-4 text-center border border-[var(--border-1)]">
                     <p className="text-xs text-[var(--text-3)] mb-2 flex items-center justify-center gap-1">
-                      <Sparkles size={12} /> Upvotes
+                      <ThumbsUp size={12} /> Upvotes
                     </p>
                     <p className="text-2xl font-bold text-[var(--text-1)]">{tipster.total_upvotes_received}</p>
                   </div>

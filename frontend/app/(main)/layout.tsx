@@ -8,6 +8,7 @@ import { InstallPromptSheet } from "@/components/pwa/InstallPromptSheet";
 import { CommandPaletteProvider } from "@/components/pulse/CommandPaletteProvider";
 import { FloatingWhatsAppButton } from "@/components/contact/FloatingWhatsAppButton";
 import { FloatingReviewButton } from "@/components/review/FloatingReviewButton";
+import { DraggableFloatingActions } from "@/components/navigation/DraggableFloatingActions";
 import { useAuthStore } from "@/stores/auth.store";
 import { getMe } from "@/lib/api/auth";
 import { shouldShowOnboarding } from "@/lib/auth/onboarding";
@@ -91,8 +92,12 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
           <AuthRequiredSheet />
           <InstallPromptSheet />
           <CommandPaletteProvider />
-          {!isAIPage && !isHighConfidencePage && !isMicFullMode && !isMatchRoomPage && <FloatingReviewButton onClick={() => router.push("/review")} />}
-          {!isAIPage && !isHighConfidencePage && !isMicFullMode && !isMatchRoomPage && <FloatingWhatsAppButton />}
+          {!isAIPage && !isHighConfidencePage && !isMicFullMode && !isMatchRoomPage && (
+            <DraggableFloatingActions>
+              <FloatingReviewButton onClick={() => router.push("/review")} />
+              <FloatingWhatsAppButton />
+            </DraggableFloatingActions>
+          )}
           <ResultRecapProvider />
         </div>
       </MusicPlayerProvider>

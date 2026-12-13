@@ -46,19 +46,19 @@ export function getConfidenceColor(confidence: number): { bg: string; text: stri
 }
 
 export function getConfidenceLabel(confidence: number): string {
-  if (confidence >= 90) return "VERY HIGH";
-  if (confidence >= 80) return "HIGH";
-  if (confidence >= 60) return "MEDIUM";
-  if (confidence >= 40) return "LOW";
-  return "VERY RISKY";
+  if (confidence >= 90) return "VERY HIGH ESTIMATE";
+  if (confidence >= 80) return "HIGH ESTIMATE";
+  if (confidence >= 60) return "MID-RANGE ESTIMATE";
+  if (confidence >= 40) return "LOWER ESTIMATE";
+  return "LOW ESTIMATE";
 }
 
 export function getConfidenceMicrocopy(confidence: number): string {
-  if (confidence >= 90) return "Very likely outcome";
-  if (confidence >= 80) return "Strong prediction";
-  if (confidence >= 60) return "Moderate confidence";
-  if (confidence >= 40) return "Lower confidence";
-  return "High uncertainty";
+  if (confidence >= 90) return "High model-estimated probability";
+  if (confidence >= 80) return "Higher model-estimated probability";
+  if (confidence >= 60) return "Model-estimated probability";
+  if (confidence >= 40) return "Lower model-estimated probability";
+  return "Low model-estimated probability";
 }
 
 export function ConfidenceBadge({ confidence, showLabel = true, size = "md" }: ConfidenceBadgeProps) {

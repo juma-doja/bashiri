@@ -75,6 +75,21 @@ export function MarketRow({ market, onLockedClick, matchId, isSaved = false, onS
             <Target size={14} className="shrink-0 text-[var(--brand-orange-strong)]" />
           )}
           <span className="truncate text-sm font-bold text-[var(--text-1)]">{market.label}</span>
+          {!market.is_locked && (
+            <span
+              className="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold"
+              style={{ background: "var(--surface-2)", color: "var(--text-3)" }}
+              title={market.has_direct_market_odds
+                ? "Model estimate fitted using direct 1X2 or Over/Under 2.5 market odds"
+                : "This market has no direct bookmaker odds; its percentages are model estimates"}
+            >
+              {market.has_direct_market_odds
+                ? "Model · odds za soko"
+                : market.probability_basis === "MARKET_ANCHORED_MODEL"
+                  ? "Model · hakuna odds"
+                  : "Model pekee"}
+            </span>
+          )}
         </div>
         {selectionMode ? (
           <div className="flex items-center gap-2">

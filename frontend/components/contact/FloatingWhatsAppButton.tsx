@@ -20,7 +20,7 @@ export function FloatingWhatsAppButton() {
       initial={{ opacity: 0, scale: 0 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 1, duration: 0.4 }}
-      className="fixed bottom-20 left-4 z-40"
+      className="relative z-40"
       aria-label="Wasiliana nasi kwa WhatsApp"
     >
       {/* Glow Effect */}

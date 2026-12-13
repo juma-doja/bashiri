@@ -1,22 +1,93 @@
 """predictions/tasks.py — Celery: sync + generate_daily_picks."""
 import logging
 import time
+import uuid
+from functools import wraps
 from datetime import timedelta
 
 from celery import shared_task
 from django.conf import settings
 from django.core.management import call_command
-from django.db.models import Q
+from django.db.models import Count, F, Q
 from django.utils import timezone
 import requests
 
-from .historical_elo import build_pre_match_elo_features
 from .match_prediction import predict_match
 from .ml.poisson_model import load_models
 from .models import Match, League, Team, TeamStanding, HeadToHead
-from .sync_service import STATUS_MAP
+from .sync_service import merge_match_provider_state, parse_match_sync_data
 
 logger = logging.getLogger(__name__)
+
+
+def apply_match_sync_payload(match, synced, source_label):
+    """Apply provider state without allowing stale polls to rewind a match."""
+    from django.db import transaction
+
+    with transaction.atomic():
+        current = Match.objects.select_for_update().get(pk=match.pk)
+        safe_state = merge_match_provider_state(current, synced, source_label)
+        if safe_state["ignored"]:
+            return False
+
+        fields_to_update = []
+        if safe_state["status"] != current.status:
+            current.status = safe_state["status"]
+            fields_to_update.append("status")
+
+        if safe_state["home_score"] != current.home_score or safe_state["away_score"] != current.away_score:
+            current.home_score = safe_state["home_score"]
+            current.away_score = safe_state["away_score"]
+            fields_to_update.extend(["home_score", "away_score"])
+
+        regulation_home = safe_state["regular_time_home_score"]
+        regulation_away = safe_state["regular_time_away_score"]
+        if regulation_home is not None and regulation_away is not None:
+            if (
+                regulation_home != current.regular_time_home_score
+                or regulation_away != current.regular_time_away_score
+            ):
+                current.regular_time_home_score = regulation_home
+                current.regular_time_away_score = regulation_away
+                fields_to_update.extend([
+                    "regular_time_home_score", "regular_time_away_score"
+                ])
+
+        if not fields_to_update:
+            return False
+
+        fields_to_update.append("updated_at")
+        current.save(update_fields=fields_to_update)
+        logger.info(
+            "%s updated match #%s -> %s (%s-%s)",
+            source_label, current.pk, current.status, current.home_score, current.away_score,
+        )
+        return True
+
+
+def prevent_task_overlap(lock_name, timeout_seconds):
+    """Prevent duplicate Celery deliveries from running the same expensive job together."""
+    def decorate(task_function):
+        @wraps(task_function)
+        def wrapped(*args, **kwargs):
+            from django.core.cache import cache
+
+            resolved_lock_name = lock_name(*args, **kwargs) if callable(lock_name) else lock_name
+            cache_key = f"celery-task-lock:{resolved_lock_name}"
+            token = uuid.uuid4().hex
+            if not cache.add(cache_key, token, timeout=timeout_seconds):
+                logger.info("Skipping %s: another invocation is still running", resolved_lock_name)
+                return f"{resolved_lock_name}: skipped (already running)"
+
+            try:
+                return task_function(*args, **kwargs)
+            finally:
+                # Do not release a lock that expired and was acquired by another worker.
+                if cache.get(cache_key) == token:
+                    cache.delete(cache_key)
+
+        return wrapped
+    return decorate
 
 
 @shared_task
@@ -128,6 +199,7 @@ def generate_daily_picks():
 
 
 @shared_task
+@prevent_task_overlap("football-data-match-status-sync", timeout_seconds=60 * 60)
 def sync_live_and_upcoming_matches():
     """
     Sync NDOGO, ya HARAKA — inasasisha status/score za mechi zinazoweza
@@ -177,23 +249,15 @@ def sync_live_and_upcoming_matches():
 
         checked_count += 1
         data = resp.json()
-        new_status = STATUS_MAP.get(data["status"], match.status)
-        home_score = data["score"]["fullTime"]["home"]
-        away_score = data["score"]["fullTime"]["away"]
-
-        changed = (
-            new_status != match.status
-            or home_score != match.home_score
-            or away_score != match.away_score
-        )
-        if changed:
-            match.status = new_status
-            match.home_score = home_score
-            match.away_score = away_score
-            match.save(update_fields=["status", "home_score", "away_score", "updated_at"])
+        try:
+            synced = parse_match_sync_data(data)
+        except Exception as exc:
+            logger.warning("Quick sync: unsupported match payload for #%s: %s", match.id, exc)
+            time.sleep(6.5)
+            continue
+        if apply_match_sync_payload(match, synced, "Quick sync"):
             updated_count += 1
             data_changed = True
-            logger.info(f"Quick sync: Match #{match.id} -> {new_status} ({home_score}-{away_score})")
 
         time.sleep(6.5)  # heshimu rate limit 10 req/min
 
@@ -206,6 +270,7 @@ def sync_live_and_upcoming_matches():
 
 
 @shared_task
+@prevent_task_overlap("football-data-match-status-sync", timeout_seconds=60 * 60)
 def sync_recently_finished_matches():
     """
     Sync mechi zilizoisha hivi karibuni (masaa 72 zilopita).
@@ -256,23 +321,15 @@ def sync_recently_finished_matches():
 
         checked_count += 1
         data = resp.json()
-        new_status = STATUS_MAP.get(data["status"], match.status)
-        home_score = data["score"]["fullTime"]["home"]
-        away_score = data["score"]["fullTime"]["away"]
-
-        changed = (
-            new_status != match.status
-            or home_score != match.home_score
-            or away_score != match.away_score
-        )
-        if changed:
-            match.status = new_status
-            match.home_score = home_score
-            match.away_score = away_score
-            match.save(update_fields=["status", "home_score", "away_score", "updated_at"])
+        try:
+            synced = parse_match_sync_data(data)
+        except Exception as exc:
+            logger.warning("Finished sync: unsupported match payload for #%s: %s", match.id, exc)
+            time.sleep(6.5)
+            continue
+        if apply_match_sync_payload(match, synced, "Finished sync"):
             updated_count += 1
             data_changed = True
-            logger.info(f"Finished sync: Match #{match.id} -> {new_status} ({home_score}-{away_score})")
 
         time.sleep(6.5)  # heshimu rate limit 10 req/min
 
@@ -288,133 +345,86 @@ def sync_recently_finished_matches():
 
 
 @shared_task
+@prevent_task_overlap("ai-track-record-snapshot", timeout_seconds=2 * 60 * 60)
 def generate_ai_track_record_snapshot():
     """
-    Kila siku (04:00), hesabu upya utendaji wa AI kwa mechi ZOTE
-    zilizokwisha (per-market accuracy — ligi zote na kila ligi peke
-    yake) kwa kutumia Elo ya kabla ya kickoff iliyojengwa kwa mpangilio
-    wa kihistoria, weekly trend (kutoka RESULT_RECAP cards), na
-    'boldest correct calls'. Hifadhi kama snapshot MOJA.
+    Kila siku (04:00), hesabu utendaji wa Bashiri Picks zilizorekodiwa
+    kabla ya kickoff pekee. Usirudie kutabiri historia kwa model artifact
+    ya sasa: artifact inaweza kuwa imefunzwa kwa matokeo hayo hayo.
     """
-    from feed.models import Card
+    from .models import AITrackRecordSnapshot, BashiriPickSnapshot
 
-    from .models import AITrackRecordSnapshot
-    from .services import MARKET_DEFINITIONS, is_prediction_correct
+    eligible_picks = BashiriPickSnapshot.objects.filter(
+        status__in=["WON", "LOST"],
+        created_at__lte=F("match__kickoff_at"),
+    ).select_related("match__league", "match__home_team", "match__away_team")
 
-    finished_matches = list(
-        Match.objects.filter(
-            status="FINISHED", home_score__isnull=False, away_score__isnull=False
-        )
-        .select_related("league", "home_team", "away_team")
-        .order_by("kickoff_at", "pk")
-    )
-    pre_match_elo = build_pre_match_elo_features(
-        finished_matches,
-        load_models()["elo"],
-    )
-
-    market_keys = list(MARKET_DEFINITIONS.keys())
-
-    def empty_stats():
-        return {k: {"correct": 0, "total": 0} for k in market_keys}
-
-    overall_stats = empty_stats()
+    overall_stats = {}
     league_stats = {}
 
-    for match in finished_matches:
-        try:
-            prediction = predict_match(
-                match,
-                elo_scaled=pre_match_elo[match.pk],
-            )
-        except ValueError:
-            continue
+    def add_result(stats, key, is_correct):
+        bucket = stats.setdefault(key, {"correct": 0, "total": 0})
+        bucket["total"] += 1
+        bucket["correct"] += int(is_correct)
 
-        league_key = match.league.poisson_key
-        if league_key not in league_stats:
-            league_stats[league_key] = empty_stats()
-
-        for market_key in market_keys:
-            definition = MARKET_DEFINITIONS[market_key]
-            source_data = prediction.get(definition["source_key"], {})
-            if not definition["options"]:
-                continue
-            available_options = [
-                option for option in definition["options"]
-                if option["key"] in source_data
-                and source_data[option["key"]] is not None
-            ]
-            if not available_options:
-                logger.warning(
-                    "Skipping %s for match %s: no prediction options in %s",
-                    market_key,
-                    match.id,
-                    definition["source_key"],
-                )
-                continue
-            best_key = max(
-                available_options,
-                key=lambda option: source_data[option["key"]],
-            )["key"]
-            correct = is_prediction_correct(market_key, best_key, match.home_score, match.away_score)
-
-            overall_stats[market_key]["total"] += 1
-            league_stats[league_key][market_key]["total"] += 1
-            if correct:
-                overall_stats[market_key]["correct"] += 1
-                league_stats[league_key][market_key]["correct"] += 1
+    for pick in eligible_picks.iterator(chunk_size=500):
+        add_result(overall_stats, pick.market_key, pick.status == "WON")
+        league_stats.setdefault(pick.match.league.poisson_key, {})
+        add_result(
+            league_stats[pick.match.league.poisson_key],
+            pick.market_key,
+            pick.status == "WON",
+        )
 
     def finalize(stats):
-        result = {}
-        for k, v in stats.items():
-            pct = round((v["correct"] / v["total"]) * 100, 1) if v["total"] else 0.0
-            result[k] = {"correct": v["correct"], "total": v["total"], "accuracy_percentage": pct}
-        return result
+        return {
+            key: {
+                "correct": values["correct"],
+                "total": values["total"],
+                "accuracy_percentage": round(values["correct"] / values["total"] * 100, 1),
+            }
+            for key, values in sorted(stats.items())
+        }
 
     overall_finalized = finalize(overall_stats)
-    leagues_finalized = {lk: {"markets": finalize(lv)} for lk, lv in league_stats.items()}
+    leagues_finalized = {
+        league_key: {"markets": finalize(markets)}
+        for league_key, markets in league_stats.items()
+    }
 
-    # Weekly trend (1X2, wiki 8 za mwisho) — kutoka RESULT_RECAP cards zilizoshahifadhiwa (haraka)
+    # Rolling eight-week chart of settled, pre-kickoff Bashiri Picks.
     weekly_trend = []
     now = timezone.now()
     for i in range(7, -1, -1):
         week_end = now - timedelta(weeks=i)
         week_start = week_end - timedelta(days=7)
-        recaps = Card.objects.filter(
-            type="RESULT_RECAP", created_at__gte=week_start, created_at__lt=week_end
+        week_picks = eligible_picks.filter(settled_at__gte=week_start, settled_at__lt=week_end)
+        counts = week_picks.aggregate(
+            total=Count("id"), correct=Count("id", filter=Q(status="WON"))
         )
-        total = recaps.count()
+        total = counts["total"] or 0
         if total == 0:
             continue
-        correct = sum(1 for r in recaps if r.data.get("was_correct"))
         weekly_trend.append({
             "week_start": week_start.date().isoformat(),
-            "accuracy_percentage": round((correct / total) * 100, 1),
+            "accuracy_percentage": round((counts["correct"] / total) * 100, 1),
         })
 
-    # Boldest correct calls — RESULT_RECAP zenye was_correct=True, ai_confidence ndogo zaidi
-    # (sorting kwa Python, si DB JSON ordering, kuepuka makoso ya string-vs-number comparison)
-    candidates = list(
-        Card.objects.filter(type="RESULT_RECAP", data__was_correct=True)
-        .select_related("match", "match__home_team", "match__away_team")
-        .order_by("-created_at")[:200]
-    )
-    candidates.sort(key=lambda c: c.data.get("ai_confidence", 100))
-
+    # Lowest-confidence successful picks, sourced from actual pre-match snapshots.
+    candidates = eligible_picks.filter(status="WON").order_by("confidence", "-settled_at")[:5]
     boldest_calls = []
-    for card in candidates[:5]:
-        if not card.match_id:
-            continue
+    for pick in candidates:
         boldest_calls.append({
-            "match_id": card.match_id,
-            "home_team": card.match.home_team.name,
-            "away_team": card.match.away_team.name,
-            "ai_confidence": card.data.get("ai_confidence"),
-            "ai_predicted": card.data.get("ai_predicted"),
-            "date": card.created_at.date().isoformat(),
+            "match_id": pick.match_id,
+            "home_team": pick.match.home_team.name,
+            "away_team": pick.match.away_team.name,
+            "ai_confidence": round(pick.confidence, 1),
+            "ai_predicted": pick.option_label,
+            "date": pick.match.kickoff_at.date().isoformat(),
         })
 
     AITrackRecordSnapshot.objects.create(data={
+        "record_basis": "BASHIRI_PICK_SNAPSHOTS_PRE_KICKOFF",
         "overall": {"markets": overall_finalized},
         "leagues": leagues_finalized,
         "weekly_trend": weekly_trend,
@@ -428,15 +438,16 @@ def generate_ai_track_record_snapshot():
     if old_ids:
         AITrackRecordSnapshot.objects.filter(id__in=old_ids).delete()
 
-    return f"AI Track Record snapshot: mechi {len(finished_matches)} zimechambuliwa"
+    return f"AI Track Record snapshot: {eligible_picks.count()} pre-kickoff picks zilizokaa"
 
 
 @shared_task
+@prevent_task_overlap("fetch-team-standings", timeout_seconds=2 * 60 * 60)
 def fetch_team_standings_task():
     """
     Fetch current team standings from Football Data Org.
     Updates TeamStanding model for all leagues.
-    Celery Beat: daily at 00:00 UTC.
+    Celery Beat: daily at 04:15 Africa/Dar_es_Salaam.
     """
     try:
         logger.info("Starting team standings fetch task")
@@ -669,9 +680,10 @@ def sync_free_odds_task():
 
     summary = sync_free_odds()
     logger.info(
-        "sync_free_odds_task: %s rows, %s matched (%s new, %s updated), %s unmatched",
+        "sync_free_odds_task: %s rows, %s matched (%s created, %s changed, %s unchanged), %s unmatched (%s)",
         summary["rows"], summary["matched"], summary["created"],
-        summary["updated"], len(summary["unmatched"]),
+        summary["updated"], summary["unchanged"], len(summary["unmatched"]),
+        summary["unmatched_reasons"],
     )
     if summary["unmatched"]:
         logger.info("Unmatched free-odds rows (first 20): %s", summary["unmatched"][:20])

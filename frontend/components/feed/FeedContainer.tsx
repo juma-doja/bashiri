@@ -47,15 +47,18 @@ export function FeedContainer({ externalRefreshKey }: { externalRefreshKey?: num
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const lastRefreshTimeRef = useRef<number>(0);
   const loadMoreInFlightRef = useRef(false);
+  const feedRequestVersionRef = useRef(0);
   const loadObserverRef = useRef<IntersectionObserver | null>(null);
 
   const loadAllCards = useCallback(async (reset = false) => {
     if (loadMoreInFlightRef.current && !reset) return;
+    const requestVersion = ++feedRequestVersionRef.current;
     loadMoreInFlightRef.current = true;
     if (reset) setFeedError(null);
     try {
       // Load all cards at once (no pagination)
       const data = await getFeed(1000, 0); // Large limit to get all cards
+      if (requestVersion !== feedRequestVersionRef.current) return;
       setCards((prev) => {
         if (reset) return data.results;
         const existingIds = new Set(prev.map((card) => card.id));
@@ -66,8 +69,10 @@ export function FeedContainer({ externalRefreshKey }: { externalRefreshKey?: num
       console.error("Failed to load feed:", error);
       setFeedError(error instanceof Error ? error.message : "Imeshindikana kupakia feed.");
     } finally {
-      setLoading(false);
-      loadMoreInFlightRef.current = false;
+      if (requestVersion === feedRequestVersionRef.current) {
+        setLoading(false);
+        loadMoreInFlightRef.current = false;
+      }
     }
   }, []);
 
@@ -82,26 +87,26 @@ export function FeedContainer({ externalRefreshKey }: { externalRefreshKey?: num
   // Smart refresh: append new data without reset
   const smartRefresh = useCallback(async () => {
     // Only refresh if feed is visible and page is active
-    if (!isVisible || !isPageVisible) return;
+    if (!isVisible || !isPageVisible || loadMoreInFlightRef.current) return;
     
     // Debounce: don't refresh if we just refreshed (within 10 seconds)
     const now = Date.now();
     if (now - lastRefreshTimeRef.current < 10000) return;
     
     lastRefreshTimeRef.current = now;
+    const requestVersion = ++feedRequestVersionRef.current;
     
     try {
       // Fetch latest items and prepend them if they're new
       const data = await getFeed(1000, 0);
+      if (requestVersion !== feedRequestVersionRef.current) return;
       
       setCards(prevCards => {
-        const existingIds = new Set(prevCards.map(card => card.id));
-        const newCards = data.results.filter(card => !existingIds.has(card.id));
-        
-        if (newCards.length > 0) {
-          return [...newCards, ...prevCards];
-        }
-        return prevCards;
+        const latestById = new Map(data.results.map((card) => [card.id, card]));
+        const updatedExisting = prevCards.map((card) => latestById.get(card.id) ?? card);
+        const existingIds = new Set(prevCards.map((card) => card.id));
+        const newCards = data.results.filter((card) => !existingIds.has(card.id));
+        return newCards.length > 0 ? [...newCards, ...updatedExisting] : updatedExisting;
       });
     } catch (error) {
       console.error('Smart refresh failed:', error);

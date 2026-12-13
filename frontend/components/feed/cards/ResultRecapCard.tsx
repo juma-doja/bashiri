@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, X, ChevronDown, ChevronUp, Sparkles } from "lucide-react";
+import { Check, X, ChevronDown, ChevronUp, Award } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function ResultRecapCard({ matchId, data }: { matchId: number | null; data: any }) {
@@ -25,7 +25,7 @@ export function ResultRecapCard({ matchId, data }: { matchId: number | null; dat
         <div className="flex items-center gap-3">
           {is_bashiri_pick && (
             <div className="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider" style={{ borderColor: "var(--border-gold)", background: "var(--brand-highlight)", color: "var(--brand-charcoal)" }}>
-              <Sparkles size={10} />
+              <Award size={10} />
               BASHIRI PICK
             </div>
           )}

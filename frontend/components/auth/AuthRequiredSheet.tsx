@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { LogIn, Sparkles, Lock, X } from "lucide-react";
+import { LogIn, ShieldCheck, Lock, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BashiriButton } from "@/components/ui/Button";
 import { useAuthGateStore } from "@/stores/authGate.store";
@@ -94,7 +94,7 @@ export function AuthRequiredSheet() {
             <div className="mb-6 flex flex-col items-center text-center">
               <div className="relative mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border border-[var(--border-gold)] bg-[var(--brand-blue-soft)]">
                 <Lock size={32} className="text-[var(--brand-blue-strong)]" />
-                <Sparkles size={16} className="absolute right-3 top-3 text-[var(--status-warning)]" />
+                <ShieldCheck size={16} className="absolute right-3 top-3 text-[var(--status-warning)]" />
               </div>
 
               <p id="auth-required-description" className="max-w-[280px] text-sm leading-relaxed text-[var(--text-2)]">

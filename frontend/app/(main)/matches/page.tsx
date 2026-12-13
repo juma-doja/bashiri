@@ -34,6 +34,7 @@ export default function MatchesPage() {
     (searchParams.get("tab") as "fixtures" | "live" | "finished") || "fixtures"
   );
   const [matches, setMatches] = useState<Match[]>([]);
+  const [expandedOddsMatchId, setExpandedOddsMatchId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState(searchParams.get("q") || "");
@@ -221,6 +222,12 @@ export default function MatchesPage() {
   useEffect(() => {
     getLeagues().then(setLeagues);
   }, []);
+
+  useEffect(() => {
+    if (expandedOddsMatchId !== null && !matches.some((match) => match.id === expandedOddsMatchId)) {
+      setExpandedOddsMatchId(null);
+    }
+  }, [expandedOddsMatchId, matches]);
 
   // Save preferences to localStorage
   useEffect(() => {
@@ -743,6 +750,9 @@ export default function MatchesPage() {
                       matchId={match.id}
                       homeTeam={match.home_team.name}
                       awayTeam={match.away_team.name}
+                      matchStatus={match.status}
+                      expanded={expandedOddsMatchId === match.id}
+                      onExpandedChange={(open) => setExpandedOddsMatchId(open ? match.id : null)}
                       compact
                     />
                     {user && match.status === "SCHEDULED" && (

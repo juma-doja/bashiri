@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { voteOnPoll } from "@/lib/api/feed";
+import { getPollVoteState, voteOnPoll } from "@/lib/api/feed";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 
@@ -54,10 +54,10 @@ export function PollCard({ cardId, data, variant = "dark" }: PollCardProps) {
         requireAuth("Piga kura yako sasa — jisajili kwa dakika chache!");
         return;
       }
-      setTallies((currentTallies) => ({
-        ...currentTallies,
-        [choice]: (currentTallies[choice] || 0) + 1,
-      }));
+      const latestTallies = getTallies(response?.tallies);
+      setTallies(Object.keys(latestTallies).length > 0
+        ? latestTallies
+        : (currentTallies) => ({ ...currentTallies, [choice]: (currentTallies[choice] || 0) + 1 }));
       setVoted(true);
     } catch (voteError) {
       const errorMessage = voteError instanceof Error
@@ -66,10 +66,13 @@ export function PollCard({ cardId, data, variant = "dark" }: PollCardProps) {
       setError(errorMessage);
 
       if (errorMessage.toLocaleLowerCase().includes("tayari umepiga kura") || errorMessage.toLocaleLowerCase().includes("already voted")) {
-        setVoted(true);
-        const latestTallies = getTallies(data.tallies);
-        if (Object.keys(latestTallies).length > 0) {
-          setTallies(latestTallies);
+        try {
+          const latest = await getPollVoteState(cardId);
+          setTallies(getTallies(latest.tallies));
+          setVoted(Boolean(latest.user_vote));
+          setError("");
+        } catch {
+          setVoted(true);
         }
       }
     } finally {

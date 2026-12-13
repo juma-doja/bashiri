@@ -129,33 +129,16 @@ MARKET_EVALUATION_KEY_MAP = {
 
 def get_market_evaluation(market_key: str, option_key: str) -> Optional[Dict[str, Any]]:
     """
-    Load market evaluation data from production JSON.
+    Read market evaluation data from the already cached production artifact.
     
     Returns None if evaluation data is not available.
     """
     try:
-        import json
-        import os
-        
-        # Load production JSON directly
-        model_path = os.path.join(
-            os.path.dirname(__file__),
-            "ml",
-            "data",
-            "BASHIRI_PRODUCTION_MODEL.json"
-        )
-        
-        if not os.path.exists(model_path):
-            logger.warning(f"Production JSON not found at {model_path}")
-            return None
-        
-        with open(model_path, "r", encoding="utf-8") as f:
-            production_json = json.load(f)
-        
         market_eval_key = MARKET_EVALUATION_KEY_MAP.get((market_key, option_key))
         if not market_eval_key:
             return None
         
+        production_json = load_models()
         market_evaluation = production_json.get("market_evaluation", {})
         markets = market_evaluation.get("markets", {})
         evaluation = markets.get(market_eval_key, {})
@@ -322,7 +305,10 @@ def calculate_confidence_score(
     
     confidence = prob_score * quality_multiplier * calibration_status
     
-    # Adjust based on historical market reliability if available
+    # Only use evaluation sample size as a conservative evidence-size signal.
+    # Aggregate hit rate and absolute Brier values are not comparable measures
+    # of reliability across markets with different base rates; calibration is
+    # disabled in this artifact, so those metrics must not boost a pick.
     if market_evaluation:
         # Use sample size as evidence quality indicator
         sample_size = market_evaluation.get("sample_size")
@@ -339,29 +325,7 @@ def calculate_confidence_score(
                 sample_multiplier = 0.80  # Small sample - less confident
             confidence *= sample_multiplier
         
-        # Use hit_rate as reliability indicator
-        hit_rate = market_evaluation.get("hit_rate")
-        if hit_rate is not None:
-            # If hit_rate is higher than expected, boost confidence
-            # If hit_rate is lower than predicted, reduce confidence
-            mean_pred = market_evaluation.get("mean_predicted_probability", 0.5)
-            if hit_rate > mean_pred:
-                # Model underestimates this market, it's more reliable
-                confidence *= 1.02
-            elif hit_rate < mean_pred:
-                # Model overestimates this market, it's less reliable
-                confidence *= 0.98
-        
-        # Use Brier Score (lower is better)
-        brier_score = market_evaluation.get("brier_score")
-        if brier_score is not None:
-            # Brier Score ranges from 0 to 1, lower is better
-            # If Brier Score is good (< 0.25), boost confidence
-            if brier_score < 0.20:
-                confidence *= 1.03
-            elif brier_score > 0.30:
-                confidence *= 0.97
-    
+
     # Clamp to [0, 1]
     return max(0.0, min(1.0, confidence))
 
@@ -370,35 +334,16 @@ def calculate_confidence_score(
 # ======================================================================
 
 def calculate_recommendation_score(
-    raw_probability: float,
     confidence_score: float,
-    data_quality: str,
 ) -> float:
     """
-    Calculate final recommendation score for ranking.
-    
-    This combines raw probability with evidence quality.
-    
-    Formula:
-        score = (raw_probability / 100) * confidence_score * quality_weight
-    
-    Returns score in [0, 1]
+    Rank on the existing probability-weighted evidence score.
+
+    `confidence_score` already includes the normalized raw probability and
+    data-quality adjustments. Multiplying probability or quality again would
+    count both twice and skew ranking toward the highest probability.
     """
-    # Normalize probability to [0, 1]
-    norm_prob = raw_probability / 100.0
-    
-    # Quality weights
-    quality_weights = {
-        "HIGH": 1.0,
-        "MEDIUM": 0.85,
-        "LOW": 0.6,
-    }
-    quality_weight = quality_weights.get(data_quality, 0.5)
-    
-    # Final score
-    score = norm_prob * confidence_score * quality_weight
-    
-    return max(0.0, min(1.0, score))
+    return max(0.0, min(1.0, confidence_score))
 
 
 # ======================================================================
@@ -504,11 +449,7 @@ def generate_recommendation(
                 continue
             
             # Calculate recommendation score
-            rec_score = calculate_recommendation_score(
-                raw_prob,
-                confidence,
-                data_quality,
-            )
+            rec_score = calculate_recommendation_score(confidence)
             
             candidates.append({
                 "market_key": market_key,

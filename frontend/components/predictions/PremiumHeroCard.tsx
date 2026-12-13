@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { Sparkles, TrendingUp } from "lucide-react";
+import { Award, TrendingUp } from "lucide-react";
 import { PremiumCard } from "@/components/ui/GlassCard";
 import { ConfidenceBadge, getConfidenceMicrocopy } from "./ui/ConfidenceBadge";
 import { getMarketIcon } from "./ui/MarketIcons";
@@ -50,7 +50,7 @@ export function PremiumHeroCard({
         {/* AI Badge */}
         <div className="absolute top-3 right-3">
           <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-gradient-to-r from-[var(--brand-primary)]/20 to-[var(--brand-accent)]/20 border border-[var(--brand-primary)]/30">
-            <Sparkles size={12} className="text-[var(--brand-primary)]" />
+            <Award size={12} className="text-[var(--brand-primary)]" />
             <span className="text-[10px] font-bold text-[var(--brand-primary)]">AI BEST PICK</span>
           </div>
         </div>

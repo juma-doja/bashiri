@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Sparkles, TrendingUp, Award, Target } from 'lucide-react'
+import { Brain, TrendingUp, Award, Target } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { getAIPerformanceStats, AIPerformanceStats } from '@/lib/api/predictions'
 
@@ -57,7 +57,7 @@ export function AIWeeklyReport() {
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Sparkles size={16} style={{ color: "var(--brand-gold-text)" }} />
+          <Brain size={16} style={{ color: "var(--brand-gold-text)" }} />
           <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--brand-gold-text)" }}>
             AI Weekly Report
           </span>

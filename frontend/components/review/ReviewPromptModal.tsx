@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 interface ReviewPromptModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onWriteReview: () => void;
+  onWriteReview: (rating: number) => void;
 }
 
 export function ReviewPromptModal({ isOpen, onClose, onWriteReview }: ReviewPromptModalProps) {
@@ -31,7 +31,7 @@ export function ReviewPromptModal({ isOpen, onClose, onWriteReview }: ReviewProm
 
   const handleWriteReview = () => {
     localStorage.setItem('hasSeenReviewPrompt', 'true');
-    onWriteReview();
+    onWriteReview(rating);
   };
 
   return (

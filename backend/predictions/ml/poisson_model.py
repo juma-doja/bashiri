@@ -2244,6 +2244,7 @@ def predict_fixture(
                     },
                     "market": {
                         "provider": market_probabilities.get("provider"),
+                        "source_kind": market_probabilities.get("source_kind"),
                         "updated_at": market_probabilities.get("updated_at"),
                         "fair_probabilities": fit["targets"],
                         "fit_rmse": round(fit["rmse"], 6),

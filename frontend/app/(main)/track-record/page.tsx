@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getAITrackRecord, AITrackRecord, League, getAIAnalytics, AIAnalytics } from "@/lib/api/predictions";
+import { getAITrackRecord, AITrackRecord, League, getBashiriPickAnalytics, BashiriPickAnalytics } from "@/lib/api/predictions";
 import { getLeagues } from "@/lib/api/settings";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid, Area, AreaChart, BarChart, Bar } from "recharts";
-import { ArrowLeft, TrendingUp, Sparkles, Filter } from "lucide-react";
+import { ArrowLeft, TrendingUp, Filter } from "lucide-react";
 import { shouldReduceMotion, getAnimationDuration, getAnimationEasing } from "@/utils/animation";
 import { useMobileTooltip } from "@/hooks/useMobileTooltip";
 
@@ -33,14 +33,13 @@ export default function AITrackRecordPage() {
   const router = useRouter();
   const [league, setLeague] = useState("");
   const [data, setData] = useState<AITrackRecord | null>(null);
-  const [aiAnalytics, setAiAnalytics] = useState<AIAnalytics | null>(null);
+  const [bashiriAnalytics, setBashiriAnalytics] = useState<BashiriPickAnalytics | null>(null);
   const [leagues, setLeagues] = useState<{ key: string; label: string }[]>([
     { key: "", label: "Ligi Zote" }
   ]);
   const [loading, setLoading] = useState(true);
   const [notReady, setNotReady] = useState(false);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
-  const [feedType, setFeedType] = useState<"STANDARD" | "PREMIUM">("STANDARD");
   const { tooltip, handleChartClick, hideTooltip } = useMobileTooltip();
 
   useEffect(() => {
@@ -77,10 +76,13 @@ export default function AITrackRecordPage() {
 
   useEffect(() => {
     setAnalyticsLoading(true);
-    getAIAnalytics({ range: "this_week", breakdown: "all" })
-      .then((d) => { setAiAnalytics(d); setAnalyticsLoading(false); })
+    getBashiriPickAnalytics({
+      range: "last_30_days",
+      league: league || undefined,
+    })
+      .then((d) => { setBashiriAnalytics(d); setAnalyticsLoading(false); })
       .catch(() => { setAnalyticsLoading(false); });
-  }, [feedType]);
+  }, [league]);
 
   return (
     <div>
@@ -92,7 +94,7 @@ export default function AITrackRecordPage() {
           <h1 className="text-2xl font-black text-[var(--brand-blue-strong)]">Bashiri Track Record</h1>
         </div>
         <p className="text-xs mb-4" style={{ color: "var(--text-3)" }}>
-          Uwazi kamili — jinsi AI yetu ilivyofanya kwa mechi zote zilizopita.
+          Takwimu zinatokana na Bashiri Picks zilizorekodiwa kabla ya kickoff; mechi zisizo na pick hazihesabiwi.
         </p>
         <div className="flex gap-2 overflow-x-auto">
           {leagues.map((l: { key: string; label: string }) => (
@@ -117,13 +119,13 @@ export default function AITrackRecordPage() {
       ) : (
         <div className="px-5 space-y-6 pb-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>Usahihi kwa Kila Soko</p>
+            <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>Usahihi wa Bashiri Pick kwa Kila Soko</p>
             <div className="space-y-2">
               {Object.entries(data.markets).map(([key, stat]) => (
                 <div key={key} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
                   <div>
                     <p className="text-sm font-bold text-[var(--text-1)]">{MARKET_LABELS[key] || key}</p>
-                    <p className="text-[10px]" style={{ color: "var(--text-3)" }}>{stat.correct}/{stat.total} mechi</p>
+                    <p className="text-[10px]" style={{ color: "var(--text-3)" }}>{stat.correct}/{stat.total} picks zilizotatuliwa</p>
                   </div>
                   <span className="text-lg font-black" style={{ color: stat.accuracy_percentage >= 50 ? "var(--success)" : "var(--warning)" }}>
                     {stat.accuracy_percentage}%
@@ -137,7 +139,7 @@ export default function AITrackRecordPage() {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <TrendingUp size={16} style={{ color: "var(--brand-primary)" }} />
-                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-3)" }}>Mwelekeo wa Wiki 8 za Mwisho (1X2)</p>
+                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-3)" }}>Mwelekeo wa Picks za Wiki 8 za Mwisho</p>
               </div>
               <div
                 className="rounded-2xl p-4 cursor-pointer relative chart-glass"
@@ -237,77 +239,42 @@ export default function AITrackRecordPage() {
             </div>
           )}
 
-          {/* AI Pick Live Accuracy Section */}
-          {aiAnalytics && (
+          {/* Recent settled Bashiri Pick accuracy */}
+          {bashiriAnalytics && (
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Sparkles size={16} style={{ color: "var(--brand-primary)" }} />
-                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-3)" }}>Bashiri Pick Live Accuracy</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setFeedType("STANDARD")}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold"
-                    style={{ background: feedType === "STANDARD" ? "var(--brand-accent)" : "var(--surface-2)", color: feedType === "STANDARD" ? "#000" : "var(--text-3)" }}
-                  >
-                    Standard
-                  </button>
-                  <button
-                    onClick={() => setFeedType("PREMIUM")}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold"
-                    style={{ background: feedType === "PREMIUM" ? "var(--brand-accent)" : "var(--surface-2)", color: feedType === "PREMIUM" ? "#000" : "var(--text-3)" }}
-                  >
-                    Premium
-                  </button>
-                </div>
+              <div className="flex items-center gap-2 mb-3">
+                <TrendingUp size={16} style={{ color: "var(--brand-primary)" }} />
+                <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-3)" }}>Bashiri Pick · Siku 30 za Mwisho</p>
               </div>
 
               {/* Summary Stats */}
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div className="rounded-2xl p-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
-                  <p className="text-xs" style={{ color: "var(--text-3)" }}>Total Picks</p>
-                  <p className="text-2xl font-black text-[var(--text-1)]">{aiAnalytics.total_picks}</p>
+                  <p className="text-xs" style={{ color: "var(--text-3)" }}>Picks zote</p>
+                  <p className="text-2xl font-black text-[var(--text-1)]">{bashiriAnalytics.summary.total_picks}</p>
                 </div>
                 <div className="rounded-2xl p-4" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
-                  <p className="text-xs" style={{ color: "var(--text-3)" }}>Settled</p>
-                  <p className="text-2xl font-black text-[var(--text-1)]">{aiAnalytics.total_picks - (aiAnalytics.market_breakdown?.reduce((acc, m) => acc + (m.picks - m.won - m.lost), 0) || 0)}</p>
+                  <p className="text-xs" style={{ color: "var(--text-3)" }}>Usahihi wa zilizotatuliwa</p>
+                  <p className="text-2xl font-black text-[var(--text-1)]">{bashiriAnalytics.summary.accuracy}%</p>
                 </div>
               </div>
-
-              {/* Tier Breakdown */}
-              {aiAnalytics.tier_breakdown && aiAnalytics.tier_breakdown.length > 0 && (
-                <div className="mb-4">
-                  <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>Accuracy by Tier</p>
-                  <div className="space-y-2">
-                    {aiAnalytics.tier_breakdown.map((tier) => (
-                      <div key={tier.tier} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
-                        <div>
-                          <p className="text-sm font-bold text-[var(--text-1)]">{tier.tier}</p>
-                          <p className="text-[10px]" style={{ color: "var(--text-3)" }}>{tier.won}/{tier.picks} picks</p>
-                        </div>
-                        <span className="text-lg font-black" style={{ color: tier.hit_rate >= 70 ? "var(--success)" : tier.hit_rate >= 50 ? "var(--warning)" : "var(--danger)" }}>
-                          {tier.hit_rate}%
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <p className="text-[10px] mb-3" style={{ color: "var(--text-3)" }}>
+                Hit-rate ya picks zilizoamuliwa; si faida ya betting. VOID na push hazihesabiwi kwenye usahihi.
+              </p>
 
               {/* Market Breakdown */}
-              {aiAnalytics.market_breakdown && aiAnalytics.market_breakdown.length > 0 && (
+              {bashiriAnalytics.market_breakdown.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>Accuracy by Market</p>
+                  <p className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: "var(--text-3)" }}>Usahihi kwa Soko</p>
                   <div className="space-y-2">
-                    {aiAnalytics.market_breakdown.map((market) => (
+                    {bashiriAnalytics.market_breakdown.map((market) => (
                       <div key={market.market} className="rounded-2xl p-4 flex items-center justify-between" style={{ background: "var(--surface-1)", border: "1px solid var(--border-1)" }}>
                         <div>
-                          <p className="text-sm font-bold text-[var(--text-1)]">{market.market_label}</p>
-                          <p className="text-[10px]" style={{ color: "var(--text-3)" }}>{market.won}/{market.picks} picks</p>
+                          <p className="text-sm font-bold text-[var(--text-1)]">{MARKET_LABELS[market.market] || market.market}</p>
+                          <p className="text-[10px]" style={{ color: "var(--text-3)" }}>{market.won}/{market.total} maamuzi · {market.total} zilizotatuliwa</p>
                         </div>
-                        <span className="text-lg font-black" style={{ color: market.hit_rate >= 70 ? "var(--success)" : market.hit_rate >= 50 ? "var(--warning)" : "var(--danger)" }}>
-                          {market.hit_rate}%
+                        <span className="text-lg font-black" style={{ color: market.accuracy >= 70 ? "var(--success)" : market.accuracy >= 50 ? "var(--warning)" : "var(--danger)" }}>
+                          {market.accuracy}%
                         </span>
                       </div>
                     ))}
@@ -316,6 +283,7 @@ export default function AITrackRecordPage() {
               )}
             </div>
           )}
+          {analyticsLoading && <p className="text-center text-xs" style={{ color: "var(--text-3)" }}>Inapakia takwimu za siku 30...</p>}
 
           <p className="text-center text-[10px]" style={{ color: "var(--text-3)" }}>
             Imetengenezwa: {data ? new Date(data.generated_at).toLocaleString("sw-TZ") : "N/A"}

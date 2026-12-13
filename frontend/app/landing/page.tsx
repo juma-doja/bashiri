@@ -22,7 +22,7 @@ import {
   Mic2,
   Radio,
   ShieldCheck,
-  Sparkles,
+  CheckCircle2,
   Target,
   Trophy,
   Users,
@@ -53,7 +53,7 @@ const STEPS = [
   { icon: <LineChart />, title: "Tunasoma", text: "Matokeo ya misimu mingi, form ya timu, magoli na jinsi kila timu inavyocheza nyumbani na ugenini." },
   { icon: <Brain />, title: "Tunachambua", text: "Bashiri inapima nguvu ya kila timu na kukadiria kila matokeo yanayowezekana ya mechi." },
   { icon: <Target />, title: "Tunalinganisha", text: "Tunaangalia soko linasema nini, na kukuonyesha nafasi ya kweli — sio hisia wala ushabiki." },
-  { icon: <Sparkles />, title: "Unachagua", text: "Bashiri Pick: chaguo lenye nafasi kubwa zaidi, likiwa na asilimia wazi unazoweza kuamini." },
+  { icon: <CheckCircle2 />, title: "Unachagua", text: "Bashiri Pick: chaguo lenye nafasi kubwa zaidi, likiwa na asilimia wazi unazoweza kuamini." },
 ]
 
 const FEATURES = [

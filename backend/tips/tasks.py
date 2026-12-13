@@ -1,5 +1,6 @@
 from celery import shared_task
 from django.utils import timezone
+from django.db import transaction
 from django.db.models import F
 from django.core.cache import cache
 from asgiref.sync import async_to_sync
@@ -7,6 +8,7 @@ import logging
 
 from .models import UserTip, TipPerformance, TipVote, TipShare
 from predictions.models import Match
+from predictions.tasks import prevent_task_overlap
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +17,7 @@ from .verification import verify_tip, VerificationResult
 
 
 @shared_task(bind=True, max_retries=3)
+@prevent_task_overlap("verify-tips", timeout_seconds=30 * 60)
 def verify_tips_task(self):
     """
     Verify pending tips when matches finish.
@@ -22,220 +25,183 @@ def verify_tips_task(self):
     """
     
     try:
-        # Get pending tips for finished matches
-        pending_tips = UserTip.objects.filter(
-            status="PENDING",
-            match__status="FINISHED"
-        ).select_related("match", "user").iterator(chunk_size=100)
-        
+        pending_tip_ids = UserTip.objects.filter(
+            status="PENDING", match__status__in=["FINISHED", "CANCELLED"]
+        ).values_list("id", flat=True).iterator(chunk_size=100)
+
         verified_count = 0
-        updated_users = set()
-        
-        for tip in pending_tips:
+        for tip_id in pending_tip_ids:
             try:
-                home_score = tip.match.home_score
-                away_score = tip.match.away_score
-                
-                # Determine if prediction was correct using centralized verification engine
-                verification_result = verify_tip(
-                    tip.market_key, tip.selection, home_score, away_score
-                )
-                
-                # Update tip status based on verification result
-                old_status = tip.status
-                tip.status = verification_result.value
-                tip.verified_at = timezone.now()
-                tip.save(update_fields=["status", "verified_at"])
-                
-                # Only update stats if status changed from PENDING (idempotency)
-                if old_status == "PENDING":
-                    # Update user performance stats
-                    perf, _ = TipPerformance.objects.get_or_create(user=tip.user)
-                    perf.total_tips += 1
-                    
-                    is_correct = verification_result == VerificationResult.WON
-                    is_void = verification_result == VerificationResult.VOID
-                    
+                with transaction.atomic():
+                    tip = UserTip.objects.select_for_update().get(pk=tip_id)
+                    if tip.status != "PENDING":
+                        continue
+
+                    match = tip.match
+                    if match.status == "CANCELLED":
+                        result = VerificationResult.VOID
+                        tip.status = result.value
+                        tip.verified_at = timezone.now()
+                        tip.save(update_fields=["status", "verified_at"])
+
+                        performance, _ = TipPerformance.objects.get_or_create(user_id=tip.user_id)
+                        performance = TipPerformance.objects.select_for_update().get(pk=performance.pk)
+                        performance.void_tips += 1
+                        performance.calculate_accuracy()
+                        performance.calculate_tipster_score()
+                        performance.save()
+                        tip.user.tip_accuracy = performance.accuracy_percentage
+                        tip.user.tipster_score = performance.tipster_score
+                        tip.user.save(update_fields=["tip_accuracy", "tipster_score"])
+                        transaction.on_commit(lambda tip_id=tip.id: _broadcast_tip_verified(
+                            tip_id, VerificationResult.VOID.value, False
+                        ))
+                        verified_count += 1
+                        continue
+                    home_score = match.outcome_home_score
+                    away_score = match.outcome_away_score
+                    if match.status != "FINISHED" or home_score is None or away_score is None:
+                        continue
+
+                    result = verify_tip(tip.market_key, tip.selection, home_score, away_score)
+                    tip.status = result.value
+                    tip.verified_at = timezone.now()
+                    tip.save(update_fields=["status", "verified_at"])
+
+                    performance, _ = TipPerformance.objects.get_or_create(user_id=tip.user_id)
+                    performance = TipPerformance.objects.select_for_update().get(pk=performance.pk)
+                    is_correct = result == VerificationResult.WON
+                    is_void = result == VerificationResult.VOID
+
+                    # total_tips was counted when the tip was created. Only
+                    # settled outcome counters belong in this settlement path.
                     if is_correct:
-                        perf.correct_tips += 1
-                        perf.current_streak += 1
-                        if perf.current_streak > perf.best_streak:
-                            perf.best_streak = perf.current_streak
+                        performance.correct_tips += 1
                     elif is_void:
-                        perf.void_tips += 1
-                        # VOID does not reset streak
+                        performance.void_tips += 1
                     else:
-                        perf.incorrect_tips += 1
-                        perf.current_streak = 0
-                    
-                    # Gamification: Award XP for correct tips
-                    if is_correct:
-                        from gamification.models import UserProgress, UserChallenge, DailyChallenge
-                        from gamification.services import check_and_award_achievements
-                        from datetime import date
-                        
-                        progress, _ = UserProgress.objects.get_or_create(user=tip.user)
-                        progress.add_xp(20)  # 20 XP for correct tip
-                        
-                        # Update challenge progress for WIN_3_TIPS and STREAK_3
-                        today = date.today()
-                        win_challenge = DailyChallenge.objects.filter(
-                            challenge_type="WIN_3_TIPS",
-                            challenge_date=today,
-                            is_active=True
-                        ).first()
-                        if win_challenge:
-                            user_challenge, _ = UserChallenge.objects.get_or_create(
-                                user=tip.user,
-                                challenge=win_challenge
-                            )
-                            user_challenge.update_progress(1)
-                        
-                        streak_challenge = DailyChallenge.objects.filter(
-                            challenge_type="STREAK_3",
-                            challenge_date=today,
-                            is_active=True
-                        ).first()
-                        if streak_challenge and perf.current_streak >= 3:
-                            user_challenge, _ = UserChallenge.objects.get_or_create(
-                                user=tip.user,
-                                challenge=streak_challenge
-                            )
-                            # Set current_value to actual streak
-                            user_challenge.current_value = perf.current_streak
-                            if user_challenge.current_value >= user_challenge.challenge.target_value:
-                                user_challenge.completed = True
-                                user_challenge.completed_at = timezone.now()
-                                progress.add_xp(streak_challenge.reward_xp)
-                            user_challenge.save()
-                        
-                        # Check for achievements
-                        check_and_award_achievements(tip.user)
-                        
-                        # Save progress
-                        progress.save()
-                
-                # Update market-specific stats
-                if tip.market_key == "1X2":
-                    perf.tips_1x2 += 1
-                    if is_correct:
-                        perf.correct_1x2 += 1
-                
-                elif tip.market_key == "BTTS":
-                    perf.tips_btts += 1
-                    if is_correct:
-                        perf.correct_btts += 1
-                
-                elif tip.market_key.startswith("OVER_UNDER"):
-                    perf.tips_over_under += 1
-                    if is_correct:
-                        perf.correct_over_under += 1
-                
-                elif tip.market_key == "DOUBLE_CHANCE":
-                    perf.tips_double_chance += 1
-                    if is_correct:
-                        perf.correct_double_chance += 1
-                
-                elif tip.market_key == "DRAW_NO_BET":
-                    perf.tips_dnb += 1
-                    if is_correct:
-                        perf.correct_dnb += 1
-                
-                # Update league-specific stats
-                league_code = tip.match.league.code.lower() if tip.match.league else None
-                if league_code:
-                    if league_code in ['epl', 'premier league']:
-                        perf.tips_epl += 1
-                        if is_correct:
-                            perf.correct_epl += 1
-                    elif league_code in ['laliga', 'la liga']:
-                        perf.tips_laliga += 1
-                        if is_correct:
-                            perf.correct_laliga += 1
-                    elif league_code in ['seriea', 'serie a']:
-                        perf.tips_seriea += 1
-                        if is_correct:
-                            perf.correct_seriea += 1
-                    elif league_code in ['bundesliga']:
-                        perf.tips_bundesliga += 1
-                        if is_correct:
-                            perf.correct_bundesliga += 1
-                    elif league_code in ['ligue1', 'ligue 1']:
-                        perf.tips_ligue1 += 1
-                        if is_correct:
-                            perf.correct_ligue1 += 1
-                
-                # Update recent form
-                if not is_void:
-                    perf.update_recent_form(is_correct)
+                        performance.incorrect_tips += 1
 
-                # Recalculate accuracies
-                perf.calculate_accuracy()
+                    if not is_void:
+                        market_fields = {
+                            "1X2": ("tips_1x2", "correct_1x2"),
+                            "BTTS": ("tips_btts", "correct_btts"),
+                            "DOUBLE_CHANCE": ("tips_double_chance", "correct_double_chance"),
+                            "DRAW_NO_BET": ("tips_dnb", "correct_dnb"),
+                        }
+                        if tip.market_key.startswith("OVER_UNDER"):
+                            fields = ("tips_over_under", "correct_over_under")
+                        else:
+                            fields = market_fields.get(tip.market_key)
+                        if fields:
+                            setattr(performance, fields[0], getattr(performance, fields[0]) + 1)
+                            if is_correct:
+                                setattr(performance, fields[1], getattr(performance, fields[1]) + 1)
 
-                # Calculate tipster score
-                perf.calculate_tipster_score()
+                        league_code = match.league.code.lower() if match.league else ""
+                        league_fields = {
+                            "epl": ("tips_epl", "correct_epl"),
+                            "premier league": ("tips_epl", "correct_epl"),
+                            "laliga": ("tips_laliga", "correct_laliga"),
+                            "la liga": ("tips_laliga", "correct_laliga"),
+                            "seriea": ("tips_seriea", "correct_seriea"),
+                            "serie a": ("tips_seriea", "correct_seriea"),
+                            "bundesliga": ("tips_bundesliga", "correct_bundesliga"),
+                            "ligue1": ("tips_ligue1", "correct_ligue1"),
+                            "ligue 1": ("tips_ligue1", "correct_ligue1"),
+                        }
+                        fields = league_fields.get(league_code)
+                        if fields:
+                            setattr(performance, fields[0], getattr(performance, fields[0]) + 1)
+                            if is_correct:
+                                setattr(performance, fields[1], getattr(performance, fields[1]) + 1)
+                        performance.update_recent_form()
 
-                # Save TipPerformance to database
-                perf.save()
+                    performance.recalculate_streaks()
 
-                # Update user model
-                tip.user.tip_accuracy = perf.accuracy_percentage
-                tip.user.tipster_score = perf.tipster_score
-                tip.user.current_streak = perf.current_streak
-                tip.user.best_streak = perf.best_streak
-                updated_users.add(tip.user.id)
+                    performance.calculate_accuracy()
+                    performance.calculate_tipster_score()
+                    performance.save()
 
-                # ⭐ BROADCAST TIP VERIFICATION via WebSocket
-                from tips.consumers import broadcast_tip_verified
-                async_to_sync(broadcast_tip_verified)(
-                    tip.id, tip.status, verification_result == VerificationResult.WON
-                )
+                    tip.user.tip_accuracy = performance.accuracy_percentage
+                    tip.user.tipster_score = performance.tipster_score
+                    tip.user.current_streak = performance.current_streak
+                    tip.user.best_streak = performance.best_streak
+                    tip.user.save(update_fields=[
+                        "tip_accuracy", "tipster_score", "current_streak", "best_streak"
+                    ])
+
+                    if is_correct:
+                        _award_tip_gamification(tip.user, performance.current_streak)
+
+                    transaction.on_commit(lambda tip_id=tip.id, status_value=tip.status, won=is_correct: (
+                        _broadcast_tip_verified(tip_id, status_value, won)
+                    ))
 
                 verified_count += 1
-                
-            except Exception as e:
-                logger.error(f"Error verifying tip {tip.id}: {str(e)}")
-                continue
-        
-        # Bulk update user streaks
-        if updated_users:
-            from accounts.models import User
-            users = User.objects.filter(id__in=updated_users)
-            for user in users:
-                perf = user.tip_performance
-                user.tip_accuracy = perf.accuracy_percentage
-                user.tipster_score = perf.tipster_score
-                user.current_streak = perf.current_streak
-                user.best_streak = perf.best_streak
-                user.save(update_fields=[
-                    'tip_accuracy', 'tipster_score', 'current_streak', 'best_streak'
-                ])
-        
-        # Invalidate leaderboard cache
+            except Exception:
+                logger.exception("Error verifying tip %s", tip_id)
+
         cache.delete("tips:leaderboard")
         cache.delete_pattern("tips:list:*")
 
-        # ⭐ BROADCAST LEADERBOARD UPDATE
         from tips.consumers import broadcast_leaderboard_update
         from tips.serializers import TipPerformanceSerializer
 
-        leaderboard = TipPerformance.objects.filter(
-            total_tips__gte=10
-        ).select_related('user').order_by('-accuracy_percentage')[:50]
-
+        leaderboard = TipPerformance.objects.annotate(
+            settled_tips=F("correct_tips") + F("incorrect_tips")
+        ).filter(
+            settled_tips__gte=10
+        ).select_related("user").order_by("-accuracy_percentage")[:50]
         serializer = TipPerformanceSerializer(leaderboard, many=True)
         async_to_sync(broadcast_leaderboard_update)(serializer.data)
 
-        logger.info(f"verify_tips_task: verified {verified_count} tips")
-        return {
-            'status': 'success',
-            'verified_count': verified_count
-        }
-    
+        logger.info("verify_tips_task: verified %s tips", verified_count)
+        return {"status": "success", "verified_count": verified_count}
     except Exception as exc:
-        logger.error(f"verify_tips_task failed: {str(exc)}")
-        # Retry after 60 seconds
+        logger.exception("verify_tips_task failed")
         raise self.retry(countdown=60, exc=exc)
+
+
+def _award_tip_gamification(user, current_streak):
+    """Apply tip XP and daily challenge progress inside the settlement transaction."""
+    from datetime import date
+    from gamification.models import DailyChallenge, UserChallenge, UserProgress
+    from gamification.services import check_and_award_achievements
+
+    progress, _ = UserProgress.objects.get_or_create(user=user)
+    progress.add_xp(20)
+
+    win_challenge = DailyChallenge.objects.filter(
+        challenge_type="WIN_3_TIPS", challenge_date=date.today(), is_active=True
+    ).first()
+    if win_challenge:
+        challenge, _ = UserChallenge.objects.get_or_create(user=user, challenge=win_challenge)
+        challenge.update_progress(1)
+
+    streak_challenge = DailyChallenge.objects.filter(
+        challenge_type="STREAK_3", challenge_date=date.today(), is_active=True
+    ).first()
+    if streak_challenge and current_streak >= 3:
+        challenge, _ = UserChallenge.objects.get_or_create(user=user, challenge=streak_challenge)
+        challenge.current_value = current_streak
+        if challenge.current_value >= challenge.challenge.target_value and not challenge.completed:
+            challenge.completed = True
+            challenge.completed_at = timezone.now()
+            progress.add_xp(challenge.challenge.reward_xp)
+        challenge.save()
+
+    check_and_award_achievements(user)
+    progress.save()
+
+
+def _broadcast_tip_verified(tip_id, status_value, is_correct):
+    """Broadcast after commit; a websocket outage must not undo settlement."""
+    try:
+        from tips.consumers import broadcast_tip_verified
+        async_to_sync(broadcast_tip_verified)(tip_id, status_value, is_correct)
+    except Exception:
+        logger.exception("Failed to broadcast verification for tip %s", tip_id)
 
 
 @shared_task
@@ -247,10 +213,12 @@ def update_leaderboard_task():
     
     try:
         # Get top performers
-        leaderboard = TipPerformance.objects.filter(
-            total_tips__gte=10
+        leaderboard = TipPerformance.objects.annotate(
+            settled_tips=F('correct_tips') + F('incorrect_tips')
+        ).filter(
+            settled_tips__gte=10
         ).select_related('user').order_by(
-            '-accuracy_percentage', '-total_tips'
+            '-accuracy_percentage', '-settled_tips'
         )[:100]
         
         # Cache results

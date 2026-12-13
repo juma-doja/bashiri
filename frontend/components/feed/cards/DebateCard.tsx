@@ -6,12 +6,16 @@ import { Flame } from "lucide-react";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { motion } from "framer-motion";
 
-function useCountdown(target: string) {
-  const [text, setText] = useState("");
+function useCountdown(target?: string) {
+  const [text, setText] = useState("—");
   useEffect(() => {
+    if (!target || Number.isNaN(new Date(target).getTime())) {
+      setText("Muda haujawekwa");
+      return;
+    }
     const interval = setInterval(() => {
       const diff = new Date(target).getTime() - Date.now();
-      if (diff <= 0) { setText("Imefungwa"); return; }
+      if (diff <= 0) { setText("Imefungwa"); clearInterval(interval); return; }
       const days = Math.floor(diff / 86400000);
       const hours = Math.floor((diff % 86400000) / 3600000);
       setText(`${days}d ${hours}h`);
@@ -31,17 +35,23 @@ export function DebateCard({ cardId, data }: { cardId: number; data: any }) {
   const isClosed = data.is_closed || data.voting_closed;
   const { requireAuth } = useRequireAuth();
 
+  useEffect(() => {
+    setTallies(data.tallies || {});
+    setVoted(!!data.user_vote);
+  }, [data.tallies, data.user_vote]);
+
   async function handleVote(choice: string) {
     if (voted || isClosed) return;
     if (!requireAuth("Piga kura yako sasa — jisajili kwa dakika chache!")) return;
     setError("");
+    setLoading(true);
     try {
       const response = await apiClient(`/feed/debates/${cardId}/vote/`, { method: "POST", body: JSON.stringify({ choice }) });
       if (!response) {
         requireAuth("Piga kura yako sasa — jisajili kwa dakika chache!");
         return;
       }
-      setTallies(response.tallies || data.tallies);
+      if (response.tallies) setTallies(response.tallies);
       setVoted(true);
     } catch (e: any) {
       // If user already voted, show results instead of error
@@ -51,6 +61,8 @@ export function DebateCard({ cardId, data }: { cardId: number; data: any }) {
       } else {
         setError(e.message || "Imeshindwa kupiga kura. Tafadhali jaribu tena.");
       }
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -121,7 +133,7 @@ export function DebateCard({ cardId, data }: { cardId: number; data: any }) {
                 </span>
                 {showResults && total > 0 && <span className="text-xs font-medium" style={{ color: "var(--brand-gold-text)" }}>{Math.round(pct * 100)}%</span>}
               </div>
-              {showResults && total > 0 && <ProgressBar value={pct} color="var(--brand-accent)" />}
+                {showResults && total > 0 && <ProgressBar value={pct} color="var(--brand-accent)" />}
             </button>
           );
         })}
@@ -130,8 +142,10 @@ export function DebateCard({ cardId, data }: { cardId: number; data: any }) {
       {voted && !isClosed && (
         <p className="text-xs mt-4 text-center font-medium" style={{ color: "var(--success)" }}>✓ Umeshiriki kwenye debate hii</p>
       )}
-      {data.is_closed && (
-        <p className="text-xs mt-4 text-center font-medium" style={{ color: "var(--success)" }}>🏁 Debate Closed — Result: {data.result}</p>
+      {isClosed && (
+        <p className="text-xs mt-4 text-center font-medium" style={{ color: "var(--success)" }}>
+          🏁 Debate imefungwa{data.result ? ` — Matokeo: ${data.result}` : " kwa kura mpya"}
+        </p>
       )}
     </div>
   );

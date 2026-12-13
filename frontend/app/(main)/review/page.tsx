@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Star, ArrowLeft, Send, CheckCircle, Heart } from "lucide-react";
 import { motion } from "framer-motion";
@@ -17,6 +17,13 @@ export default function ReviewPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const requestedRating = Number(new URLSearchParams(window.location.search).get("rating"));
+    if (Number.isInteger(requestedRating) && requestedRating >= 1 && requestedRating <= 5) {
+      setRating(requestedRating);
+    }
+  }, []);
 
   const shown = hoveredRating || rating;
   const canSubmit = rating > 0 && review.trim().length > 0 && !submitting;

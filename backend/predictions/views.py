@@ -2,7 +2,9 @@
 predictions/views.py
 """
 import datetime
-from django.db.models import Q, Sum, Max
+import math
+from django.db.models import Count, F, Q, Sum, Max
+from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.http import HttpResponse
@@ -10,7 +12,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 
 from core.cache_utils import cache_response
 
@@ -67,18 +69,27 @@ class FixturesView(APIView):
         # Get league filter
         league_filter = request.query_params.get("league")
         
-        # Get pagination parameters
-        offset = int(request.query_params.get("offset", 0))
-        limit = int(request.query_params.get("limit", 50))
+        # Get bounded pagination parameters
+        try:
+            offset = int(request.query_params.get("offset", 0))
+            limit = int(request.query_params.get("limit", 50))
+        except (TypeError, ValueError):
+            return Response({"detail": "limit and offset must be integers."}, status=400)
+        if offset < 0 or limit < 1 or limit > 100:
+            return Response(
+                {"detail": "limit must be 1–100 and offset must be 0 or greater."},
+                status=400,
+            )
         
         if date_str:
             try:
                 target_date = datetime.strptime(date_str, "%Y-%m-%d").date()
-                # Get all matches for the specific date (start of day to end of day)
+                # The Fixtures tab is upcoming-only. Live and finished matches
+                # have dedicated tabs and must not reappear in this date list.
                 start_of_day = timezone.make_aware(datetime.combine(target_date, datetime.min.time()))
                 end_of_day = timezone.make_aware(datetime.combine(target_date, datetime.max.time()))
                 
-                cache_key = f"fixtures_list_{date_str}_{offset}_{limit}"
+                cache_key = f"fixtures_upcoming_list_{date_str}_{offset}_{limit}"
                 cached_data = cache.get(cache_key)
                 
                 if cached_data is not None:
@@ -86,6 +97,8 @@ class FixturesView(APIView):
                 
                 matches = (
                     Match.objects.filter(
+                        status="SCHEDULED",
+                        kickoff_at__gt=timezone.now(),
                         kickoff_at__gte=start_of_day,
                         kickoff_at__lte=end_of_day
                     )
@@ -156,21 +169,13 @@ class LiveMatchesView(APIView):
     throttle_classes = []  # Disable throttling for live matches
 
     def get(self, request):
-        from django.core.cache import cache
-
-        # Cache live matches for 60 seconds (syncs every 1 minute via Celery)
-        cache_key = "live_matches"
-        cached_data = cache.get(cache_key)
-        
-        if cached_data is not None:
-            return Response(cached_data)
-
+        # The live list is small and changes during matches. Read the current
+        # DB snapshot directly so cached results cannot hide a match after a
+        # status/score poll.
         matches = Match.objects.filter(status="LIVE").select_related(
             "league", "home_team", "away_team"
         ).order_by("kickoff_at")
         data = MatchListSerializer(matches, many=True).data
-        cache.set(cache_key, data, timeout=60)  # 60 seconds cache (1 minute)
-        
         return Response(data)
 
 
@@ -184,8 +189,16 @@ class FinishedMatchesView(APIView):
         from datetime import datetime
 
         # Get query params for pagination and filtering
-        limit = int(request.query_params.get("limit", 20))
-        offset = int(request.query_params.get("offset", 0))
+        try:
+            limit = int(request.query_params.get("limit", 20))
+            offset = int(request.query_params.get("offset", 0))
+        except (TypeError, ValueError):
+            return Response({"detail": "limit and offset must be integers."}, status=400)
+        if limit < 1 or limit > 100 or offset < 0:
+            return Response(
+                {"detail": "limit must be 1–100 and offset must be 0 or greater."},
+                status=400,
+            )
         league_code = request.query_params.get("league", None)
         team_name = request.query_params.get("team", None)
         date_str = request.query_params.get("date", None)
@@ -659,7 +672,7 @@ class MatchAnalysisView(APIView):
             Match.objects.select_related("league", "home_team", "away_team"), pk=match_id
         )
 
-        if match.status != "FINISHED" or match.home_score is None or match.away_score is None:
+        if match.status != "FINISHED" or match.outcome_home_score is None or match.outcome_away_score is None:
             return Response(
                 {"detail": "Bashiri Track Record inapatikana tu baada ya mechi kuisha."},
                 status=status.HTTP_404_NOT_FOUND,
@@ -1215,8 +1228,21 @@ class OddsListView(APIView):
         
         if status == "live":
             queryset = queryset.filter(match__status="LIVE", is_live=True)
-        elif status == "upcoming":
-            queryset = queryset.filter(match__status="SCHEDULED", is_live=False)
+        else:
+            from .free_odds_service import MAX_ODDS_AGE
+
+            now = timezone.now()
+            upcoming_odds = Q(
+                match__status="SCHEDULED",
+                match__kickoff_at__gt=now,
+                is_live=False,
+                last_updated__gte=now - MAX_ODDS_AGE,
+                last_updated__lte=F("match__kickoff_at"),
+            )
+            if status == "upcoming":
+                queryset = queryset.filter(upcoming_odds)
+            else:
+                queryset = queryset.filter(upcoming_odds | Q(match__status="LIVE", is_live=True))
         # else: all
         
         queryset = queryset.order_by("-last_updated")[:100]
@@ -1255,7 +1281,15 @@ class MatchOddsView(APIView):
         from .free_odds_service import FREE_ODDS_PROVIDER
 
         # Real market prices only — legacy/synthetic rows are never shown to users.
-        queryset = OddsBookmaker.objects.filter(match=match, bookmaker_name=FREE_ODDS_PROVIDER).select_related(
+        from .free_odds_service import MAX_ODDS_AGE
+        odds_reference = min(timezone.now(), match.kickoff_at)
+        queryset = OddsBookmaker.objects.filter(
+            match=match,
+            bookmaker_name=FREE_ODDS_PROVIDER,
+            is_live=False,
+            last_updated__gte=odds_reference - MAX_ODDS_AGE,
+            last_updated__lte=odds_reference,
+        ).select_related(
             "match", "match__league", "match__home_team", "match__away_team"
         ).order_by("-last_updated")
         
@@ -1266,7 +1300,9 @@ class MatchOddsView(APIView):
         # Include odds history (last 10 updates)
         from .models import OddsUpdate
         history = OddsUpdate.objects.filter(
-            bookmaker_odds__match=match, bookmaker_odds__bookmaker_name=FREE_ODDS_PROVIDER
+            bookmaker_odds__match=match,
+            bookmaker_odds__bookmaker_name=FREE_ODDS_PROVIDER,
+            timestamp__lte=match.kickoff_at,
         ).select_related("bookmaker_odds").order_by("-timestamp")[:10]
         
         # Simple history serialization
@@ -1275,9 +1311,14 @@ class MatchOddsView(APIView):
             history_data.append({
                 "bookmaker": update.bookmaker_odds.bookmaker_name,
                 "market_type": update.bookmaker_odds.market_type,
+                "source_kind": update.source_kind,
                 "home_win_odds": float(update.home_win_odds) if update.home_win_odds else None,
                 "draw_odds": float(update.draw_odds) if update.draw_odds else None,
                 "away_win_odds": float(update.away_win_odds) if update.away_win_odds else None,
+                "over_odds": float(update.over_odds) if update.over_odds else None,
+                "under_odds": float(update.under_odds) if update.under_odds else None,
+                "btts_yes_odds": float(update.btts_yes_odds) if update.btts_yes_odds else None,
+                "btts_no_odds": float(update.btts_no_odds) if update.btts_no_odds else None,
                 "timestamp": update.timestamp.isoformat(),
             })
         
@@ -1346,7 +1387,8 @@ class BashiriPickAnalyticsView(APIView):
     Filters by league, date range, and confidence level.
     """
     permission_classes = [AllowAny]
-    throttle_classes = [NoThrottle]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "bashiri_analytics"
 
     def get(self, request):
         from datetime import timedelta
@@ -1374,89 +1416,137 @@ class BashiriPickAnalyticsView(APIView):
         elif range_filter == "last_90_days":
             start_date = today - timedelta(days=90)
             end_date = today
-        elif range_filter == "custom" and start_date_str and end_date_str:
+        elif range_filter == "custom":
+            if not start_date_str or not end_date_str:
+                return Response(
+                    {"detail": "Custom range needs start_date and end_date."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             try:
-                start_date = timezone.make_aware(datetime.datetime.strptime(start_date_str, "%Y-%m-%d")).date()
-                end_date = timezone.make_aware(datetime.datetime.strptime(end_date_str, "%Y-%m-%d")).date()
+                start_date = datetime.datetime.strptime(start_date_str, "%Y-%m-%d").date()
+                end_date = datetime.datetime.strptime(end_date_str, "%Y-%m-%d").date()
             except ValueError:
-                return Response({"detail": "Invalid date format. Use YYYY-MM-DD"}, status=400)
+                return Response(
+                    {"detail": "Invalid date format. Use YYYY-MM-DD."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         else:
-            # Default to last 30 days
-            start_date = today - timedelta(days=30)
-            end_date = today
+            return Response(
+                {"range": "Use last_7_days, last_30_days, last_90_days, or custom."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if start_date > end_date:
+            return Response(
+                {"detail": "start_date must be on or before end_date."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if end_date > today:
+            return Response(
+                {"detail": "Analytics cannot include future dates."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if (end_date - start_date).days > 365:
+            return Response(
+                {"detail": "Analytics date range cannot exceed 366 days."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            min_confidence_value = float(min_confidence) if min_confidence is not None else None
+            max_confidence_value = float(max_confidence) if max_confidence is not None else None
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "Confidence filters must be numbers from 0 to 100."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if any(
+            value is not None and (not math.isfinite(value) or value < 0 or value > 100)
+            for value in (min_confidence_value, max_confidence_value)
+        ):
+            return Response(
+                {"detail": "Confidence filters must be numbers from 0 to 100."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if (
+            min_confidence_value is not None
+            and max_confidence_value is not None
+            and min_confidence_value > max_confidence_value
+        ):
+            return Response(
+                {"detail": "min_confidence cannot exceed max_confidence."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         # Build base query - filter for BashiriPickSnapshot records
         # These are EXACTLY the picks shown in TopPickCard (Bashiri Pick cards)
         queryset = BashiriPickSnapshot.objects.filter(
             created_at__date__gte=start_date,
-            created_at__date__lte=end_date
-        ).select_related('match')
+            created_at__date__lte=end_date,
+            created_at__lte=F("match__kickoff_at"),
+        ).select_related('match', 'match__league', 'match__home_team', 'match__away_team')
 
         # Apply league filter
         if league:
-            queryset = queryset.filter(match__league__name=league)
+            queryset = queryset.filter(
+                Q(match__league__name__iexact=league)
+                | Q(match__league__poisson_key__iexact=league)
+                | Q(match__league__code__iexact=league)
+            )
 
         # Apply confidence filters
-        if min_confidence:
-            queryset = queryset.filter(confidence__gte=float(min_confidence))
-        if max_confidence:
-            queryset = queryset.filter(confidence__lte=float(max_confidence))
+        if min_confidence_value is not None:
+            queryset = queryset.filter(confidence__gte=min_confidence_value)
+        if max_confidence_value is not None:
+            queryset = queryset.filter(confidence__lte=max_confidence_value)
 
         # Get all snapshots
         all_snapshots = queryset.order_by('-created_at')
-        total_snapshots = all_snapshots.count()
-
-        # Get settled snapshots (WON, LOST, PUSH)
-        settled_snapshots = all_snapshots.filter(status__in=['WON', 'LOST', 'PUSH'])
-        total_settled = settled_snapshots.count()
-
-        # Calculate overall accuracy
-        won_snapshots = settled_snapshots.filter(status='WON').count()
-        lost_snapshots = settled_snapshots.filter(status='LOST').count()
-        push_snapshots = settled_snapshots.filter(status='PUSH').count()
+        # Terminal results include VOID; accuracy denominators include only
+        # decisions (WON/LOST), while pushes and voids are reported separately.
+        counts = all_snapshots.aggregate(
+            total=Count('pk'),
+            settled=Count('pk', filter=Q(status__in=['WON', 'LOST', 'PUSH', 'VOID'])),
+            won=Count('pk', filter=Q(status='WON')),
+            lost=Count('pk', filter=Q(status='LOST')),
+            push=Count('pk', filter=Q(status='PUSH')),
+            void=Count('pk', filter=Q(status='VOID')),
+        )
+        total_snapshots = counts['total'] or 0
+        total_settled = counts['settled'] or 0
+        won_snapshots = counts['won'] or 0
+        lost_snapshots = counts['lost'] or 0
+        push_snapshots = counts['push'] or 0
+        void_snapshots = counts['void'] or 0
+        decision_snapshots = all_snapshots.filter(status__in=['WON', 'LOST'])
         
         decisions = won_snapshots + lost_snapshots
         accuracy = round((won_snapshots / decisions * 100), 1) if decisions > 0 else 0.0
 
-        # Calculate current streak
-        recent_settled = settled_snapshots.order_by('settled_at')
+        # Calculate current/best streak in deterministic match order.
         current_streak = 0
-        temp_streak = 0
-        for snapshot in recent_settled:
-            if snapshot.status == 'WON':
-                temp_streak += 1
-            elif snapshot.status == 'LOST':
-                temp_streak = 0
-        current_streak = temp_streak
-
-        # Calculate best streak
         best_streak = 0
-        temp_streak = 0
-        for snapshot in settled_snapshots.order_by('settled_at'):
+        streak = 0
+        for snapshot in decision_snapshots.order_by('match__kickoff_at', 'pk').iterator(chunk_size=500):
             if snapshot.status == 'WON':
-                temp_streak += 1
-                best_streak = max(best_streak, temp_streak)
-            else:
-                temp_streak = 0
+                streak += 1
+            elif snapshot.status == 'LOST':
+                streak = 0
+            current_streak = streak
+            best_streak = max(best_streak, streak)
 
         # Market breakdown
-        market_stats = {}
-        for snapshot in settled_snapshots:
-            market_key = snapshot.market_key
-            if market_key not in market_stats:
-                market_stats[market_key] = {'total': 0, 'won': 0, 'lost': 0}
-            market_stats[market_key]['total'] += 1
-            if snapshot.status == 'WON':
-                market_stats[market_key]['won'] += 1
-            elif snapshot.status == 'LOST':
-                market_stats[market_key]['lost'] += 1
-
         market_breakdown = []
-        for market, stats in market_stats.items():
+        market_stats = decision_snapshots.values('market_key').annotate(
+            total=Count('pk'),
+            won=Count('pk', filter=Q(status='WON')),
+            lost=Count('pk', filter=Q(status='LOST')),
+        )
+        for stats in market_stats:
             market_decisions = stats['won'] + stats['lost']
             market_accuracy = round((stats['won'] / market_decisions * 100), 1) if market_decisions > 0 else 0.0
             market_breakdown.append({
-                'market': market,
+                'market': stats['market_key'],
                 'total': stats['total'],
                 'won': stats['won'],
                 'lost': stats['lost'],
@@ -1467,23 +1557,17 @@ class BashiriPickAnalyticsView(APIView):
         market_breakdown.sort(key=lambda x: x['accuracy'], reverse=True)
 
         # League breakdown
-        league_stats = {}
-        for snapshot in settled_snapshots:
-            league_name = snapshot.match.league.name
-            if league_name not in league_stats:
-                league_stats[league_name] = {'total': 0, 'won': 0, 'lost': 0}
-            league_stats[league_name]['total'] += 1
-            if snapshot.status == 'WON':
-                league_stats[league_name]['won'] += 1
-            elif snapshot.status == 'LOST':
-                league_stats[league_name]['lost'] += 1
-
         league_breakdown = []
-        for league_name, stats in league_stats.items():
+        league_stats = decision_snapshots.values('match__league__name').annotate(
+            total=Count('pk'),
+            won=Count('pk', filter=Q(status='WON')),
+            lost=Count('pk', filter=Q(status='LOST')),
+        )
+        for stats in league_stats:
             league_decisions = stats['won'] + stats['lost']
             league_accuracy = round((stats['won'] / league_decisions * 100), 1) if league_decisions > 0 else 0.0
             league_breakdown.append({
-                'league': league_name,
+                'league': stats['match__league__name'],
                 'total': stats['total'],
                 'won': stats['won'],
                 'lost': stats['lost'],
@@ -1494,39 +1578,49 @@ class BashiriPickAnalyticsView(APIView):
         league_breakdown.sort(key=lambda x: x['accuracy'], reverse=True)
 
         # Confidence ranges breakdown
-        confidence_ranges = [
-            {'min': 80, 'max': 100, 'label': '80%+'},
-            {'min': 70, 'max': 79.9, 'label': '70-79%'},
-            {'min': 60, 'max': 69.9, 'label': '60-69%'},
-            {'min': 0, 'max': 59.9, 'label': '<60%'}
-        ]
+        confidence_bins = {
+            '80%+': {'total': 0, 'won': 0, 'lost': 0},
+            '70-79%': {'total': 0, 'won': 0, 'lost': 0},
+            '60-69%': {'total': 0, 'won': 0, 'lost': 0},
+            '<60%': {'total': 0, 'won': 0, 'lost': 0},
+        }
+        for confidence, result in decision_snapshots.values_list('confidence', 'status').iterator(chunk_size=500):
+            if confidence >= 80:
+                label = '80%+'
+            elif confidence >= 70:
+                label = '70-79%'
+            elif confidence >= 60:
+                label = '60-69%'
+            else:
+                label = '<60%'
+            confidence_bins[label]['total'] += 1
+            confidence_bins[label]['won' if result == 'WON' else 'lost'] += 1
 
         confidence_breakdown = []
-        for conf_range in confidence_ranges:
-            range_snapshots = settled_snapshots.filter(
-                confidence__gte=conf_range['min'],
-                confidence__lte=conf_range['max']
-            )
-            range_won = range_snapshots.filter(status='WON').count()
-            range_lost = range_snapshots.filter(status='LOST').count()
-            range_decisions = range_won + range_lost
-            range_accuracy = round((range_won / range_decisions * 100), 1) if range_decisions > 0 else 0.0
+        for label, values in confidence_bins.items():
+            decisions_in_bin = values['won'] + values['lost']
             confidence_breakdown.append({
-                'label': conf_range['label'],
-                'total': range_snapshots.count(),
-                'won': range_won,
-                'lost': range_lost,
-                'accuracy': range_accuracy
+                'label': label,
+                'total': values['total'],
+                'won': values['won'],
+                'lost': values['lost'],
+                'accuracy': round(values['won'] / decisions_in_bin * 100, 1) if decisions_in_bin else 0.0,
             })
 
-        # Daily trend
+        # Aggregate daily decisions in one query, then fill missing dates in Python.
+        trend_rows = decision_snapshots.annotate(day=TruncDate('created_at')).values('day').annotate(
+            total=Count('pk'),
+            won=Count('pk', filter=Q(status='WON')),
+            lost=Count('pk', filter=Q(status='LOST')),
+        )
+        trend_by_date = {row['day']: row for row in trend_rows}
         daily_trend = []
         current_date = start_date
         while current_date <= end_date:
-            day_snapshots = settled_snapshots.filter(created_at__date=current_date)
-            day_total = day_snapshots.count()
-            day_won = day_snapshots.filter(status='WON').count()
-            day_lost = day_snapshots.filter(status='LOST').count()
+            day_row = trend_by_date.get(current_date, {})
+            day_total = day_row.get('total', 0)
+            day_won = day_row.get('won', 0)
+            day_lost = day_row.get('lost', 0)
             day_decisions = day_won + day_lost
             day_accuracy = round((day_won / day_decisions * 100), 1) if day_decisions > 0 else 0.0
             
@@ -1568,6 +1662,7 @@ class BashiriPickAnalyticsView(APIView):
                 'won': won_snapshots,
                 'lost': lost_snapshots,
                 'push': push_snapshots,
+                'void': void_snapshots,
                 'accuracy': accuracy,
                 'current_streak': current_streak,
                 'best_streak': best_streak,
@@ -1597,7 +1692,8 @@ class HighConfidenceAnalyticsView(APIView):
     Filters by league, date range, and confidence level.
     """
     permission_classes = [AllowAny]
-    throttle_classes = [NoThrottle]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "high_confidence_analytics"
 
     def get(self, request):
         from datetime import timedelta
@@ -1625,91 +1721,133 @@ class HighConfidenceAnalyticsView(APIView):
         elif range_filter == "last_90_days":
             start_date = today - timedelta(days=90)
             end_date = today
-        elif range_filter == "custom" and start_date_str and end_date_str:
+        elif range_filter == "custom":
+            if not start_date_str or not end_date_str:
+                return Response(
+                    {"detail": "Custom range needs start_date and end_date."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             try:
-                start_date = timezone.make_aware(datetime.datetime.strptime(start_date_str, "%Y-%m-%d")).date()
-                end_date = timezone.make_aware(datetime.datetime.strptime(end_date_str, "%Y-%m-%d")).date()
+                start_date = datetime.datetime.strptime(start_date_str, "%Y-%m-%d").date()
+                end_date = datetime.datetime.strptime(end_date_str, "%Y-%m-%d").date()
             except ValueError:
-                return Response({"detail": "Invalid date format. Use YYYY-MM-DD"}, status=400)
+                return Response(
+                    {"detail": "Invalid date format. Use YYYY-MM-DD."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
         else:
-            # Default to last 30 days
-            start_date = today - timedelta(days=30)
-            end_date = today
+            return Response(
+                {"range": "Use last_7_days, last_30_days, last_90_days, or custom."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if start_date > end_date:
+            return Response(
+                {"detail": "start_date must be on or before end_date."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if end_date > today:
+            return Response(
+                {"detail": "Analytics cannot include future dates."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if (end_date - start_date).days > 365:
+            return Response(
+                {"detail": "Analytics date range cannot exceed 366 days."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            min_confidence_value = float(min_confidence) if min_confidence is not None else None
+            max_confidence_value = float(max_confidence) if max_confidence is not None else None
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "Confidence filters must be numbers from 0 to 100."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if any(
+            value is not None and (not math.isfinite(value) or value < 0 or value > 100)
+            for value in (min_confidence_value, max_confidence_value)
+        ):
+            return Response(
+                {"detail": "Confidence filters must be numbers from 0 to 100."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if (
+            min_confidence_value is not None
+            and max_confidence_value is not None
+            and min_confidence_value > max_confidence_value
+        ):
+            return Response(
+                {"detail": "min_confidence cannot exceed max_confidence."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         # Build base query - filter for HighConfidenceSnapshot records
         queryset = HighConfidenceSnapshot.objects.filter(
             created_at__date__gte=start_date,
-            created_at__date__lte=end_date
-        ).select_related('match')
+            created_at__date__lte=end_date,
+            created_at__lte=F("match__kickoff_at"),
+        ).select_related('match', 'match__league', 'match__home_team', 'match__away_team')
 
         # Apply league filter
         if league:
-            queryset = queryset.filter(match__league__name=league)
+            queryset = queryset.filter(
+                Q(match__league__name__iexact=league)
+                | Q(match__league__poisson_key__iexact=league)
+                | Q(match__league__code__iexact=league)
+            )
 
         # Apply confidence filters
-        if min_confidence:
-            queryset = queryset.filter(confidence__gte=float(min_confidence))
-        if max_confidence:
-            queryset = queryset.filter(confidence__lte=float(max_confidence))
+        if min_confidence_value is not None:
+            queryset = queryset.filter(confidence__gte=min_confidence_value)
+        if max_confidence_value is not None:
+            queryset = queryset.filter(confidence__lte=max_confidence_value)
 
         # Get all snapshots
         all_snapshots = queryset.order_by('-created_at')
-        total_snapshots = all_snapshots.count()
-
-        # Get settled snapshots (WON, LOST)
+        counts = all_snapshots.aggregate(
+            total=Count('pk'),
+            settled=Count('pk', filter=Q(status__in=['WON', 'LOST', 'VOID'])),
+            won=Count('pk', filter=Q(status='WON')),
+            lost=Count('pk', filter=Q(status='LOST')),
+            void=Count('pk', filter=Q(status='VOID')),
+        )
+        total_snapshots = counts['total'] or 0
+        total_settled = counts['settled'] or 0
+        won_snapshots = counts['won'] or 0
+        lost_snapshots = counts['lost'] or 0
+        void_snapshots = counts['void'] or 0
         settled_snapshots = all_snapshots.filter(status__in=['WON', 'LOST'])
-        total_settled = settled_snapshots.count()
-
-        # Calculate overall accuracy
-        won_snapshots = settled_snapshots.filter(status='WON').count()
-        lost_snapshots = settled_snapshots.filter(status='LOST').count()
 
         decisions = won_snapshots + lost_snapshots
         accuracy = round((won_snapshots / decisions * 100), 1) if decisions > 0 else 0.0
 
-        # Calculate current streak
-        recent_settled = settled_snapshots.order_by('settled_at')
+        # Streaks follow kickoff order; current streak is the final run,
+        # separate from the best run inside this date window.
         current_streak = 0
-        temp_streak = 0
-        for snapshot in recent_settled:
-            if snapshot.status == 'WON':
-                temp_streak += 1
-            elif snapshot.status == 'LOST':
-                temp_streak = 0
-            else:
-                continue
-            current_streak = max(current_streak, temp_streak)
-
-        # Calculate best streak
         best_streak = 0
-        temp_streak = 0
-        for snapshot in settled_snapshots.order_by('settled_at'):
+        streak = 0
+        for snapshot in settled_snapshots.order_by('match__kickoff_at', 'pk').iterator(chunk_size=500):
             if snapshot.status == 'WON':
-                temp_streak += 1
+                streak += 1
             elif snapshot.status == 'LOST':
-                temp_streak = 0
-            else:
-                continue
-            best_streak = max(best_streak, temp_streak)
+                streak = 0
+            current_streak = streak
+            best_streak = max(best_streak, streak)
 
         # League breakdown
-        league_stats = {}
-        for snapshot in settled_snapshots:
-            league_name = snapshot.match.league.name
-            if league_name not in league_stats:
-                league_stats[league_name] = {'total': 0, 'won': 0, 'lost': 0}
-            league_stats[league_name]['total'] += 1
-            if snapshot.status == 'WON':
-                league_stats[league_name]['won'] += 1
-            elif snapshot.status == 'LOST':
-                league_stats[league_name]['lost'] += 1
-
         league_breakdown = []
-        for league_name, stats in league_stats.items():
+        league_stats = settled_snapshots.values('match__league__name').annotate(
+            total=Count('pk'),
+            won=Count('pk', filter=Q(status='WON')),
+            lost=Count('pk', filter=Q(status='LOST')),
+        )
+        for stats in league_stats:
             league_decisions = stats['won'] + stats['lost']
             league_accuracy = round((stats['won'] / league_decisions * 100), 1) if league_decisions > 0 else 0.0
             league_breakdown.append({
-                'league': league_name,
+                'league': stats['match__league__name'],
                 'total': stats['total'],
                 'won': stats['won'],
                 'lost': stats['lost'],
@@ -1720,39 +1858,49 @@ class HighConfidenceAnalyticsView(APIView):
         league_breakdown.sort(key=lambda x: x['accuracy'], reverse=True)
 
         # Confidence ranges breakdown
-        confidence_ranges = [
-            {'min': 80, 'max': 100, 'label': '80%+'},
-            {'min': 70, 'max': 79.9, 'label': '70-79%'},
-            {'min': 60, 'max': 69.9, 'label': '60-69%'},
-            {'min': 50, 'max': 59.9, 'label': '50-59%'}
-        ]
+        confidence_bins = {
+            '80%+': {'total': 0, 'won': 0, 'lost': 0},
+            '70-79%': {'total': 0, 'won': 0, 'lost': 0},
+            '60-69%': {'total': 0, 'won': 0, 'lost': 0},
+            '50-59%': {'total': 0, 'won': 0, 'lost': 0},
+        }
+        for confidence, result in settled_snapshots.values_list('confidence', 'status').iterator(chunk_size=500):
+            if confidence >= 80:
+                label = '80%+'
+            elif confidence >= 70:
+                label = '70-79%'
+            elif confidence >= 60:
+                label = '60-69%'
+            else:
+                label = '50-59%'
+            confidence_bins[label]['total'] += 1
+            confidence_bins[label]['won' if result == 'WON' else 'lost'] += 1
 
         confidence_breakdown = []
-        for conf_range in confidence_ranges:
-            range_snapshots = settled_snapshots.filter(
-                confidence__gte=conf_range['min'],
-                confidence__lte=conf_range['max']
-            )
-            range_won = range_snapshots.filter(status='WON').count()
-            range_lost = range_snapshots.filter(status='LOST').count()
-            range_decisions = range_won + range_lost
-            range_accuracy = round((range_won / range_decisions * 100), 1) if range_decisions > 0 else 0.0
+        for label, values in confidence_bins.items():
+            decisions_in_bin = values['won'] + values['lost']
             confidence_breakdown.append({
-                'label': conf_range['label'],
-                'total': range_snapshots.count(),
-                'won': range_won,
-                'lost': range_lost,
-                'accuracy': range_accuracy
+                'label': label,
+                'total': values['total'],
+                'won': values['won'],
+                'lost': values['lost'],
+                'accuracy': round(values['won'] / decisions_in_bin * 100, 1) if decisions_in_bin else 0.0,
             })
 
-        # Daily trend
+        # Daily decisions are aggregated in one query, then missing dates are filled in Python.
+        trend_rows = settled_snapshots.annotate(day=TruncDate('created_at')).values('day').annotate(
+            total=Count('pk'),
+            won=Count('pk', filter=Q(status='WON')),
+            lost=Count('pk', filter=Q(status='LOST')),
+        )
+        trend_by_date = {row['day']: row for row in trend_rows}
         daily_trend = []
         current_date = start_date
         while current_date <= end_date:
-            day_snapshots = settled_snapshots.filter(created_at__date=current_date)
-            day_total = day_snapshots.count()
-            day_won = day_snapshots.filter(status='WON').count()
-            day_lost = day_snapshots.filter(status='LOST').count()
+            day_row = trend_by_date.get(current_date, {})
+            day_total = day_row.get('total', 0)
+            day_won = day_row.get('won', 0)
+            day_lost = day_row.get('lost', 0)
             day_decisions = day_won + day_lost
             day_accuracy = round((day_won / day_decisions * 100), 1) if day_decisions > 0 else 0.0
 
@@ -1790,6 +1938,7 @@ class HighConfidenceAnalyticsView(APIView):
                 'settled_picks': total_settled,
                 'won': won_snapshots,
                 'lost': lost_snapshots,
+                'void': void_snapshots,
                 'accuracy': accuracy,
                 'current_streak': current_streak,
                 'best_streak': best_streak,

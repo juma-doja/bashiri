@@ -15,7 +15,6 @@ import {
   RefreshCw,
   Share2,
   ShieldCheck,
-  Sparkles,
   Target,
   Trophy,
   UsersRound,
@@ -361,7 +360,7 @@ export default function PredictionLeaguesPage() {
       <div className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-7 lg:py-8">
         <aside className="space-y-4">
           <section className="rounded-3xl border border-amber-200/10 bg-gradient-to-br from-amber-300/[0.09] to-transparent p-4 sm:p-5">
-            <div className="flex items-start gap-3"><Sparkles size={19} className="mt-0.5 shrink-0 text-[var(--brand-gold-text)]" /><div><h2 className="font-black">Challenge marafiki</h2><p className="mt-1 text-xs leading-relaxed text-[var(--text-2)]">Tengeneza ligi, share code, weka pick kabla ya kickoff na ushinde kwa usahihi.</p></div></div>
+            <div className="flex items-start gap-3"><UsersRound size={19} className="mt-0.5 shrink-0 text-[var(--brand-gold-text)]" /><div><h2 className="font-black">Challenge marafiki</h2><p className="mt-1 text-xs leading-relaxed text-[var(--text-2)]">Tengeneza ligi, share code, weka pick kabla ya kickoff na ushinde kwa usahihi.</p></div></div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-xl bg-[var(--surface-2)] p-2"><p className="text-sm font-black text-[var(--brand-gold-text)]">+3</p><p className="text-[9px] text-[var(--text-3)]">sahihi</p></div>
               <div className="rounded-xl bg-[var(--surface-2)] p-2"><p className="text-sm font-black">0</p><p className="text-[9px] text-[var(--text-3)]">isiyo sahihi</p></div>

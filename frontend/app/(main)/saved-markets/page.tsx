@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowLeft, CalendarDays, Inbox, Plus, Sparkles, Ticket, Trash2, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, Inbox, Plus, BookmarkCheck, Ticket, Trash2, X } from "lucide-react";
 import { useTicketStore, ticketTotals, type TicketPick } from "@/stores/ticket.store";
 import { useLiveFixtures, type LiveFixture } from "@/lib/live-fixtures";
 import { decodeTicket } from "@/lib/ticket-share";
@@ -253,7 +253,7 @@ export default function TicketPage() {
             ))}
             {fixtures && liveFixtures.length === 0 && (
               <div className="flex items-start gap-3 rounded-2xl border-2 border-[var(--card-edge)] bg-[var(--surface-1)] p-4 text-sm text-[var(--text-2)] shadow-[var(--card-shadow)]">
-                <Sparkles size={18} className="mt-0.5 shrink-0 text-[var(--brand-gold-text)]" />
+                <BookmarkCheck size={18} className="mt-0.5 shrink-0 text-[var(--brand-gold-text)]" />
                 <span>Odds za soko za mechi zijazo bado hazijatoka. Fungua prediction ya mechi yoyote na ubofye <b className="text-[var(--text-1)]">Ongeza kwenye tiketi</b> kutumia asilimia za Bashiri.</span>
               </div>
             )}

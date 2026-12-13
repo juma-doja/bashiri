@@ -67,6 +67,8 @@ class Match(models.Model):
     status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="SCHEDULED")
     home_score = models.PositiveSmallIntegerField(null=True, blank=True)
     away_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    regular_time_home_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    regular_time_away_score = models.PositiveSmallIntegerField(null=True, blank=True)
     last_event = models.CharField(max_length=50, null=True, blank=True, help_text="Last match event from API (e.g., 'GOAL', 'HALF_TIME')")
     is_big_match = models.BooleanField(
         default=False,
@@ -81,6 +83,20 @@ class Match(models.Model):
 
     def __str__(self):
         return f"{self.home_team} vs {self.away_team} ({self.kickoff_at:%Y-%m-%d})"
+
+    @property
+    def outcome_home_score(self):
+        """90-minute score for standard football markets, falling back when absent."""
+        if self.regular_time_home_score is not None and self.regular_time_away_score is not None:
+            return self.regular_time_home_score
+        return self.home_score
+
+    @property
+    def outcome_away_score(self):
+        """90-minute score for standard football markets, falling back when absent."""
+        if self.regular_time_home_score is not None and self.regular_time_away_score is not None:
+            return self.regular_time_away_score
+        return self.away_score
 
     @property
     def is_finished(self):
@@ -236,6 +252,11 @@ class AITrackRecordSnapshot(models.Model):
 
 class OddsBookmaker(models.Model):
     """Live odds from bookmakers for matches."""
+    SOURCE_KIND_CHOICES = [
+        ("UNKNOWN", "Unknown / legacy source"),
+        ("MARKET_AVERAGE", "Market average"),
+        ("BET365", "Bet365"),
+    ]
     MARKET_CHOICES = [
         ("1X2", "1X2 (Home/Draw/Away)"),
         ("OVER_UNDER_2_5", "Over/Under 2.5 Goals"),
@@ -246,6 +267,7 @@ class OddsBookmaker(models.Model):
     match = models.ForeignKey(Match, on_delete=models.CASCADE, related_name="odds_bookmakers")
     bookmaker_name = models.CharField(max_length=100, help_text="e.g., Bet365, DraftKings")
     market_type = models.CharField(max_length=20, choices=MARKET_CHOICES, default="1X2")
+    source_kind = models.CharField(max_length=20, choices=SOURCE_KIND_CHOICES, default="UNKNOWN")
     home_win_odds = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     draw_odds = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     away_win_odds = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
@@ -264,6 +286,12 @@ class OddsBookmaker(models.Model):
             models.Index(fields=["bookmaker_name"]),
             models.Index(fields=["-last_updated"]),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["match", "bookmaker_name", "market_type", "source_kind"],
+                name="uniq_odds_match_provider_market",
+            ),
+        ]
     
     def __str__(self):
         return f"{self.bookmaker_name} - {self.match} ({self.market_type})"
@@ -272,6 +300,7 @@ class OddsBookmaker(models.Model):
 class OddsUpdate(models.Model):
     """Historical tracking of odds changes for analysis."""
     bookmaker_odds = models.ForeignKey(OddsBookmaker, on_delete=models.CASCADE, related_name="history")
+    source_kind = models.CharField(max_length=20, choices=OddsBookmaker.SOURCE_KIND_CHOICES, default="UNKNOWN")
     home_win_odds = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     draw_odds = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     away_win_odds = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
@@ -486,6 +515,7 @@ class HighConfidenceSnapshot(models.Model):
         ("PENDING", "Pending"),
         ("WON", "Won"),
         ("LOST", "Lost"),
+        ("VOID", "Void"),
     ]
 
     match = models.ForeignKey(Match, on_delete=models.CASCADE, related_name="high_confidence_snapshots")
@@ -513,4 +543,4 @@ class HighConfidenceSnapshot(models.Model):
 
     @property
     def is_settled(self):
-        return self.status in ["WON", "LOST"]
+        return self.status in ["WON", "LOST", "VOID"]

@@ -304,17 +304,17 @@ export default function PublicProfilePage() {
         </div>
 
         {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0A0A0A]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-[#17120E]/90" />
 
         {/* Profile Content */}
         <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-[var(--brand-blue)] flex items-center justify-center">
-              <User size={20} className="text-[var(--brand-on-primary)]" />
+          <div className="flex items-center gap-3 rounded-2xl border border-[#D4AF37]/55 bg-[#17120E]/80 p-3 shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-sm">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D4AF37]/50 bg-[#2A2118] text-[#F0CC67]">
+              <User size={20} />
             </div>
             <div>
-              <h1 className="text-lg font-black text-[var(--brand-blue-strong)]">Profaili</h1>
-              <p className="text-xs text-[var(--text-3)]">Performance analytics & tips</p>
+              <h1 className="text-lg font-black text-[#FFF8EC] drop-shadow">Profaili</h1>
+              <p className="text-xs font-medium text-[#F0E4D1]">Performance analytics & tips</p>
             </div>
           </div>
         </div>
@@ -409,46 +409,46 @@ export default function PublicProfilePage() {
         {/* Enhanced Stats */}
         {tipPerformance ? (
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="bg-gradient-to-br from-[var(--brand-blue-strong)] to-[#2B221B] rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
-              <p className="text-2xl font-black text-[var(--text-1)] mb-1">{tipPerformance.total_tips}</p>
-              <p className="text-xs text-[var(--text-3)]">Verified Tips</p>
+            <div className="rounded-2xl border border-[#C49B3A] bg-[#F4E8D0] p-4 text-center shadow-sm">
+              <p className="mb-1 text-2xl font-black text-[#211A14]">{tipPerformance.total_tips}</p>
+              <p className="text-xs font-semibold text-[#655344]">Verified Tips</p>
             </div>
-            <div className="bg-gradient-to-br from-green-500/10 to-emerald-500/10 rounded-2xl p-4 text-center border border-[var(--status-success)]">
-              <p className="text-2xl font-black text-[var(--text-1)] mb-1">{tipPerformance.accuracy_percentage}%</p>
-              <p className="text-xs text-[var(--text-3)]">Accuracy</p>
+            <div className="rounded-2xl border border-[#23864D] bg-[#E5F4E8] p-4 text-center shadow-sm">
+              <p className="mb-1 text-2xl font-black text-[#166534]">{tipPerformance.accuracy_percentage}%</p>
+              <p className="text-xs font-semibold text-[#356246]">Accuracy</p>
             </div>
-            <div className="bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-2xl p-4 text-center border border-[var(--status-warning)]">
+            <div className="rounded-2xl border border-[#C2410C] bg-[#FCE9DD] p-4 text-center shadow-sm">
               <div className="flex items-center justify-center gap-1 mb-1">
-                <Flame size={16} className={tipPerformance.current_streak >= 3 ? 'text-[var(--status-warning)]' : 'text-[var(--text-2)]'} />
-                <p className="text-2xl font-black text-[var(--text-1)]">{tipPerformance.current_streak}</p>
+                <Flame size={16} className="text-[#B54708]" />
+                <p className="text-2xl font-black text-[#8A2C0A]">{tipPerformance.current_streak}</p>
               </div>
-              <p className="text-xs text-[var(--text-3)]">Current Streak</p>
+              <p className="text-xs font-semibold text-[#75432D]">Current Streak</p>
             </div>
-            <div className="bg-gradient-to-br from-yellow-500/10 to-amber-500/10 rounded-2xl p-4 text-center border border-[var(--status-warning)]">
-              <p className="text-2xl font-black text-[var(--text-1)] mb-1">{tipPerformance.best_streak}</p>
-              <p className="text-xs text-[var(--text-3)]">Best Streak</p>
+            <div className="rounded-2xl border border-[#B27C1D] bg-[#FFF2CF] p-4 text-center shadow-sm">
+              <p className="mb-1 text-2xl font-black text-[#80530D]">{tipPerformance.best_streak}</p>
+              <p className="text-xs font-semibold text-[#705526]">Best Streak</p>
             </div>
           </div>
         ) : (
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="bg-gradient-to-br from-[var(--brand-blue-strong)] to-[#2B221B] rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
-              <p className="text-2xl font-black text-[var(--text-1)] mb-1">-</p>
-              <p className="text-xs text-[var(--text-3)]">Verified Tips</p>
+            <div className="rounded-2xl border border-[#C49B3A] bg-[#F4E8D0] p-4 text-center shadow-sm">
+              <p className="mb-1 text-2xl font-black text-[#211A14]">-</p>
+              <p className="text-xs font-semibold text-[#655344]">Verified Tips</p>
             </div>
-            <div className="bg-gradient-to-br from-green-500/10 to-emerald-500/10 rounded-2xl p-4 text-center border border-[var(--status-success)]">
-              <p className="text-2xl font-black text-[var(--text-1)] mb-1">-</p>
-              <p className="text-xs text-[var(--text-3)]">Accuracy</p>
+            <div className="rounded-2xl border border-[#23864D] bg-[#E5F4E8] p-4 text-center shadow-sm">
+              <p className="mb-1 text-2xl font-black text-[#166534]">-</p>
+              <p className="text-xs font-semibold text-[#356246]">Accuracy</p>
             </div>
-            <div className="bg-gradient-to-br from-orange-500/10 to-red-500/10 rounded-2xl p-4 text-center border border-[var(--status-warning)]">
+            <div className="rounded-2xl border border-[#C2410C] bg-[#FCE9DD] p-4 text-center shadow-sm">
               <div className="flex items-center justify-center gap-1 mb-1">
-                <Flame size={16} className="text-[var(--text-3)]" />
-                <p className="text-2xl font-black text-[var(--text-1)]">-</p>
+                <Flame size={16} className="text-[#B54708]" />
+                <p className="text-2xl font-black text-[#8A2C0A]">-</p>
               </div>
-              <p className="text-xs text-[var(--text-3)]">Current Streak</p>
+              <p className="text-xs font-semibold text-[#75432D]">Current Streak</p>
             </div>
-            <div className="bg-gradient-to-br from-yellow-500/10 to-amber-500/10 rounded-2xl p-4 text-center border border-[var(--status-warning)]">
-              <p className="text-2xl font-black text-[var(--text-1)] mb-1">-</p>
-              <p className="text-xs text-[var(--text-3)]">Best Streak</p>
+            <div className="rounded-2xl border border-[#B27C1D] bg-[#FFF2CF] p-4 text-center shadow-sm">
+              <p className="mb-1 text-2xl font-black text-[#80530D]">-</p>
+              <p className="text-xs font-semibold text-[#705526]">Best Streak</p>
             </div>
           </div>
         )}
@@ -456,23 +456,23 @@ export default function PublicProfilePage() {
         {/* Gamification Stats */}
         {userProgress && (
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="bg-gradient-to-br from-[var(--brand-blue-strong)] to-pink-500/10 rounded-2xl p-4 text-center border border-[var(--brand-blue-strong)]">
+            <div className="rounded-2xl border border-[#7C3AED] bg-[#EEE8FF] p-4 text-center shadow-sm">
               <div className="flex items-center justify-center gap-1 mb-1">
                 <Zap size={16} className="text-[#6D28D9]" />
-                <p className="text-2xl font-black text-[var(--text-1)]">{userProgress.progress.level}</p>
+                <p className="text-2xl font-black text-[#4C1D95]">{userProgress.progress.level}</p>
               </div>
-              <p className="text-xs text-[var(--text-3)]">Level</p>
+              <p className="text-xs font-semibold text-[#5B4382]">Level</p>
             </div>
-            <div className="bg-gradient-to-br from-[var(--brand-blue-strong)] to-[#2B221B] rounded-2xl p-4 text-center border border-[var(--brand-blue)]">
-              <p className="text-2xl font-black text-[var(--text-1)] mb-1">{userProgress.progress.experience_points}</p>
-              <p className="text-xs text-[var(--text-3)]">XP</p>
+            <div className="rounded-2xl border border-[#C49B3A] bg-[#F4E8D0] p-4 text-center shadow-sm">
+              <p className="mb-1 text-2xl font-black text-[#211A14]">{userProgress.progress.experience_points}</p>
+              <p className="text-xs font-semibold text-[#655344]">XP</p>
             </div>
-            <div className="bg-gradient-to-br from-yellow-500/10 to-orange-500/10 rounded-2xl p-4 text-center border border-[var(--status-warning)]">
+            <div className="rounded-2xl border border-[#B27C1D] bg-[#FFF2CF] p-4 text-center shadow-sm">
               <div className="flex items-center justify-center gap-1 mb-1">
                 <Trophy size={16} className="text-[var(--status-warning)]" />
-                <p className="text-2xl font-black text-[var(--text-1)]">{userProgress.achievements.length}</p>
+                <p className="text-2xl font-black text-[#80530D]">{userProgress.achievements.length}</p>
               </div>
-              <p className="text-xs text-[var(--text-3)]">Badges</p>
+              <p className="text-xs font-semibold text-[#705526]">Badges</p>
             </div>
           </div>
         )}
@@ -632,39 +632,39 @@ export default function PublicProfilePage() {
             {/* Responsive Stats Grid */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:max-w-[1200px] xl:mx-auto">
               {/* Total Tips */}
-              <div className="bg-[var(--surface-1)] border border-[var(--border-1)] rounded-xl p-4 sm:p-5 flex flex-col items-center justify-center text-center hover:bg-[var(--surface-1)] transition-all">
-                <div className="text-[13px] sm:text-[14px] font-medium text-[var(--text-2)] mb-2 sm:mb-3">Total Tips</div>
-                <div className="text-[28px] sm:text-[32px] font-bold text-[var(--text-1)] leading-none">{userTips.length}</div>
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#C49B3A] bg-[#F4E8D0] p-4 text-center transition-all hover:brightness-[0.98] sm:p-5">
+                <div className="mb-2 text-[13px] font-semibold text-[#655344] sm:mb-3 sm:text-[14px]">Total Tips</div>
+                <div className="text-[28px] font-bold leading-none text-[#211A14] sm:text-[32px]">{userTips.length}</div>
               </div>
 
               {/* Correct Tips */}
-              <div className="bg-[var(--surface-1)] border border-[var(--status-success)] rounded-xl p-4 sm:p-5 flex flex-col items-center justify-center text-center hover:bg-[var(--surface-1)] hover:border-[var(--status-success)] transition-all">
-                <div className="text-[13px] sm:text-[14px] font-medium text-[var(--text-2)] mb-2 sm:mb-3">Correct Tips</div>
-                <div className="text-[28px] sm:text-[32px] font-bold text-[var(--status-success)] leading-none">{userTips.filter((t: any) => t.status === 'CORRECT').length}</div>
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#23864D] bg-[#E5F4E8] p-4 text-center transition-all hover:brightness-[0.98] sm:p-5">
+                <div className="mb-2 text-[13px] font-semibold text-[#356246] sm:mb-3 sm:text-[14px]">Correct Tips</div>
+                <div className="text-[28px] font-bold leading-none text-[#166534] sm:text-[32px]">{userTips.filter((t: any) => t.status === 'CORRECT').length}</div>
               </div>
 
               {/* Incorrect Tips */}
-              <div className="bg-[var(--surface-1)] border border-[var(--status-danger)] rounded-xl p-4 sm:p-5 flex flex-col items-center justify-center text-center hover:bg-[var(--surface-1)] hover:border-[var(--status-danger)] transition-all">
-                <div className="text-[13px] sm:text-[14px] font-medium text-[var(--text-2)] mb-2 sm:mb-3">Incorrect Tips</div>
-                <div className="text-[28px] sm:text-[32px] font-bold text-[var(--status-danger)] leading-none">{userTips.filter((t: any) => t.status === 'INCORRECT').length}</div>
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#C2413A] bg-[#FDE7E5] p-4 text-center transition-all hover:brightness-[0.98] sm:p-5">
+                <div className="mb-2 text-[13px] font-semibold text-[#7A332E] sm:mb-3 sm:text-[14px]">Incorrect Tips</div>
+                <div className="text-[28px] font-bold leading-none text-[#B42318] sm:text-[32px]">{userTips.filter((t: any) => t.status === 'INCORRECT').length}</div>
               </div>
 
               {/* Void Tips */}
-              <div className="bg-[var(--surface-1)] border border-gray-500/30 rounded-xl p-4 sm:p-5 flex flex-col items-center justify-center text-center hover:bg-[var(--surface-1)] hover:border-gray-500/50 transition-all">
-                <div className="text-[13px] sm:text-[14px] font-medium text-[var(--text-2)] mb-2 sm:mb-3">Void Tips</div>
-                <div className="text-[28px] sm:text-[32px] font-bold text-[var(--text-3)] leading-none">{userTips.filter((t: any) => t.status === 'VOID').length}</div>
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#A99E8E] bg-[#F0EDE7] p-4 text-center transition-all hover:brightness-[0.98] sm:p-5">
+                <div className="mb-2 text-[13px] font-semibold text-[#655B4E] sm:mb-3 sm:text-[14px]">Void Tips</div>
+                <div className="text-[28px] font-bold leading-none text-[#574C40] sm:text-[32px]">{userTips.filter((t: any) => t.status === 'VOID').length}</div>
               </div>
 
               {/* Best Streak */}
-              <div className="bg-[var(--surface-1)] border border-[var(--status-warning)] rounded-xl p-4 sm:p-5 flex flex-col items-center justify-center text-center hover:bg-[var(--surface-1)] hover:border-[var(--status-warning)] transition-all">
-                <div className="text-[13px] sm:text-[14px] font-medium text-[var(--text-2)] mb-2 sm:mb-3">Best Streak</div>
-                <div className="text-[28px] sm:text-[32px] font-bold text-[var(--status-warning)] leading-none">{calculateUserStreak(userTips)}</div>
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#B27C1D] bg-[#FFF2CF] p-4 text-center transition-all hover:brightness-[0.98] sm:p-5">
+                <div className="mb-2 text-[13px] font-semibold text-[#705526] sm:mb-3 sm:text-[14px]">Best Streak</div>
+                <div className="text-[28px] font-bold leading-none text-[#80530D] sm:text-[32px]">{calculateUserStreak(userTips)}</div>
               </div>
 
               {/* Total Upvotes */}
-              <div className="bg-[var(--surface-1)] border border-[var(--brand-blue)] rounded-xl p-4 sm:p-5 flex flex-col items-center justify-center text-center hover:bg-[var(--surface-1)] hover:border-[var(--brand-blue)] transition-all">
-                <div className="text-[13px] sm:text-[14px] font-medium text-[var(--text-2)] mb-2 sm:mb-3">Total Upvotes</div>
-                <div className="text-[28px] sm:text-[32px] font-bold text-[var(--brand-blue-strong)] leading-none">{userTips.reduce((sum: number, t: any) => sum + (t.upvotes_count || 0), 0)}</div>
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#4669A8] bg-[#E8F0FB] p-4 text-center transition-all hover:brightness-[0.98] sm:p-5">
+                <div className="mb-2 text-[13px] font-semibold text-[#3D557F] sm:mb-3 sm:text-[14px]">Total Upvotes</div>
+                <div className="text-[28px] font-bold leading-none text-[#244985] sm:text-[32px]">{userTips.reduce((sum: number, t: any) => sum + (t.upvotes_count || 0), 0)}</div>
               </div>
             </div>
           </motion.div>

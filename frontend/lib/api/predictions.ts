@@ -75,12 +75,17 @@ export interface MatchOverview {
   head_to_head: { date: string; home_team: string; away_team: string; home_score: number; away_score: number }[];
 }
 
+const MATCH_API_TIMEOUT_MS = 30_000;
+
 export function getMatchOverview(matchId: number, formRange?: number, h2hRange?: number) {
   const params = new URLSearchParams();
   if (formRange) params.append("form_range", formRange.toString());
   if (h2hRange) params.append("h2h_range", h2hRange.toString());
   const query = params.toString();
-  return apiClient<MatchOverview>(`/predictions/matches/${matchId}/overview/${query ? '?' + query : ''}`, { skipAuth: true });
+  return apiClient<MatchOverview>(`/predictions/matches/${matchId}/overview/${query ? '?' + query : ''}`, {
+    skipAuth: true,
+    signal: AbortSignal.timeout(MATCH_API_TIMEOUT_MS),
+  });
 }
 
 export interface MarketOption {
@@ -96,6 +101,8 @@ export interface MarketOption {
 export interface Market {
   key: string;
   label: string;
+  has_direct_market_odds: boolean;
+  probability_basis: "MARKET_ANCHORED_MODEL" | "MODEL_ONLY";
   is_locked: boolean;
   is_free: boolean;
   confidence: number | null;
@@ -105,8 +112,15 @@ export interface Market {
 
 export interface TopPick {
   is_locked: boolean;
+  /** Estimated selection probability (not evidence confidence or expected ROI). */
+  probability?: number;
+  probability_basis?: "MARKET_ANCHORED_MODEL" | "MODEL_ONLY";
+  has_direct_market_odds?: boolean | null;
+  /** @deprecated Use probability. Kept for compatibility with older clients. */
   confidence: number;
+  market_key?: string | null;
   market_label: string | null;
+  option_key?: string | null;
   option_label: string | null;
   status?: "STRONG" | "NO_STRONG_PICK";
   tier?: "STRONG" | "ELITE" | null;
@@ -116,9 +130,10 @@ export interface TopPick {
 }
 
 export interface ProbabilitySource {
-  /** "market": de-vigged real bookmaker odds; "model": Poisson model only */
+  /** "market": Poisson estimates fitted to fresh de-vigged market inputs; "model": Poisson model only */
   type: "market" | "model";
   provider: string | null;
+  source_kind: "UNKNOWN" | "MARKET_AVERAGE" | "BET365" | null;
   odds_updated_at: string | null;
 }
 
@@ -132,8 +147,13 @@ export interface Dashboard {
   probability_source?: ProbabilitySource;
 }
 
-export function getMatchDashboard(matchId: number) {
-  return apiClient<Dashboard>(`/predictions/matches/${matchId}/dashboard/`);
+export function getMatchDashboard(matchId: number, signal?: AbortSignal) {
+  const requestSignal = signal
+    ? AbortSignal.any([signal, AbortSignal.timeout(MATCH_API_TIMEOUT_MS)])
+    : AbortSignal.timeout(MATCH_API_TIMEOUT_MS);
+  return apiClient<Dashboard>(`/predictions/matches/${matchId}/dashboard/`, {
+    signal: requestSignal,
+  });
 }
 export function saveMatch(matchId: number) {
   return apiClient("/predictions/save/", { method: "POST", body: JSON.stringify({ match_id: matchId }) });
@@ -354,6 +374,8 @@ export interface OddsBookmaker {
   bookmaker_name: string;
   market_type: string;
   market_label: string;
+  source_kind: "UNKNOWN" | "MARKET_AVERAGE" | "BET365";
+  source_kind_label: string;
   home_win_odds: number | string | null;
   draw_odds: number | string | null;
   away_win_odds: number | string | null;
@@ -377,9 +399,14 @@ export interface MatchOddsResponse {
   history: Array<{
     bookmaker: string;
     market_type: string;
+    source_kind: "UNKNOWN" | "MARKET_AVERAGE" | "BET365";
     home_win_odds: number | null;
     draw_odds: number | null;
     away_win_odds: number | null;
+    over_odds: number | null;
+    under_odds: number | null;
+    btts_yes_odds: number | null;
+    btts_no_odds: number | null;
     timestamp: string;
   }>;
 }
@@ -453,50 +480,13 @@ export function getLeagueDetail(leagueCode: string) {
 }
 
 // Bashiri Pick Analytics types
-export interface AIAnalytics {
-  range: string;
-  total_picks: number;
-  market_breakdown?: Array<{
-    market: string;
-    market_label: string;
-    picks: number;
-    won: number;
-    lost: number;
-    hit_rate: number;
-  }>;
-  tier_breakdown?: Array<{
-    tier: string;
-    picks: number;
-    won: number;
-    lost: number;
-    hit_rate: number;
-  }>;
-  league_breakdown?: Array<{
-    league: string;
-    league_name: string;
-    picks: number;
-    won: number;
-    lost: number;
-    hit_rate: number;
-  }>;
-}
-
-export function getAIAnalytics(params?: {
-  range?: "today" | "yesterday" | "this_week" | "last_7_days" | "this_month";
-  breakdown?: "market" | "tier" | "league" | "all";
-}) {
-  const query = new URLSearchParams();
-  if (params?.range) query.append("range", params.range);
-  if (params?.breakdown) query.append("breakdown", params.breakdown);
-  return apiClient<AIAnalytics>(`/predictions/ai-analytics/${query ? '?' + query : ''}`, { skipAuth: true });
-}
-
 export interface BashiriPickAnalyticsSummary {
   total_picks: number;
   settled_picks: number;
   won: number;
   lost: number;
   push: number;
+  void: number;
   accuracy: number;
   current_streak: number;
   best_streak: number;
@@ -595,6 +585,7 @@ export interface HighConfidenceAnalyticsSummary {
   settled_picks: number;
   won: number;
   lost: number;
+  void: number;
   accuracy: number;
   current_streak: number;
   best_streak: number;

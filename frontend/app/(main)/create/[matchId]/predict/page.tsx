@@ -27,7 +27,7 @@ export default function PredictDashboardPage() {
   const isSubscriptionActive = useAuthStore((s) => s.user?.is_subscription_active ?? false);
   const prevSubscriptionActive = useRef(isSubscriptionActive);
 
-  const loadDashboard = useCallback(async () => {
+  const loadDashboard = useCallback(async (signal?: AbortSignal) => {
     if (!Number.isFinite(matchId) || matchId <= 0) {
       setPredictionError("Kitambulisho cha mechi si sahihi.");
       return;
@@ -35,12 +35,14 @@ export default function PredictDashboardPage() {
 
     try {
       setPredictionError(null);
-      const data = await getMatchDashboard(matchId);
+      const data = await getMatchDashboard(matchId, signal);
+      if (signal?.aborted) return;
       if (!data || !data.match || !Array.isArray(data.markets) || !data.top_pick) {
         throw new Error("prediction-dashboard-unavailable");
       }
       setDashboard(data);
     } catch (error: unknown) {
+      if (signal?.aborted) return;
       console.error("Failed to load dashboard:", error);
       const message = error instanceof Error ? error.message : "";
       if (message.toLowerCase().includes("insufficient data")) {
@@ -59,11 +61,17 @@ export default function PredictDashboardPage() {
   const ticketCount = ticketPicks.length;
 
   useEffect(() => {
+    const controller = new AbortController();
+    setDashboard(null);
+    setPredictionError(null);
     const loadTimeout = window.setTimeout(() => {
-      void loadDashboard();
+      void loadDashboard(controller.signal);
     }, 0);
 
-    return () => window.clearTimeout(loadTimeout);
+    return () => {
+      window.clearTimeout(loadTimeout);
+      controller.abort();
+    };
   }, [matchId, loadDashboard, retryKey]);
 
   useEffect(() => {

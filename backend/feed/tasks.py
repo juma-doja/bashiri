@@ -93,12 +93,12 @@ def generate_result_recaps():
                 settlement = settle_ai_pick(
                     settlement_market,
                     settlement_option,
-                    match.home_score,
-                    match.away_score
+                    match.outcome_home_score,
+                    match.outcome_away_score
                 )
                 bashiri_snapshot.status = settlement.status
-                bashiri_snapshot.actual_home_score = match.home_score
-                bashiri_snapshot.actual_away_score = match.away_score
+                bashiri_snapshot.actual_home_score = match.outcome_home_score
+                bashiri_snapshot.actual_away_score = match.outcome_away_score
                 bashiri_snapshot.settled_at = timezone.now()
                 bashiri_snapshot.save(update_fields=['status', 'actual_home_score', 'actual_away_score', 'settled_at'])
             except Exception as e:
@@ -304,7 +304,9 @@ def close_expired_debates():
 
     from django.utils import timezone
 
-    debates = Card.objects.filter(type="DEBATE", data__is_closed=False)
+    debates = Card.objects.filter(type="DEBATE", is_active=True).exclude(
+        data__is_closed=True
+    ).exclude(data__voting_closed=True)
     closed_count = 0
 
     for debate in debates:

@@ -13,7 +13,7 @@ export function ConfidenceEducation({ onClose }: ConfidenceEducationProps) {
         <div className="sticky top-0 bg-[var(--surface-1)] border-b border-[var(--border-1)] p-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Info size={24} className="text-[var(--brand-primary)]" />
-            <h2 className="text-xl font-semibold text-[var(--brand-blue-strong)]">Uhakika wa AI</h2>
+            <h2 className="text-xl font-semibold text-[var(--brand-blue-strong)]">Probability ya model</h2>
           </div>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-[var(--surface-2)]">
             <X size={20} className="text-[var(--text-2)]" />
@@ -22,47 +22,47 @@ export function ConfidenceEducation({ onClose }: ConfidenceEducationProps) {
 
         {/* Content */}
         <div className="p-5 space-y-5">
-          {/* What is Confidence */}
+          {/* What is a model probability estimate */}
           <div className="bg-[var(--surface-1)] rounded-2xl p-5">
-            <h3 className="text-base font-semibold text-[var(--brand-blue-strong)] mb-3">Uhakika ni Nini?</h3>
+            <h3 className="text-base font-semibold text-[var(--brand-blue-strong)] mb-3">Asilimia hii ina maana gani?</h3>
             <p className="text-sm text-[var(--text-2)] leading-relaxed">
-              Uhakika ni uwezekano wa AI kufanya prediction sahihi, kulingana na data ya kihistoria na takwimu za timu. Si kuhakikishi 100%.
+              Ni probability inayokadiriwa na model kwamba chaguo hilo litatokea. Model haija-calibrate kikamilifu; asilimia si uhakika wa matokeo, odds za malipo, wala kipimo cha faida.
             </p>
           </div>
 
           {/* Confidence Levels */}
           <div className="space-y-4">
-            <h3 className="text-base font-semibold text-[var(--brand-blue-strong)]">Viwango vya Uhakika</h3>
+            <h3 className="text-base font-semibold text-[var(--brand-blue-strong)]">Viwango vya makadirio</h3>
             
             <div className="flex items-start gap-3 bg-[var(--brand-accent)]/25 rounded-xl p-4 border border-[var(--brand-accent)]/40">
               <span className="text-2xl mt-0.5">🔥</span>
               <div>
-                <p className="text-base font-semibold text-[var(--brand-gold-text)]">80%+ Uhakika Mkubwa Sana</p>
-                <p className="text-sm text-[var(--text-2)]">Bora zaidi, lakini si guarantee</p>
+                <p className="text-base font-semibold text-[var(--brand-gold-text)]">80%+ Probability iliyokadiriwa</p>
+                <p className="text-sm text-[var(--text-2)]">Makadirio ya juu; hayamaanishi pick salama au yenye faida.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3 bg-[var(--success)]/25 rounded-xl p-4 border border-[var(--success)]/40">
               <span className="text-2xl mt-0.5">✅</span>
               <div>
-                <p className="text-base font-semibold text-[var(--success)]">65-80% AI Ina Uhakika Mzuri</p>
-                <p className="text-sm text-[var(--text-2)]">Nzuri - Chaguo salama</p>
+                <p className="text-base font-semibold text-[var(--success)]">65-80% Probability iliyokadiriwa</p>
+                <p className="text-sm text-[var(--text-2)]">Uwezekano wa chini kuliko kundi la juu.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3 bg-[var(--warning)]/25 rounded-xl p-4 border border-[var(--warning)]/40">
               <span className="text-2xl mt-0.5">⚠️</span>
               <div>
-                <p className="text-base font-semibold text-[var(--warning)]">50-65% Wastani — Angalia kwa Makini</p>
-                <p className="text-sm text-[var(--text-2)]">Uhakika wa kati - Tazama kwa makini</p>
+                <p className="text-base font-semibold text-[var(--warning)]">50-65% Probability iliyokadiriwa</p>
+                <p className="text-sm text-[var(--text-2)]">Matokeo mengine bado yana uwezekano mkubwa.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3 bg-[var(--danger)]/25 rounded-xl p-4 border border-[var(--danger)]/40">
               <span className="text-2xl mt-0.5">🔴</span>
               <div>
-                <p className="text-base font-semibold text-[var(--danger)]">0-50% Chini — Hatari Kubwa</p>
-                <p className="text-sm text-[var(--text-2)]">Uhakika mdogo - Epuka kama inawezekana</p>
+                <p className="text-base font-semibold text-[var(--danger)]">0-50% Probability iliyokadiriwa</p>
+                <p className="text-sm text-[var(--text-2)]">Chaguo hilo lina makadirio ya chini.</p>
               </div>
             </div>
           </div>
@@ -73,8 +73,8 @@ export function ConfidenceEducation({ onClose }: ConfidenceEducationProps) {
             <ul className="text-sm text-[var(--text-2)] space-y-2 leading-relaxed">
               <li>• Hakuna prediction ya 100% katika michezo</li>
               <li>• Hata prediction yenye uhakika 70% inaweza kushindwa</li>
-              <li>• Tumia predictions kama msaada, sio uhakikishi</li>
-              <li>• Daima bet kwa akili yako mwenyewe</li>
+              <li>• Probability kubwa peke yake haionyeshi thamani dhidi ya bei ya odds</li>
+              <li>• Tumia makadirio kama taarifa, si uhakikisho wa matokeo au faida</li>
             </ul>
           </div>
 

@@ -15,6 +15,7 @@ import Image from "next/image";
 export default function CreatePredictionStep1() {
   const router = useRouter();
   const [matches, setMatches] = useState<Match[]>([]);
+  const [expandedOddsMatchId, setExpandedOddsMatchId] = useState<number | null>(null);
   const [leagues, setLeagues] = useState<League[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +38,12 @@ export default function CreatePredictionStep1() {
   });
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
+
+  useEffect(() => {
+    if (expandedOddsMatchId !== null && !matches.some((match) => match.id === expandedOddsMatchId)) {
+      setExpandedOddsMatchId(null);
+    }
+  }, [expandedOddsMatchId, matches]);
 
   const filters = [
     { id: "today", label: "Leo" },
@@ -370,6 +377,9 @@ export default function CreatePredictionStep1() {
                         matchId={m.id}
                         homeTeam={m.home_team.name}
                         awayTeam={m.away_team.name}
+                        matchStatus={m.status}
+                        expanded={expandedOddsMatchId === m.id}
+                        onExpandedChange={(open) => setExpandedOddsMatchId(open ? m.id : null)}
                         compact={true}
                       />
                     </GlassCard>

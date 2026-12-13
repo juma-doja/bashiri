@@ -19,7 +19,7 @@ export function ConfidenceLegend() {
         ))}
       </div>
       <p className="mt-3 text-[10px] text-[var(--text-3)]">
-        Asilimia ya chini haimaanishi &quot;makosa&quot; — inaonyesha tu kiwango cha uhakika wa takwimu.
+        Asilimia ni probability inayokadiriwa kwa chaguo hilo. Si uhakika wa matokeo, wala ushahidi wa faida; usahihi wake hutegemea calibration ya model.
       </p>
     </div>
   );

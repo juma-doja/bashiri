@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getHighConfidenceAnalytics, getLeagues, HighConfidenceAnalytics, League } from "@/lib/api/predictions";
-import { ArrowLeft, TrendingUp, TrendingDown, Target, Calendar, Filter, Trophy, Activity, Sparkles, BarChart3 } from "lucide-react";
+import { ArrowLeft, TrendingUp, TrendingDown, Target, Calendar, Filter, Trophy, Activity, BarChart3 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { CardSkeleton, FootballFieldLoader } from "@/components/ui/Skeleton";
 import { AccuracySphere } from "@/components/profile/AccuracySphere";
@@ -116,9 +116,9 @@ export default function HighConfidenceAnalyticsPage() {
     {
       label: "Accuracy",
       value: `${analytics.summary.accuracy}%`,
-      detail: `${analytics.summary.won}/${analytics.summary.settled_picks} picks`,
+      detail: `${analytics.summary.won}/${analytics.summary.won + analytics.summary.lost} decisions`,
       tint: accuracyColor,
-      icon: Sparkles,
+      icon: BarChart3,
     },
     {
       label: "Current Streak",
@@ -130,7 +130,7 @@ export default function HighConfidenceAnalyticsPage() {
     {
       label: "Wins",
       value: `${analytics.summary.won}`,
-      detail: "Settled results",
+      detail: `Settled results · Void ${analytics.summary.void}`,
       tint: "var(--status-success)",
       icon: Trophy,
     },
@@ -228,7 +228,7 @@ export default function HighConfidenceAnalyticsPage() {
           <article className="glass-panel rounded-3xl p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="text-[var(--brand-primary)]" size={16} />
+                <BarChart3 className="text-[var(--brand-primary)]" size={16} />
                 <h2 className="text-sm font-bold text-[var(--brand-blue-strong)]">Accuracy Sphere</h2>
               </div>
               <span className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">3D visualization</span>

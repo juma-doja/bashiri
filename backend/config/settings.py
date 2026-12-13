@@ -175,6 +175,8 @@ REST_FRAMEWORK = {
         "password_reset": "5/hour",
         "feed": "10000/hour",  # Feed endpoint needs high rate limit for smooth scrolling
         "tips": "1000/hour",  # Tips API rate limit increased for better UX
+        "bashiri_analytics": "240/hour",
+        "high_confidence_analytics": "240/hour",
     },
 }
 

@@ -53,13 +53,26 @@ def compute_global_top_pick(prediction: dict) -> dict:
     
     if recommendation.status == "NO_STRONG_PICK":
         return None
+
+    source = prediction.get("probability_source") or {}
+    market_info = source.get("market") or {}
+    market_targets = market_info.get("fair_probabilities") or {}
+    market_key = recommendation.market_key
+    has_direct_market_odds = source.get("type") == "market" and (
+        market_key == "1X2"
+        or (market_key == "OVER_UNDER_2_5" and market_targets.get("over_2_5") is not None)
+    )
     
     return {
-        "market_key": recommendation.market_key,
-        "market_label": MARKET_DEFINITIONS[recommendation.market_key]["label"],
+        "market_key": market_key,
+        "market_label": MARKET_DEFINITIONS[market_key]["label"],
         "option_key": recommendation.option_key,
         "option_label": recommendation.label,
+        "probability": round(recommendation.raw_probability, 1),
+        # Deprecated field retained for existing snapshot/client consumers.
         "confidence": round(recommendation.raw_probability, 1),
+        "probability_basis": "MARKET_ANCHORED_MODEL" if source.get("type") == "market" else "MODEL_ONLY",
+        "has_direct_market_odds": has_direct_market_odds,
         # New fields from Recommendation Engine
         "status": recommendation.status,
         "tier": recommendation.tier,
@@ -88,6 +101,10 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
     free_markets = set(settings.BASHIRI["FREE_MARKETS"])
     locked_markets = set(settings.BASHIRI["LOCKED_MARKETS"])
     all_market_keys = list(free_markets) + list(locked_markets)
+    source = prediction.get("probability_source") or {}
+    market_info = source.get("market") or {}
+    market_targets = market_info.get("fair_probabilities") or {}
+    direct_market_odds = source.get("type") == "market"
 
     markets = []
     for market_key in all_market_keys:
@@ -145,12 +162,22 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
         markets.append({
             "key": market_key,
             "label": definition["label"],
+            # The feed supplies prices only for 1X2 and (when present) O/U 2.5.
+            # Other market percentages are model estimates, never direct quotes.
+            "has_direct_market_odds": direct_market_odds and (
+                market_key == "1X2"
+                or (market_key == "OVER_UNDER_2_5" and market_targets.get("over_2_5") is not None)
+            ),
+            "probability_basis": "MARKET_ANCHORED_MODEL" if direct_market_odds else "MODEL_ONLY",
             "is_locked": is_locked,
             "is_free": market_key in free_markets,
             "confidence": None if is_locked else round(max_prob, 1),
             # MUHIMU: ai_pick sasa inahesabiwa kwa KILA soko (si 1X2 pekee),
             # ikiwa imefichwa kwa masoko ya locked (sawa na options zenyewe).
-            "ai_pick": best_option_key if not is_locked else None,
+            # Correct Score is an exact-score distribution, not an actionable
+            # single pick. Keep its ranked model estimates visible without
+            # branding the most likely low-probability score as a Bashiri Pick.
+            "ai_pick": best_option_key if not is_locked and market_key != "CORRECT_SCORE" else None,
             "options": options,
         })
 
@@ -166,6 +193,9 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
         # NO_STRONG_PICK state
         top_pick = {
             "is_locked": False,
+            "probability": 0,
+            "probability_basis": "MODEL_ONLY",
+            "has_direct_market_odds": False,
             "confidence": 0,
             "market_label": None,
             "option_label": None,
@@ -181,6 +211,9 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
         if is_top_pick_locked and not viewer_is_subscriber:
             top_pick = {
                 "is_locked": True,
+                "probability": global_best["probability"],
+                "probability_basis": global_best["probability_basis"],
+                "has_direct_market_odds": None,
                 "confidence": global_best["confidence"],
                 "market_key": None,
                 "market_label": None,
@@ -195,6 +228,9 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
         else:
             top_pick = {
                 "is_locked": False,
+                "probability": global_best["probability"],
+                "probability_basis": global_best["probability_basis"],
+                "has_direct_market_odds": global_best["has_direct_market_odds"],
                 "confidence": global_best["confidence"],
                 "market_key": global_best.get("market_key"),
                 "market_label": global_best["market_label"],
@@ -207,9 +243,6 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
                 "reason": global_best.get("reason"),
             }
 
-    source = prediction.get("probability_source") or {}
-    market_info = source.get("market") or {}
-
     return {
         "match_id": match.id,
         "model_version": prediction.get("model_version", prediction.get("pipeline_version", "unknown")),
@@ -221,6 +254,7 @@ def build_prediction_dashboard(match, viewer_is_subscriber: bool):
         "probability_source": {
             "type": source.get("type", "model"),
             "provider": market_info.get("provider"),
+            "source_kind": market_info.get("source_kind"),
             "odds_updated_at": market_info.get("updated_at"),
         },
     }
@@ -258,8 +292,10 @@ def create_bashiri_pick_snapshot(match, top_pick_data):
         # (it can change when fresh market odds arrive).
         snapshot, _ = BashiriPickSnapshot.objects.update_or_create(match=match, defaults=values)
     else:
-        # At/after kickoff the pick is frozen for honest settlement.
-        snapshot, _ = BashiriPickSnapshot.objects.get_or_create(match=match, defaults=values)
+        # At/after kickoff, return only a snapshot that was actually captured
+        # earlier. Creating one now would turn a live/post-match page view into
+        # a fabricated pre-match track-record pick.
+        snapshot = BashiriPickSnapshot.objects.filter(match=match).first()
 
     return snapshot
 
@@ -272,6 +308,12 @@ def settle_bashiri_pick_snapshots():
     from .models import BashiriPickSnapshot, Match
     from django.utils import timezone
     from .settlement_engine import settle_ai_pick
+
+    # Cancelled fixtures have no outcome to score against. Close snapshots as
+    # VOID so they do not remain pending indefinitely.
+    cancelled_count = BashiriPickSnapshot.objects.filter(
+        status="PENDING", match__status="CANCELLED"
+    ).update(status="VOID", settled_at=timezone.now())
     
     # Get pending snapshots for finished matches
     pending_snapshots = BashiriPickSnapshot.objects.filter(
@@ -283,27 +325,27 @@ def settle_bashiri_pick_snapshots():
     for snapshot in pending_snapshots:
         match = snapshot.match
         
-        if match.home_score is None or match.away_score is None:
+        if match.outcome_home_score is None or match.outcome_away_score is None:
             continue
         
         # Run settlement engine
         settlement = settle_ai_pick(
             snapshot.market_key,
             snapshot.option_key,
-            match.home_score,
-            match.away_score
+            match.outcome_home_score,
+            match.outcome_away_score
         )
         
         # Update snapshot with result
         snapshot.status = settlement.status
-        snapshot.actual_home_score = match.home_score
-        snapshot.actual_away_score = match.away_score
+        snapshot.actual_home_score = match.outcome_home_score
+        snapshot.actual_away_score = match.outcome_away_score
         snapshot.settled_at = timezone.now()
         snapshot.save(update_fields=['status', 'actual_home_score', 'actual_away_score', 'settled_at'])
         
         settled_count += 1
     
-    return {"settled_count": settled_count}
+    return {"settled_count": settled_count, "cancelled_count": cancelled_count}
 
 
 def is_prediction_correct(market: str, selection: str, home_score: int, away_score: int) -> bool:
@@ -386,8 +428,10 @@ def team_form(team_id, exclude_match_id=None, n=5):
     form, goals_scored, matches = [], [], []
     for m in qs:
         is_home = m.home_team_id == team_id
-        team_goals = m.home_score if is_home else m.away_score
-        opp_goals = m.away_score if is_home else m.home_score
+        home_score = m.outcome_home_score
+        away_score = m.outcome_away_score
+        team_goals = home_score if is_home else away_score
+        opp_goals = away_score if is_home else home_score
         goals_scored.append(team_goals)
         result = "W" if team_goals > opp_goals else ("D" if team_goals == opp_goals else "L")
         form.append(result)
@@ -420,17 +464,23 @@ def head_to_head(home_team_id, away_team_id, n=5):
         Q(home_team_id=away_team_id, away_team_id=home_team_id)
     ).order_by("-kickoff_at")[:n]
 
-    return [
-        {
+    matches = []
+    for m in qs:
+        # Use regulation-time scores for football outcomes, falling back to the
+        # stored full-time scores when the provider did not send regulation data.
+        home_score = m.outcome_home_score
+        away_score = m.outcome_away_score
+        if home_score is None or away_score is None:
+            continue
+        matches.append({
             "date": m.kickoff_at.date().isoformat(),
             "home_team": m.home_team.name,
             "away_team": m.away_team.name,
-            "home_score": m.home_score,
-            "away_score": m.away_score,
-            "result": "H" if m.home_score > m.away_score else ("A" if m.home_score < m.away_score else "D"),
-        }
-        for m in qs
-    ]
+            "home_score": home_score,
+            "away_score": away_score,
+            "result": "H" if home_score > away_score else ("A" if home_score < away_score else "D"),
+        })
+    return matches
 
 
 def get_enhanced_team_data(team_id: int, league_id: int) -> dict:
@@ -614,8 +664,8 @@ def build_match_analysis(match, viewer_is_subscriber: bool):
     except ValueError as exc:
         raise UnknownTeamError(str(exc)) from exc
 
-    home_score = match.home_score
-    away_score = match.away_score
+    home_score = match.outcome_home_score
+    away_score = match.outcome_away_score
 
     free_markets = set(settings.BASHIRI["FREE_MARKETS"])
     locked_markets = set(settings.BASHIRI["LOCKED_MARKETS"])

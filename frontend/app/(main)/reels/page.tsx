@@ -16,7 +16,7 @@ import {
   Radio,
   Send,
   Share2,
-  Sparkles,
+  UsersRound,
   Trophy,
   Video,
   X,
@@ -580,7 +580,7 @@ export default function ReelsPage() {
         <div className="mx-auto flex max-w-7xl items-center gap-3 pt-3">
           <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] p-2 text-[var(--text-2)]"><ArrowLeft size={19} /></button>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2"><Sparkles size={16} className="text-[var(--brand-gold-text)]" /><h1 className="text-lg font-black tracking-tight text-[var(--brand-blue-strong)]">Bashiri Reels</h1></div>
+            <div className="flex items-center gap-2"><Video size={16} className="text-[var(--brand-gold-text)]" /><h1 className="text-lg font-black tracking-tight text-[var(--brand-blue-strong)]">Bashiri Reels</h1></div>
             <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--text-3)]">Moments za mpira. Sauti za mashabiki.</p>
           </div>
           <button type="button" onClick={() => { if (requireAuth("Ingia ili kushare post yako.")) setShowCreate(true); }} className="flex min-h-10 items-center gap-2 rounded-full bg-[var(--brand-blue-strong)] px-3.5 text-xs font-black text-white shadow-[var(--shadow-surface)]">
@@ -622,7 +622,7 @@ export default function ReelsPage() {
 
           {creators.length > 0 && (
             <div className="mb-5 overflow-hidden rounded-3xl border border-[var(--border-2)] bg-[var(--surface-1)] px-3 py-3 shadow-[var(--shadow-surface)]">
-              <div className="mb-2 flex items-center gap-2 px-1"><Sparkles size={13} className="text-[var(--brand-gold-text)]" /><span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-2)]">Creators in the feed</span></div>
+              <div className="mb-2 flex items-center gap-2 px-1"><UsersRound size={13} className="text-[var(--brand-gold-text)]" /><span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-2)]">Creators in the feed</span></div>
               <div className="flex gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {creators.map((post) => <button key={post.user} type="button" onClick={() => document.getElementById(`reel-${post.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
                   <span className="rounded-full bg-[var(--brand-highlight)] p-[2px]"><span className="block rounded-full bg-[var(--surface-1)] p-[2px]"><Avatar src={post.avatar_url} name={post.username} size={42} /></span></span>

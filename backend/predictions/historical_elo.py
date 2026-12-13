@@ -55,8 +55,8 @@ def build_pre_match_elo_features(
             away_rating = baseline.get(away_team, initial_rating)
             features[match.pk] = (home_rating - away_rating) / scale
 
-            home_goals = int(match.home_score)
-            away_goals = int(match.away_score)
+            home_goals = int(match.outcome_home_score)
+            away_goals = int(match.outcome_away_score)
             if home_goals < 0 or away_goals < 0:
                 raise ValueError(f"Invalid score on historical match {match.pk}.")
 

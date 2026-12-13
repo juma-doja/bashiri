@@ -108,6 +108,12 @@ class UserTip(models.Model):
             models.Index(fields=["views_count", "-created_at"]),
             models.Index(fields=["upvotes_count", "-created_at"]),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "match", "market_key", "selection"],
+                name="unique_user_match_market_selection_tip",
+            ),
+        ]
     
     def __str__(self):
         return f"{self.user.username} - {self.match.id} ({self.status})"
@@ -346,20 +352,39 @@ class TipPerformance(models.Model):
             self.current_streak = 0
         self.save(update_fields=["current_streak", "best_streak"])
     
-    def update_recent_form(self, is_correct):
-        """Update recent form (last 10 tips)"""
-        self.recent_form_tips += 1
-        if is_correct:
-            self.recent_form_correct += 1
-        
-        # Keep only last 10 tips
-        if self.recent_form_tips > 10:
-            self.recent_form_tips = 10
-            # Simplified: just decrement proportionally
-            # In production, would use a proper FIFO queue
-            self.recent_form_correct = min(self.recent_form_correct, 10)
-        
+    def update_recent_form(self):
+        """Rebuild the last-ten form from the latest settled, non-void tips."""
+        recent_statuses = list(
+            UserTip.objects.filter(
+                user_id=self.user_id,
+                status__in=["CORRECT", "INCORRECT"],
+            ).order_by("-match__kickoff_at", "-created_at", "-pk")
+            .values_list("status", flat=True)[:10]
+        )
+        self.recent_form_tips = len(recent_statuses)
+        self.recent_form_correct = sum(status == "CORRECT" for status in recent_statuses)
+
         self.save(update_fields=["recent_form_tips", "recent_form_correct"])
+
+    def recalculate_streaks(self):
+        """Rebuild current and best streaks in match chronology, excluding voids."""
+        outcomes = UserTip.objects.filter(
+            user_id=self.user_id,
+            status__in=["CORRECT", "INCORRECT"],
+        ).order_by("match__kickoff_at", "created_at", "pk").values_list("status", flat=True)
+
+        current_streak = 0
+        best_streak = 0
+        for outcome in outcomes.iterator(chunk_size=500):
+            if outcome == "CORRECT":
+                current_streak += 1
+                best_streak = max(best_streak, current_streak)
+            else:
+                current_streak = 0
+
+        self.current_streak = current_streak
+        self.best_streak = best_streak
+        self.save(update_fields=["current_streak", "best_streak"])
     
     def get_recent_form_percentage(self):
         """Get recent form as percentage"""
@@ -445,9 +470,11 @@ class TipPerformance(models.Model):
         
         This is designed to avoid statistical overconfidence from tiny samples.
         """
-        # Only calculate if we have minimum sample size
+        # Only resolved non-void outcomes count toward the reliability sample.
+        # Pending and void tips cannot support an accuracy claim.
         MIN_TIPS_FOR_SCORE = 10
-        if self.total_tips < MIN_TIPS_FOR_SCORE:
+        settled_tips = self.correct_tips + self.incorrect_tips
+        if settled_tips < MIN_TIPS_FOR_SCORE:
             self.tipster_score = 0
             self.save(update_fields=["tipster_score"])
             return
@@ -457,7 +484,7 @@ class TipPerformance(models.Model):
         
         # Sample size adjustment using Wilson interval logic
         # This penalizes tiny samples while converging to true accuracy for large samples
-        n = self.total_tips
+        n = settled_tips
         p = self.accuracy_percentage / 100.0
         
         # Wilson interval lower bound (conservative estimate)

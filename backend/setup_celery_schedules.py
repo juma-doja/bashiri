@@ -135,6 +135,14 @@ make_interval_task("Sync Recently Finished Matches", "predictions.tasks.sync_rec
 # AI Picks — kila dakika 3 (NEW AI PICK SYSTEM)
 make_interval_task("Generate AI Picks", "predictions.ai_pick_tasks.generate_ai_picks", 3)
 
+# Extra daily pass includes the stricter Premium feed. The task is also
+# idempotent against the per-feed AIPick records created by the 3-minute run.
+make_task(
+    "Generate Daily AI Picks",
+    "predictions.ai_pick_tasks.generate_daily_ai_picks",
+    {"minute": "0", "hour": "13"},
+)
+
 # High Confidence Matches — kila dakika 3
 make_interval_task("Generate High Confidence Matches", "predictions.high_confidence_tasks.generate_high_confidence_matches", 3)
 
@@ -147,8 +155,9 @@ make_interval_task("Update AI Pick Status", "predictions.ai_pick_tasks.update_pi
 # Settle Bashiri Pick snapshots for finished matches — kila dakika 5
 make_interval_task("Settle Bashiri Pick Snapshots", "predictions.tasks.settle_bashiri_pick_snapshots_task", 5)
 
-# Generate AI Track Record — kila dakika 3 (synchronized with AI Picks)
-make_interval_task("Generate AI Track Record", "predictions.tasks.generate_ai_track_record_snapshot", 3)
+# AI Track Record scans every finished match and rebuilds all market statistics.
+# It is a daily snapshot; running it every 3 minutes wastes worker/API capacity.
+make_task("Generate AI Track Record", "predictions.tasks.generate_ai_track_record_snapshot", {"minute": "0", "hour": "4"})
 
 # Paid odds API tasks (Fetch Live/Upcoming Odds) were removed: they produced
 # no data since 2026-12-08 and the DB only held mock odds. Real odds come from
@@ -185,7 +194,8 @@ make_task("Notify Weekly Summary", "notifications.tasks.notify_weekly_summary", 
 make_task("Compute Fan of Match", "mic.tasks.compute_fan_of_match", {"minute": "0", "hour": "*"})
 make_task("Generate Mic Winner Cards", "feed.tasks.generate_mic_winner_cards", {"minute": "0", "hour": "*"})
 
-# Standings - Fetch league standings every 5 minutes
-make_interval_task("Fetch Team Standings", "predictions.tasks.fetch_team_standings_task", 5)
+# Standings change after matches and the provider rate-limits requests.
+# Fetch all active leagues once daily rather than every 5 minutes.
+make_task("Fetch Team Standings", "predictions.tasks.fetch_team_standings_task", {"minute": "15", "hour": "4"})
 
 print("\n✅ Schedule zote zimeundwa/thibitishwa!")

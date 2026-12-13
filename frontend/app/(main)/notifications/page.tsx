@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
-import { CheckCheck, Bell, Filter, RefreshCw, Sparkles } from 'lucide-react'
+import { CheckCheck, Bell, Filter, RefreshCw } from 'lucide-react'
 import { getNotifications, markRead } from '@/lib/api/notifications'
 import { CardSkeleton } from '@/components/ui/Skeleton'
 import { GlassCard } from '@/components/ui/GlassCard'
@@ -294,7 +294,7 @@ export default function NotificationsPage() {
       ) : filteredNotifications.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-full text-center px-4 py-20">
           <div className="w-16 h-16 rounded-full bg-[var(--surface-1)] flex items-center justify-center mb-4">
-            <Sparkles size={24} className="text-[var(--text-3)]" />
+            <Bell size={24} className="text-[var(--text-3)]" />
           </div>
           <h2 className="text-lg font-semibold text-[var(--brand-blue-strong)] mb-2">
             {filterType ? `Hakuna arifa za ${filterType}` : 'Hakuna arifa bado'}

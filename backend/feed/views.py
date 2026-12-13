@@ -1,7 +1,8 @@
 """feed/views.py"""
 from datetime import timedelta
 
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
@@ -12,7 +13,7 @@ from rest_framework.throttling import AnonRateThrottle
 
 from .models import Card, PollVote
 from .ranking import rank_cards
-from .serializers import CardSerializer, PollVoteSerializer
+from .serializers import CardSerializer, PollVoteSerializer, card_serializer_context
 
 FEED_WINDOW_DAYS = 3
 MAX_FEED_ITEMS = 200
@@ -50,7 +51,8 @@ class FeedListView(APIView):
             limit, offset = 20, 0
 
         page = ranked[offset:offset + limit]
-        return Response({"count": len(ranked), "results": CardSerializer(page, many=True).data})
+        serializer = CardSerializer(page, many=True, context=card_serializer_context(page, user))
+        return Response({"count": len(ranked), "results": serializer.data})
 
 
 class HighConfidenceCardsListView(APIView):
@@ -82,23 +84,20 @@ class HighConfidenceCardsListView(APIView):
 class PollVoteView(APIView):
     permission_classes = [IsAuthenticated]
 
+    def get(self, request, card_id):
+        card = get_object_or_404(Card, pk=card_id, type="POLL", is_active=True)
+        tallies = {
+            row["choice"]: row["total"]
+            for row in PollVote.objects.filter(card=card).values("choice").annotate(total=Count("id"))
+        }
+        vote = PollVote.objects.filter(card=card, user=request.user).only("choice").first()
+        return Response({"tallies": tallies, "vote_count": sum(tallies.values()), "user_vote": vote.choice if vote else None})
+
     def post(self, request, card_id):
-        card = get_object_or_404(Card, pk=card_id, type="POLL")
         choice = request.data.get("choice")
-        if not choice:
+        if not isinstance(choice, str) or not choice:
             return Response({"detail": "choice inahitajika."}, status=status.HTTP_400_BAD_REQUEST)
-
-        vote, created = PollVote.objects.get_or_create(card=card, user=request.user, defaults={"choice": choice})
-        if not created:
-            return Response({"detail": "Tayari umepiga kura."}, status=status.HTTP_400_BAD_REQUEST)
-
-        tallies = card.data.get("tallies", {})
-        tallies[choice] = tallies.get(choice, 0) + 1
-        card.data["tallies"] = tallies
-        card.data["vote_count"] = card.data.get("vote_count", 0) + 1
-        card.save(update_fields=["data"])
-
-        return Response(PollVoteSerializer(vote).data, status=status.HTTP_201_CREATED)
+        return cast_card_vote(request, card_id, "POLL", choice)
 
 
 class DebateVoteView(APIView):
@@ -106,26 +105,39 @@ class DebateVoteView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, card_id):
-        card = get_object_or_404(Card, pk=card_id, type="DEBATE")
-
-        if card.data.get("voting_closed") or card.data.get("is_closed"):
-            return Response({"detail": "Debate hii imefungwa kwa kura mpya."}, status=status.HTTP_400_BAD_REQUEST)
-
         choice = request.data.get("choice")
+        if not isinstance(choice, str):
+            return Response({"detail": "choice si sahihi."}, status=status.HTTP_400_BAD_REQUEST)
+        return cast_card_vote(request, card_id, "DEBATE", choice)
+
+
+def cast_card_vote(request, card_id, card_type, choice):
+    """Persist one vote per user and return fresh, database-derived results."""
+    with transaction.atomic():
+        card = get_object_or_404(Card.objects.select_for_update(), pk=card_id, type=card_type, is_active=True)
+        if card_type == "DEBATE" and (card.data.get("voting_closed") or card.data.get("is_closed")):
+            return Response({"detail": "Debate hii imefungwa kwa kura mpya."}, status=status.HTTP_400_BAD_REQUEST)
         if choice not in card.data.get("options", []):
             return Response({"detail": "choice si sahihi."}, status=status.HTTP_400_BAD_REQUEST)
 
-        vote, created = PollVote.objects.get_or_create(card=card, user=request.user, defaults={"choice": choice})
+        vote, created = PollVote.objects.get_or_create(
+            card=card, user=request.user, defaults={"choice": choice}
+        )
         if not created:
-            return Response({"detail": "Tayari umeshiriki kwenye debate hii."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Tayari umeshiriki kwenye debate hii." if card_type == "DEBATE" else "Tayari umepiga kura."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        tallies = card.data.get("tallies", {})
-        tallies[choice] = tallies.get(choice, 0) + 1
-        card.data["tallies"] = tallies
-        card.data["vote_count"] = card.data.get("vote_count", 0) + 1
+        tallies = {
+            row["choice"]: row["total"]
+            for row in PollVote.objects.filter(card=card).values("choice").annotate(total=Count("id"))
+        }
+        card.data = {**card.data, "tallies": tallies, "vote_count": sum(tallies.values())}
         card.save(update_fields=["data"])
-
-        return Response(PollVoteSerializer(vote).data, status=status.HTTP_201_CREATED)
+        payload = PollVoteSerializer(vote).data
+        payload.update({"tallies": tallies, "vote_count": sum(tallies.values()), "user_vote": vote.choice})
+        return Response(payload, status=status.HTTP_201_CREATED)
 
 
 class DebateListView(APIView):
@@ -138,11 +150,12 @@ class DebateListView(APIView):
 
         status_filter = request.query_params.get("status")
         if status_filter == "open":
-            qs = qs.filter(data__is_closed=False)
+            qs = qs.exclude(data__is_closed=True).exclude(data__voting_closed=True)
         elif status_filter == "closed":
-            qs = qs.filter(data__is_closed=True)
+            qs = qs.filter(Q(data__is_closed=True) | Q(data__voting_closed=True))
 
-        return Response(CardSerializer(qs[:100], many=True).data)
+        cards = list(qs[:100])
+        return Response(CardSerializer(cards, many=True, context=card_serializer_context(cards, request.user)).data)
 
 
 class CardsListView(APIView):
@@ -154,4 +167,5 @@ class CardsListView(APIView):
         qs = Card.objects.filter(is_active=True).select_related(
             "match", "match__home_team", "match__away_team", "match__league"
         ).order_by("-created_at")
-        return Response(CardSerializer(qs[:50], many=True).data)
+        cards = list(qs[:50])
+        return Response(CardSerializer(cards, many=True, context=card_serializer_context(cards, request.user)).data)

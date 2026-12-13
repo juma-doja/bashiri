@@ -74,6 +74,7 @@ class OddsBookmakerSerializer(serializers.ModelSerializer):
     
     # Localized market labels
     market_label = serializers.SerializerMethodField()
+    source_kind_label = serializers.CharField(source="get_source_kind_display", read_only=True)
     
     # Ensure odds are returned as floats, not strings
     home_win_odds = serializers.FloatField(allow_null=True)
@@ -88,6 +89,7 @@ class OddsBookmakerSerializer(serializers.ModelSerializer):
         model = OddsBookmaker
         fields = [
             "id", "match", "bookmaker_name", "market_type", "market_label",
+            "source_kind", "source_kind_label",
             "home_win_odds", "draw_odds", "away_win_odds",
             "over_odds", "under_odds", "btts_yes_odds", "btts_no_odds",
             "last_updated", "is_live",
@@ -124,7 +126,7 @@ class OddsUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = OddsUpdate
         fields = [
-            "id", "bookmaker_odds", "home_win_odds", "draw_odds", "away_win_odds",
+            "id", "bookmaker_odds", "source_kind", "home_win_odds", "draw_odds", "away_win_odds",
             "over_odds", "under_odds", "btts_yes_odds", "btts_no_odds", "timestamp",
         ]
         read_only_fields = ["id", "timestamp"]

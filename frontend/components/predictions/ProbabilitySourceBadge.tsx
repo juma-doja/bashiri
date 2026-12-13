@@ -18,12 +18,17 @@ function formatUpdated(iso: string | null | undefined): string | null {
 
 /**
  * Honest label for where the percentages come from:
- *  - "market": real bookmaker odds (average, margin removed)
- *  - "model":  Bashiri Poisson model only (no odds published yet)
+ *  - "market": Poisson estimates anchored to fresh, de-vigged market inputs
+ *  - "model":  Bashiri Poisson model only (no usable odds available)
  */
 export function ProbabilitySourceBadge({ source }: { source?: ProbabilitySource | null }) {
   const isMarket = source?.type === "market";
   const updated = isMarket ? formatUpdated(source?.odds_updated_at) : null;
+  const marketSource = source?.source_kind === "BET365"
+    ? "Bet365"
+    : source?.source_kind === "MARKET_AVERAGE"
+      ? "wastani wa bei za soko"
+      : "chanzo cha bei hakijathibitishwa";
 
   return (
     <div
@@ -47,11 +52,11 @@ export function ProbabilitySourceBadge({ source }: { source?: ProbabilitySource 
       </span>
       <div className="min-w-0 text-xs leading-relaxed" style={{ color: "var(--text-2)" }}>
         <p className="font-bold" style={{ color: "var(--text-1)" }}>
-          {isMarket ? "Asilimia hizi zimethibitishwa na soko" : "Asilimia hizi ni uchambuzi wa Bashiri"}
+          {isMarket ? "Makadirio ya model yaliyotumia odds za soko" : "Makadirio ya model ya Bashiri"}
         </p>
         <p>
           {isMarket
-            ? `Bashiri imelinganisha uchambuzi wake na bei za kampuni nyingi za ubashiri, ili kukupa nafasi ya kweli ya kila matokeo${updated ? ` · imesasishwa ${updated}` : ""}.`
+            ? `Bashiri imetumia ${marketSource} ya 1X2${source?.type === "market" ? " na Over/Under 2.5 ikiwa ipo" : ""} ku-fit xG. Odds za moja kwa moja zinapatikana kwa 1X2 na Over/Under 2.5 tu; Correct Score na markets nyingine ni makadirio ya model, si odds za kampuni. Si uhakika wa matokeo${updated ? ` · odds zilipokelewa ${updated}` : ""}.`
             : "Zimetokana na takwimu za timu na mechi zilizopita. Bei za kampuni za ubashiri zikitoka, Bashiri itazilinganisha na kusasisha asilimia zenyewe."}
         </p>
       </div>

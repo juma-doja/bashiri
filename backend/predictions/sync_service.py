@@ -24,9 +24,56 @@ RATE_LIMIT_SLEEP = 6.5
 STATUS_MAP = {
     "SCHEDULED": "SCHEDULED", "TIMED": "SCHEDULED",
     "IN_PLAY": "LIVE", "PAUSED": "LIVE",
+    "EXTRA_TIME": "LIVE", "PENALTY_SHOOTOUT": "LIVE",
     "FINISHED": "FINISHED", "POSTPONED": "POSTPONED",
     "CANCELLED": "CANCELLED", "SUSPENDED": "POSTPONED",
+    "AWARDED": "FINISHED",
 }
+
+ALLOWED_STATUS_TRANSITIONS = {
+    "SCHEDULED": {"SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"},
+    "LIVE": {"LIVE", "FINISHED", "POSTPONED", "CANCELLED"},
+    "POSTPONED": {"POSTPONED", "SCHEDULED", "LIVE", "FINISHED", "CANCELLED"},
+    "FINISHED": {"FINISHED", "CANCELLED"},
+    "CANCELLED": {"CANCELLED", "SCHEDULED", "POSTPONED"},
+}
+
+
+def merge_match_provider_state(match: Match, synced: Dict, source_label: str) -> Dict[str, object]:
+    """Ignore stale status regressions and preserve scores omitted by a poll."""
+    incoming_status = synced["status"]
+    allowed = ALLOWED_STATUS_TRANSITIONS.get(match.status, {match.status})
+    if incoming_status not in allowed:
+        logger.warning(
+            "%s ignored stale status for match #%s: %s -> %s",
+            source_label, match.pk, match.status, incoming_status,
+        )
+        return {
+            "status": match.status,
+            "home_score": match.home_score,
+            "away_score": match.away_score,
+            "regular_time_home_score": match.regular_time_home_score,
+            "regular_time_away_score": match.regular_time_away_score,
+            "ignored": True,
+        }
+
+    incoming_home = synced["home_score"]
+    incoming_away = synced["away_score"]
+    has_full_score = incoming_home is not None and incoming_away is not None
+    return {
+        "status": incoming_status,
+        "home_score": incoming_home if has_full_score else match.home_score,
+        "away_score": incoming_away if has_full_score else match.away_score,
+        "regular_time_home_score": (
+            synced["regular_time_home_score"]
+            if synced["has_regular_time_score"] else match.regular_time_home_score
+        ),
+        "regular_time_away_score": (
+            synced["regular_time_away_score"]
+            if synced["has_regular_time_score"] else match.regular_time_away_score
+        ),
+        "ignored": False,
+    }
 
 LEAGUE_SEED = [
     {"code": "PL", "name": "Premier League", "poisson_key": "EPL"},
@@ -104,6 +151,32 @@ def _parse_neutral_venue(value: object) -> Optional[bool]:
     raise FootballDataSyncError("neutralVenue must be a boolean or null")
 
 
+def parse_match_sync_data(match_data: Dict) -> Dict[str, object]:
+    """Validate provider status and extract full-time and regulation scores."""
+    provider_status = match_data.get("status")
+    if provider_status not in STATUS_MAP:
+        raise FootballDataSyncError(f"Unsupported match status from provider: {provider_status!r}")
+
+    score = match_data.get("score") or {}
+    full_time = score.get("fullTime") or {}
+    regular_time = score.get("regularTime") or {}
+
+    def value_for_side(score_part, side):
+        # football-data v4 payloads have exposed both forms over time.
+        return score_part.get(side, score_part.get(f"{side}Team"))
+
+    regular_home = value_for_side(regular_time, "home")
+    regular_away = value_for_side(regular_time, "away")
+    return {
+        "status": STATUS_MAP[provider_status],
+        "home_score": value_for_side(full_time, "home"),
+        "away_score": value_for_side(full_time, "away"),
+        "regular_time_home_score": regular_home,
+        "regular_time_away_score": regular_away,
+        "has_regular_time_score": regular_home is not None and regular_away is not None,
+    }
+
+
 def sync_match_from_api(
     league: League,
     match_data: Dict,
@@ -115,7 +188,8 @@ def sync_match_from_api(
     Returns (match, created) tuple.
     """
     kickoff_at = parse_datetime(match_data["utcDate"])
-    status = STATUS_MAP.get(match_data["status"], "SCHEDULED")
+    synced = parse_match_sync_data(match_data)
+    status = synced["status"]
     stage = match_data.get("stage") or ""
     group_name = match_data.get("group") or ""
     is_knockout = stage not in ("", "GROUP_STAGE", "REGULAR_SEASON")
@@ -129,21 +203,38 @@ def sync_match_from_api(
         "stage": stage,
         "group_name": group_name,
         "status": status,
-        "home_score": match_data["score"]["fullTime"]["home"],
-        "away_score": match_data["score"]["fullTime"]["away"],
+        "home_score": synced["home_score"],
+        "away_score": synced["away_score"],
         "last_event": match_data.get("lastEvent", ""),
         "is_big_match": is_knockout,
     }
+    if synced["has_regular_time_score"]:
+        defaults["regular_time_home_score"] = synced["regular_time_home_score"]
+        defaults["regular_time_away_score"] = synced["regular_time_away_score"]
     if match_data.get("neutralVenue") is not None:
         defaults["neutral_venue"] = _parse_neutral_venue(
             match_data["neutralVenue"]
         )
 
-    match, created = Match.objects.update_or_create(
-        external_id=match_data["id"],
-        defaults=defaults,
-    )
-    return match, created
+    with transaction.atomic():
+        match = Match.objects.select_for_update().filter(
+            external_id=match_data["id"]
+        ).first()
+        if match is None:
+            return Match.objects.create(external_id=match_data["id"], **defaults), True
+
+        safe_state = merge_match_provider_state(match, synced, "Fixture sync")
+        defaults.update({
+            "status": safe_state["status"],
+            "home_score": safe_state["home_score"],
+            "away_score": safe_state["away_score"],
+            "regular_time_home_score": safe_state["regular_time_home_score"],
+            "regular_time_away_score": safe_state["regular_time_away_score"],
+        })
+        for field, value in defaults.items():
+            setattr(match, field, value)
+        match.save(update_fields=[*defaults.keys(), "updated_at"])
+        return match, False
 
 
 def fetch_matches_from_api(
@@ -223,10 +314,12 @@ def sync_league_matches(
     updated_count = 0
     skipped_count = 0
     
-    # Use transaction for atomicity - if anything fails, roll back the entire league
-    with transaction.atomic():
-        for match_data in matches_data:
-            try:
+    # Isolate each fixture in its own transaction. This keeps team creation and
+    # match updates atomic for that row while allowing later fixtures to sync
+    # when one malformed or conflicting provider row fails.
+    for match_data in matches_data:
+        try:
+            with transaction.atomic():
                 home_team = get_or_create_team(league, match_data["homeTeam"])
                 away_team = get_or_create_team(league, match_data["awayTeam"])
                 
@@ -236,11 +329,10 @@ def sync_league_matches(
                     created_count += 1
                 else:
                     updated_count += 1
-                    
-            except Exception as e:
-                logger.error(f"[SYNC] Error syncing match {match_data.get('id')}: {e}")
-                skipped_count += 1
-                continue
+        except Exception as e:
+            logger.error(f"[SYNC] Error syncing match {match_data.get('id')}: {e}")
+            skipped_count += 1
+            continue
     
     elapsed_time = time.time() - start_time
     logger.info(

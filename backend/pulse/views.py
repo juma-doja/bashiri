@@ -43,7 +43,9 @@ class PulseSummaryView(APIView):
 
         live_rooms = Match.objects.filter(status="LIVE").count()
         mic_videos_today = MicReaction.objects.filter(is_active=True, created_at__date=today).count()
-        open_debates = Card.objects.filter(type="DEBATE", is_active=True, data__is_closed=False).count()
+        open_debates = Card.objects.filter(type="DEBATE", is_active=True).exclude(
+            data__is_closed=True
+        ).exclude(data__voting_closed=True).count()
 
         ai_weekly_accuracy = None
         snapshot = self._latest_snapshot()
@@ -140,7 +142,11 @@ class PulseSummaryView(APIView):
         from feed.models import Card
 
         open_debates = Card.objects.filter(
-            type="DEBATE", is_active=True, data__is_closed=False
+            type="DEBATE", is_active=True
+        ).exclude(
+            data__is_closed=True
+        ).exclude(
+            data__voting_closed=True
         ).order_by("-created_at")[:3]
 
         return {

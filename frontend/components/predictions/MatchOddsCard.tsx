@@ -9,6 +9,9 @@ interface MatchOddsCardProps {
   matchId: number;
   homeTeam: string;
   awayTeam: string;
+  matchStatus?: "SCHEDULED" | "LIVE" | "FINISHED" | "POSTPONED" | "CANCELLED";
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
   compact?: boolean;
 }
 
@@ -27,10 +30,20 @@ function fairProbabilities(selections: Selection[]) {
   return { probs: inverse.map((v) => v / book), margin: book - 1 };
 }
 
-/** Newest row per market (rows arrive newest first). */
+/** Prefer a verified source, then use the newest row within that source. */
 function latestByMarket(rows: OddsBookmaker[]) {
   const out: Record<string, OddsBookmaker> = {};
-  for (const row of rows) if (!out[row.market_type]) out[row.market_type] = row;
+  const priority: Record<OddsBookmaker["source_kind"], number> = {
+    MARKET_AVERAGE: 3,
+    BET365: 2,
+    UNKNOWN: 1,
+  };
+  for (const row of rows) {
+    const current = out[row.market_type];
+    if (!current || priority[row.source_kind] > priority[current.source_kind]) {
+      out[row.market_type] = row;
+    }
+  }
   return out;
 }
 
@@ -45,7 +58,13 @@ function formatUpdated(iso?: string) {
   return date.toLocaleString("sw-TZ", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-function MarketBlock({ title, selections }: { title: string; selections: Selection[] }) {
+function oddsSourceLabel(sourceKind: OddsBookmaker["source_kind"]) {
+  if (sourceKind === "MARKET_AVERAGE") return "Wastani wa soko";
+  if (sourceKind === "BET365") return "Bet365";
+  return "Chanzo cha bei hakijathibitishwa";
+}
+
+function MarketBlock({ title, selections, sourceKind }: { title: string; selections: Selection[]; sourceKind: OddsBookmaker["source_kind"] }) {
   if (selections.length < 2) return null;
   const { probs, margin } = fairProbabilities(selections);
   const favourite = selections.reduce((best, s, i) => (s.odds < selections[best].odds ? i : best), 0);
@@ -53,7 +72,10 @@ function MarketBlock({ title, selections }: { title: string; selections: Selecti
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--brand-blue-strong)]">{title}</p>
+        <div className="min-w-0">
+          <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--brand-blue-strong)]">{title}</p>
+          <p className="mt-0.5 text-[10px] font-semibold text-[var(--text-2)]">Chanzo: {oddsSourceLabel(sourceKind)}</p>
+        </div>
         <p className="text-[10px] font-semibold text-[var(--text-2)]" title="Faida ya kampuni za ubashiri iliyomo kwenye bei">faida ya bookie {(margin * 100).toFixed(1)}%</p>
       </div>
       <div className={`grid gap-2 ${selections.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
@@ -76,8 +98,21 @@ function MarketBlock({ title, selections }: { title: string; selections: Selecti
   );
 }
 
-export function MatchOddsCard({ matchId, homeTeam, awayTeam, compact = false }: MatchOddsCardProps) {
-  const [expanded, setExpanded] = useState(false);
+export function MatchOddsCard({
+  matchId,
+  homeTeam,
+  awayTeam,
+  matchStatus,
+  expanded: controlledExpanded,
+  onExpandedChange,
+  compact = false,
+}: MatchOddsCardProps) {
+  const [internalExpanded, setInternalExpanded] = useState(false);
+  const expanded = controlledExpanded ?? internalExpanded;
+  const setExpanded = (next: boolean) => {
+    if (controlledExpanded === undefined) setInternalExpanded(next);
+    onExpandedChange?.(next);
+  };
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [odds, setOdds] = useState<OddsBookmaker[]>([]);
@@ -109,7 +144,7 @@ export function MatchOddsCard({ matchId, homeTeam, awayTeam, compact = false }: 
   const home = shortName(homeTeam);
   const away = shortName(awayTeam);
 
-  const blocks: { title: string; selections: Selection[] }[] = [];
+  const blocks: { title: string; selections: Selection[]; sourceKind: OddsBookmaker["source_kind"] }[] = [];
   const m1x2 = markets["1X2"];
   if (m1x2) {
     const sel = [
@@ -117,7 +152,7 @@ export function MatchOddsCard({ matchId, homeTeam, awayTeam, compact = false }: 
       { key: "X", tag: "X · Sare", label: "Draw", odds: toNumber(m1x2.draw_odds) },
       { key: "2", tag: "2 · Ugenini", label: away, odds: toNumber(m1x2.away_win_odds) },
     ].filter((s): s is Selection => s.odds !== null);
-    if (sel.length === 3) blocks.push({ title: "Matokeo (1X2)", selections: sel });
+    if (sel.length === 3) blocks.push({ title: "Matokeo (1X2)", selections: sel, sourceKind: m1x2.source_kind });
   }
   const ou = markets["OVER_UNDER_2_5"];
   if (ou) {
@@ -125,7 +160,7 @@ export function MatchOddsCard({ matchId, homeTeam, awayTeam, compact = false }: 
       { key: "O", tag: "Over 2.5", label: "Magoli 3+", odds: toNumber(ou.over_odds) },
       { key: "U", tag: "Under 2.5", label: "Magoli 0–2", odds: toNumber(ou.under_odds) },
     ].filter((s): s is Selection => s.odds !== null);
-    if (sel.length === 2) blocks.push({ title: "Magoli Over/Under 2.5", selections: sel });
+    if (sel.length === 2) blocks.push({ title: "Magoli Over/Under 2.5", selections: sel, sourceKind: ou.source_kind });
   }
   const btts = markets["BTTS"];
   if (btts) {
@@ -133,7 +168,7 @@ export function MatchOddsCard({ matchId, homeTeam, awayTeam, compact = false }: 
       { key: "Y", tag: "BTTS Ndiyo", label: "Zote zifunge", odds: toNumber(btts.btts_yes_odds) },
       { key: "N", tag: "BTTS Hapana", label: "Moja isifunge", odds: toNumber(btts.btts_no_odds) },
     ].filter((s): s is Selection => s.odds !== null);
-    if (sel.length === 2) blocks.push({ title: "Timu zote kufunga", selections: sel });
+    if (sel.length === 2) blocks.push({ title: "Timu zote kufunga", selections: sel, sourceKind: btts.source_kind });
   }
 
   const newest = odds.reduce<string | undefined>((acc, o) => (!acc || o.last_updated > acc ? o.last_updated : acc), undefined);
@@ -161,7 +196,11 @@ export function MatchOddsCard({ matchId, homeTeam, awayTeam, compact = false }: 
           <span className="min-w-0">
             <span className="block text-sm font-extrabold text-[var(--brand-blue-strong)]">Odds za Soko</span>
             <span className="block truncate text-[11px] font-semibold text-[var(--text-2)]">
-              {isLive ? "Live" : "Kabla ya mechi"}
+              {isLive
+                ? "Odds za live"
+                : matchStatus === "LIVE"
+                  ? "Mechi LIVE · bei za kabla ya kickoff"
+                  : "Bei za kabla ya kickoff"}
               {loaded && !expanded && blocks.length > 0 ? ` · masoko ${blocks.length}` : ""}
             </span>
           </span>
@@ -201,22 +240,22 @@ export function MatchOddsCard({ matchId, homeTeam, awayTeam, compact = false }: 
               <div className="flex items-start gap-2 rounded-xl bg-white px-3 py-3 text-xs text-[var(--text-2)]">
                 <Info size={14} className="mt-0.5 shrink-0 text-[var(--brand-blue-strong)]" />
                 <span>
-                  Bei za mechi hii bado hazijatolewa na kampuni za ubashiri. Zikitoka, zitaonekana hapa zenyewe.
+                  Hakuna bei za soko zilizohifadhiwa kwa mechi hii. Zikipatikana, zitaonekana hapa.
                   Kwa sasa, fungua prediction ya mechi kuona asilimia za Bashiri.
                 </span>
               </div>
             ) : (
               <div className="space-y-4">
                 {blocks.map((block) => (
-                  <MarketBlock key={block.title} title={block.title} selections={block.selections} />
+                  <MarketBlock key={block.title} title={block.title} selections={block.selections} sourceKind={block.sourceKind} />
                 ))}
                 <div className="border-t border-[var(--border-2)] pt-2 text-[10px] leading-4 text-[var(--text-2)]">
                   <p>
-                    Asilimia = nafasi ya kweli ya kila matokeo, kwa mujibu wa bei za kampuni nyingi za ubashiri.
+                    Asilimia ni probability ya soko baada ya kuondoa margin ya odds; si uhakika wa matokeo.
                   </p>
                   <p className="mt-0.5 font-semibold">
-                    Bei kutoka: wastani wa kampuni nyingi za ubashiri
-                    {newest ? ` · imesasishwa ${formatUpdated(newest)}` : ""}
+                    Chanzo cha data: football-data.co.uk
+                    {newest ? ` · imesawazishwa ${formatUpdated(newest)}` : ""}
                   </p>
                 </div>
               </div>
