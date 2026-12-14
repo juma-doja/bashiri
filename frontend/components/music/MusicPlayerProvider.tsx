@@ -135,7 +135,7 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
   const searchParams = useSearchParams();
   const isMatchRoomPage = /^\/match\/[^/]+\/room$/.test(pathname);
   const isMicFullView = /^\/match\/[^/]+\/mic$/.test(pathname) && searchParams.get("mode") === "full";
-  const shouldShowMiniPlayer = pathname !== "/ai" && !isMatchRoomPage && !isMicFullView;
+  const shouldShowMiniPlayer = pathname !== "/ai" && pathname !== "/saved-markets" && !isMatchRoomPage && !isMicFullView;
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const access = useAuthStore((state) => state.access);
   const userId = useAuthStore((state) => state.user?.id ?? null);

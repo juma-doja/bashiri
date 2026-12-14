@@ -57,9 +57,9 @@ function TicketLayer({ pick, index, onRemove }: { pick: TicketPick; index: numbe
           </button>
         </div>
       </div>
-      <div className="mt-1.5 flex items-center justify-between text-[10px] font-bold opacity-90">
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] font-bold opacity-90">
         <span>{pick.source === "soko" ? "Odds za soko" : "Asilimia ya Bashiri"} · {Math.round(pick.prob * 100)}%</span>
-        <span>{kickoffLabel(pick.kickoff)}</span>
+        <span className="ml-auto max-w-full text-right">{kickoffLabel(pick.kickoff)}</span>
       </div>
     </motion.div>
   );
@@ -145,7 +145,7 @@ export default function TicketPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6">
+    <div className="mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-3 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pb-28 sm:pt-6">
       <header className="mb-6 flex items-center gap-3">
         <button type="button" onClick={() => router.back()} aria-label="Rudi nyuma" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] text-[var(--text-2)]">
           <ArrowLeft size={20} />
@@ -167,7 +167,7 @@ export default function TicketPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-col gap-2 min-[380px]:flex-row">
             <button type="button" onClick={acceptIncoming} className="flex min-h-11 flex-1 items-center justify-center rounded-2xl bg-[#1C1712] text-sm font-black text-[#FFF8EC]">Tumia tiketi hii</button>
             <button type="button" onClick={dismissIncoming} className="flex min-h-11 items-center justify-center rounded-2xl border-2 border-[#1C1712] px-4 text-sm font-black text-[#1C1712]">Hapana</button>
           </div>
@@ -181,24 +181,24 @@ export default function TicketPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr]">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         {/* Ticket */}
-        <section ref={ticketRef} aria-label="Tiketi" className="bashiri-print-ticket lg:sticky lg:top-6 lg:self-start">
-          <div className="rounded-[28px] border-2 border-[var(--brand-blue-strong)] bg-[var(--surface-1)] p-4 shadow-[0_8px_0_0_#1C1712] sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-2 text-base font-black text-[var(--brand-blue-strong)]"><Ticket size={18} /> Tiketi ya Bashiri</p>
+        <section ref={ticketRef} aria-label="Tiketi" className="bashiri-print-ticket min-w-0 lg:sticky lg:top-6 lg:self-start">
+          <div className="min-w-0 overflow-hidden rounded-[28px] border-2 border-[var(--brand-blue-strong)] bg-[var(--surface-1)] p-3 shadow-[0_8px_0_0_#1C1712] sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex min-w-0 items-center gap-2 text-base font-black text-[var(--brand-blue-strong)]"><Ticket size={18} className="shrink-0" /> <span className="truncate">Tiketi ya Bashiri</span></p>
               {picks.length > 0 && (
-                <button type="button" onClick={clear} className="flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--text-1)]">
+                <button type="button" onClick={clear} className="ml-auto flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--text-1)]">
                   <Trash2 size={13} /> Futa zote
                 </button>
               )}
             </div>
 
-            <div className="mt-4 flex min-h-[220px] flex-col-reverse gap-2 overflow-x-clip">
+            <div className="mt-4 flex min-h-[180px] min-w-0 flex-col-reverse gap-2 overflow-x-clip sm:min-h-[220px]">
               <AnimatePresence>
                 {hydrated && picks.length === 0 && (
                   <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border-2)] p-6 text-center">
+                    className="flex min-w-0 flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border-2)] p-4 text-center sm:p-6">
                     <Plus className="mb-2 text-[var(--brand-gold-text)]" />
                     <p className="text-sm font-bold text-[var(--text-1)]">Tiketi yako bado tupu</p>
                     <p className="mt-1 text-xs leading-5 text-[var(--text-2)]">Chagua 1, X au 2 kwenye mechi za chini, au bofya “Ongeza kwenye tiketi” ndani ya prediction ya mechi yoyote.</p>
@@ -210,20 +210,20 @@ export default function TicketPage() {
               </AnimatePresence>
             </div>
 
-            <div className="-mx-4 mt-5 h-[14px] sm:-mx-5" style={{ background: "radial-gradient(circle at 10px 0, transparent 7px, var(--surface-1) 7.5px) 0 0 / 20px 14px repeat-x" }} />
-            <div className="-mx-4 -mb-4 rounded-b-[26px] bg-[var(--brand-blue-strong)] px-4 pb-5 pt-3 text-[#FFF8EC] sm:-mx-5 sm:-mb-5 sm:px-5">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--brand-highlight)]">Machaguo</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums">{totals.count}</p>
+            <div className="-mx-3 mt-5 h-[14px] sm:-mx-5" style={{ background: "radial-gradient(circle at 10px 0, transparent 7px, var(--surface-1) 7.5px) 0 0 / 20px 14px repeat-x" }} />
+            <div className="-mx-3 -mb-3 min-w-0 rounded-b-[26px] bg-[var(--brand-blue-strong)] px-3 pb-5 pt-3 text-[#FFF8EC] sm:-mx-5 sm:-mb-5 sm:px-5">
+              <div className="grid min-w-0 grid-cols-3 gap-1 text-center sm:gap-2">
+                <div className="min-w-0">
+                  <p className="break-words text-[9px] font-black uppercase tracking-[0.08em] text-[var(--brand-highlight)] sm:text-[10px] sm:tracking-[0.14em]">Machaguo</p>
+                  <p className="mt-1 text-xl font-black tabular-nums sm:text-2xl">{totals.count}</p>
                 </div>
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--brand-highlight)]">Odds jumla</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums">{totals.odds ? totals.odds.toFixed(2) : "—"}</p>
+                <div className="min-w-0">
+                  <p className="break-words text-[9px] font-black uppercase tracking-[0.08em] text-[var(--brand-highlight)] sm:text-[10px] sm:tracking-[0.14em]">Odds jumla</p>
+                  <p className="mt-1 text-xl font-black tabular-nums sm:text-2xl">{totals.odds ? totals.odds.toFixed(2) : "—"}</p>
                 </div>
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--brand-highlight)]">Nafasi halisi</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums">{totals.count ? `${(totals.prob * 100).toFixed(1)}%` : "0%"}</p>
+                <div className="min-w-0">
+                  <p className="break-words text-[9px] font-black uppercase tracking-[0.08em] text-[var(--brand-highlight)] sm:text-[10px] sm:tracking-[0.14em]">Nafasi halisi</p>
+                  <p className="mt-1 text-xl font-black tabular-nums sm:text-2xl">{totals.count ? `${(totals.prob * 100).toFixed(1)}%` : "0%"}</p>
                 </div>
               </div>
               <p className="mt-3 text-center text-[11px] leading-4 text-[#FFF8EC]/75">
@@ -236,13 +236,13 @@ export default function TicketPage() {
         </section>
 
         {/* Board */}
-        <section aria-label="Mechi zijazo">
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
+        <section aria-label="Mechi zijazo" className="min-w-0">
+          <div className="mb-3 flex flex-col items-stretch gap-3 min-[420px]:flex-row min-[420px]:items-end min-[420px]:justify-between">
+            <div className="min-w-0">
               <h2 className="text-lg font-black text-[var(--brand-blue-strong)]">Ongeza kutoka mechi zijazo</h2>
               <p className="text-xs text-[var(--text-2)]">Odds halisi za soko · asilimia = nafasi ya kweli ya kila matokeo</p>
             </div>
-            <button type="button" onClick={() => router.push("/matches")} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] px-3 py-2 text-xs font-bold text-[var(--text-1)]">
+            <button type="button" onClick={() => router.push("/matches")} className="flex min-h-10 shrink-0 items-center justify-center gap-1.5 self-start rounded-full border border-[var(--border-2)] bg-[var(--surface-1)] px-3 py-2 text-xs font-bold text-[var(--text-1)] min-[420px]:self-auto">
               <CalendarDays size={14} /> Mechi zote
             </button>
           </div>
@@ -260,10 +260,10 @@ export default function TicketPage() {
             {liveFixtures.map((f) => {
               const chosen = picks.find((p) => p.matchId === f.id);
               return (
-                <div key={f.id} className="rounded-3xl border-2 border-[var(--brand-blue-strong)] bg-[var(--surface-1)] p-3 shadow-[0_6px_0_0_#1C1712] sm:p-4">
-                  <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--text-2)]">
-                    <span className="truncate">{f.league}</span>
-                    <span className="shrink-0">{kickoffLabel(f.kickoff)}</span>
+                <div key={f.id} className="min-w-0 rounded-3xl border-2 border-[var(--brand-blue-strong)] bg-[var(--surface-1)] p-3 shadow-[0_6px_0_0_#1C1712] sm:p-4">
+                  <div className="mb-2 flex min-w-0 items-start justify-between gap-2 text-[10px] font-bold uppercase leading-4 tracking-[0.08em] text-[var(--text-2)] sm:text-[11px] sm:tracking-[0.1em]">
+                    <span className="min-w-0 truncate">{f.league}</span>
+                    <span className="max-w-[58%] shrink text-right">{kickoffLabel(f.kickoff)}</span>
                   </div>
                   <div className="flex flex-col gap-3 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:gap-3">
                     <button type="button" onClick={() => router.push(`/create/${f.id}/predict`)} className="min-w-0 space-y-1 text-left">
@@ -302,8 +302,8 @@ export default function TicketPage() {
       {/* Mobile summary bar */}
       {hydrated && picks.length > 0 && !ticketVisible && (
         <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-          className="fixed inset-x-4 bottom-24 z-30 flex items-center justify-between gap-3 rounded-full border-2 border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] px-4 py-3 text-sm font-black text-[#FFF8EC] shadow-[0_6px_0_0_rgba(0,0,0,0.5)] lg:hidden">
-          <span className="flex items-center gap-2"><Ticket size={16} className="text-[var(--brand-highlight)]" /> Tiketi: {totals.count}</span>
+          className="fixed inset-x-3 bottom-[calc(7.5rem+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-full border-2 border-[var(--brand-blue-strong)] bg-[var(--brand-blue-strong)] px-3 py-3 text-xs font-black text-[#FFF8EC] shadow-[0_6px_0_0_rgba(0,0,0,0.5)] min-[420px]:inset-x-4 min-[420px]:px-4 min-[420px]:text-sm lg:hidden">
+          <span className="flex min-w-0 items-center gap-2"><Ticket size={16} className="shrink-0 text-[var(--brand-highlight)]" /> Tiketi: {totals.count}</span>
           <span className="tabular-nums">{totals.odds ? `${totals.odds.toFixed(2)} · ` : ""}<span className="text-[var(--brand-highlight)]">{(totals.prob * 100).toFixed(1)}%</span></span>
         </a>
       )}

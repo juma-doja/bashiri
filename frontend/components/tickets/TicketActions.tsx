@@ -61,18 +61,18 @@ export function TicketActions({ picks }: { picks: TicketPick[] }) {
 
   if (!picks.length) return null;
 
-  const btn = "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--brand-blue-strong)] px-3 text-sm font-black transition active:translate-y-0.5";
+  const btn = "flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--brand-blue-strong)] px-2 text-xs font-black transition active:translate-y-0.5 min-[420px]:px-3 min-[420px]:text-sm";
 
   return (
     <div className="print:hidden">
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
         <button type="button" onClick={() => void downloadImage()} disabled={busy === "image"} className={`${btn} bg-[var(--surface-1)] text-[var(--text-1)] shadow-[0_4px_0_0_#1C1712] disabled:opacity-60`}>
           <Download size={16} /> {busy === "image" ? "Inaandaa…" : "Pakua"}
         </button>
         <button type="button" onClick={() => window.print()} className={`${btn} bg-[var(--surface-1)] text-[var(--text-1)] shadow-[0_4px_0_0_#1C1712]`}>
           <Printer size={16} /> Print
         </button>
-        <button type="button" onClick={() => setShareOpen(true)} className={`${btn} bg-[var(--brand-highlight)] text-[#1C1712] shadow-[0_4px_0_0_#1C1712]`}>
+        <button type="button" onClick={() => setShareOpen(true)} className={`${btn} col-span-2 bg-[var(--brand-highlight)] text-[#1C1712] shadow-[0_4px_0_0_#1C1712] min-[420px]:col-span-1`}>
           <Share2 size={16} /> Shiriki
         </button>
       </div>
@@ -81,7 +81,7 @@ export function TicketActions({ picks }: { picks: TicketPick[] }) {
       <AnimatePresence>
         {shareOpen && (
           <motion.div
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 p-3 backdrop-blur-sm sm:items-center"
+            className="fixed inset-0 z-[70] flex items-end justify-center overflow-y-auto bg-black/55 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-sm sm:items-center sm:py-6"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setShareOpen(false)}
           >
@@ -92,7 +92,7 @@ export function TicketActions({ picks }: { picks: TicketPick[] }) {
               initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }}
               transition={{ type: "spring", stiffness: 380, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-[28px] border-2 border-[var(--brand-blue-strong)] bg-[var(--surface-1)] p-5 shadow-[0_8px_0_0_#1C1712]"
+              className="my-auto max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom))] w-full max-w-sm overflow-y-auto rounded-[28px] border-2 border-[var(--brand-blue-strong)] bg-[var(--surface-1)] p-4 shadow-[0_8px_0_0_#1C1712] sm:p-5"
               style={{ marginBottom: "env(safe-area-inset-bottom)" }}
             >
               <div className="flex items-center justify-between">
@@ -101,8 +101,8 @@ export function TicketActions({ picks }: { picks: TicketPick[] }) {
               </div>
               <p className="mt-1 text-xs leading-5 text-[var(--text-2)]">Mtu akifungua link hii au akiskani QR, ataona tiketi yako na anaweza kuitumia kama yake.</p>
 
-              <div className="mx-auto mt-4 w-fit rounded-2xl border-2 border-[var(--brand-blue-strong)] bg-white p-3">
-                <QRCodeSVG value={url} size={200} level="L" fgColor="#1C1712" bgColor="#FFFFFF" />
+              <div className="mx-auto mt-4 w-full max-w-[224px] rounded-2xl border-2 border-[var(--brand-blue-strong)] bg-white p-3">
+                <QRCodeSVG value={url} size={200} level="L" fgColor="#1C1712" bgColor="#FFFFFF" className="h-auto w-full" />
               </div>
 
               <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[var(--border-2)] bg-white px-3 py-2">

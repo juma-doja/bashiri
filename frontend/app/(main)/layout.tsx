@@ -28,6 +28,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const isAIPage = pathname === "/ai";
   const isHighConfidencePage = pathname === "/high-confidence";
   const isMatchesPage = pathname === "/matches";
+  const isTicketPage = pathname === "/saved-markets";
   const isCreateFlow = pathname === "/create" || pathname.startsWith("/create/");
   const isMicFullMode = pathname.includes("/mic") && searchParams.get("mode") === "full";
   const isMatchRoomPage = /^\/match\/[^/]+\/room$/.test(pathname);
@@ -92,7 +93,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
           <AuthRequiredSheet />
           <InstallPromptSheet />
           <CommandPaletteProvider />
-          {!isAIPage && !isHighConfidencePage && !isMicFullMode && !isMatchRoomPage && (
+          {!isAIPage && !isHighConfidencePage && !isMicFullMode && !isMatchRoomPage && !isTicketPage && (
             <DraggableFloatingActions>
               <FloatingReviewButton onClick={() => router.push("/review")} />
               <FloatingWhatsAppButton />
